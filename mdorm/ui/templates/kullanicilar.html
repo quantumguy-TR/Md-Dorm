@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Kullanıcılar · MDORM{% endblock %}
+{% block body %}
+<h1>Kullanıcılar</h1>
+<p class="muted">Yerel MDM hesapları. Rol yazar, onaylayıcı, iş okuma veya BT yöneticisidir. Entra bu ekranda yoktur.</p>
+{% if not kullanicilar %}
+<p>Henüz kullanıcı yok. İlk yönetici sunucudaki yerel komutla açılır.</p>
+{% endif %}
+<form class="card" method="post" action="/kullanicilar/ekle">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label for="username">Kullanıcı adı</label>
+  <input id="username" name="username" required>
+  <label for="rol">Rol</label>
+  <select id="rol" name="rol">
+    <option value="yazar">Yazar</option>
+    <option value="onaylayici">Onaylayıcı</option>
+    <option value="is_okuma">İş okuma</option>
+  </select>
+  <label for="sektor">Sektör</label>
+  <input id="sektor" name="sektor" placeholder="04 veya tum">
+  <label for="firma">Firma</label>
+  <input id="firma" name="firma" placeholder="702 veya tum">
+  <div class="row"><button type="submit">Kullanıcı ekle</button></div>
+</form>
+<p class="muted">Geçici parola ekranda bir kez görünür. Kapsam boşsa hesap kayıt görmez. Tüm kiracılar için sektör ve firma tum olur.</p>
+{% for kisi in kullanicilar %}
+<form class="card" method="post" action="/kullanicilar/rol">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="user_id" value="{{ kisi.id }}">
+  <p>{{ kisi.username }} · {{ kisi.roles|join(', ') }} · {% if kisi.active %}açık{% else %}kapalı{% endif %}
+    · {% if kisi.kapsam %}{% for cift in kisi.kapsam %}{{ cift.sektor }}/{{ cift.firma }} {% endfor %}{% else %}kapsam yok{% endif %}</p>
+  {% for cift in kisi.kapsam %}
+  <form method="post" action="/kullanicilar/kapsam-kapat">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="scope_id" value="{{ cift.id }}">
+    <button type="submit">{{ cift.sektor }}/{{ cift.firma }} kapat</button>
+  </form>
+  {% endfor %}
+  <label for="rol-{{ kisi.id }}">Rol</label>
+  <select id="rol-{{ kisi.id }}" name="rol">
+    <option value="yazar">Yazar</option>
+    <option value="onaylayici">Onaylayıcı</option>
+    <option value="is_okuma">İş okuma</option>
+    <option value="veri_yonetimi">Veri yönetimi</option>
+    <option value="kvkk">KVKK</option>
+  </select>
+  <label for="teslim-{{ kisi.id }}">Teslim alan</label>
+  <input id="teslim-{{ kisi.id }}" name="teslim_alan" placeholder="Ayrıcalıklı rolde zorunlu">
+  <div class="row"><button type="submit">Rol ver</button></div>
+</form>
+<form method="post" action="/kullanicilar/kapat">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="user_id" value="{{ kisi.id }}">
+  <button type="submit">Devre dışı bırak</button>
+</form>
+<form class="card" method="post" action="/kullanicilar/kapsam">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="user_id" value="{{ kisi.id }}">
+  <label for="sektor-{{ kisi.id }}">Sektör</label>
+  <input id="sektor-{{ kisi.id }}" name="sektor" required>
+  <label for="firma-{{ kisi.id }}">Firma</label>
+  <input id="firma-{{ kisi.id }}" name="firma" required>
+  <div class="row"><button type="submit">Kapsam ver</button></div>
+</form>
+<form method="post" action="/kullanicilar/sifirla">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="user_id" value="{{ kisi.id }}">
+  <button type="submit">Parola sıfırla</button>
+</form>
+{% endfor %}
+{% endblock %}

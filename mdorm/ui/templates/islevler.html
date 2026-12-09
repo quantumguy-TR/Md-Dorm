@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}İşlevler · MDORM{% endblock %}
+{% block body %}
+<h1>GTIN, başvuru ve Logo okuma</h1>
+<p>GS1 şirket öneki yoksa atama yapılmaz. İlgili kişi süresi tasarım paketi §4.5 cümlesindeki 30 gündür. Logo canlı veritabanına bağlanmaz.</p>
+{% if hata %}<p class="error">{{ hata }}</p>{% endif %}
+{% if sonuc %}<p>Sonuç: {{ sonuc }}</p>{% endif %}
+<form method="post" action="/islevler/gtin">
+  <input type="hidden" name="csrf" value="{{ principal.csrf }}">
+  <input type="hidden" name="idem" value="{{ gtin_idem }}">
+  <label>GTIN <input name="gtin" required></label>
+  <button type="submit">Sağlama hanesini denetle</button>
+</form>
+<form method="post" action="/islevler/basvuru">
+  <input type="hidden" name="csrf" value="{{ principal.csrf }}">
+  <input type="hidden" name="idem" value="{{ basvuru_idem }}">
+  <label>Taraf kimliği <input name="party_id"></label>
+  <label>Kimlik kanıtı referansı <input name="proof" placeholder="Belge içeriği değil, referans"></label>
+  <button type="submit">Başvuru aç</button>
+</form>
+<form method="post" action="/islevler/logo">
+  <input type="hidden" name="csrf" value="{{ principal.csrf }}">
+  <input type="hidden" name="idem" value="{{ logo_idem }}">
+  <label>Nesne <input name="source_object" value="CLCARD"></label>
+  <label>SELECT <input name="statement" value="select code from clcard"></label>
+  <label>Fixtür <input name="fixture" value="ornek"></label>
+  <button type="submit">Sentetik oku</button>
+</form>
+{% endblock %}

@@ -1,0 +1,47 @@
+{
+  "surum": "0.1.25.dev0",
+  "kabul_iddiasi": false,
+  "dagitim": "KAPALI",
+  "neden": "0.1.24 incelemesi 140 geçti 1 kaldı. WIN023 PowerShell 5.1 kanıtı olmadığı için kapanmadı. WIN024 dış stage durdurmayı runtime Python KOD reddine düşürüyordu.",
+  "pytest_bu_konak": {"gecti": 142, "kaldi": 0, "atlandi": 0},
+  "pytest_powershell_olmayan_konak": "ETS testi atlanır. Atlama geçti sayılmaz. 142 bu konağın sonucudur.",
+  "hedef_erisildi": false,
+  "windows_yeni_akis_provasi": false,
+  "windows_powershell_51_bu_oturumda": false,
+  "powershell_7_5_4_bu_konakta": true,
+  "aday_18717_kapatildi": false,
+  "canli_yukseltme": false,
+  "bulgular": [
+    {
+      "id": "WIN024-DIS-STAGE-KOD",
+      "durum": "KAPANDI_KOD",
+      "kok_neden": "Durdur ilk iş olarak Resolve-MdrmSplit çağırıyordu. O çağrı runtime .venv python ve PYTHONPATH=runtime kullanıyor, script_root stage oluyordu. 0.1.23 ve 0.1.24 plan_split_roots bu ayrımda KOD döner. Yeni helper ve process_tree import edilmeden süreç kapanıyordu. Çalışma dizini runtime iken py -m de stage paketini değil eski mdorm'u yükler.",
+      "yama": "plan_split_roots dış kökü reddetmeye devam eder. Yalnız Durdur, araç kökü runtime'dan farklıysa Resolve-MdrmStopRecovery kullanır. Özet, sürüm dosyası ve durdurma modüllerinin hash'i tutmazsa Python başlamaz. Yükleyici py -3.12 -P ve araç kökündeki tool_pin.py'dir. PYTHONPATH ve sanal ortam değişkeni temizlenir, runtime yolu sys.path'ten çıkarılır. Yüklenen mdorm.__file__ araç kökünde değilse çıkış 3. İzinli modül yalnız mdorm.roots durdur/yol ve mdorm.process_tree. Başlatma, göç, kaplama ve geri yükleme bu yolu çağırmaz.",
+      "regresyon": "tests/test_stop_recovery.py::test_dis_stage_eski_runtime_yerine_arac_paketini_yukler",
+      "kalan_kapi": "Aday hâlâ çalışıyor. Taze kimlikle API-only kapanış, PowerShell 5.1 ETS kanıtı, ikinci FILETIME, yol ve geri alma koşulmadı."
+    },
+    {
+      "id": "WIN023-APPSTARTED-PSOBJECT-JSON",
+      "durum": "KAPANMADI",
+      "planlayici": "Yedi anahtarlı nesne DAMGA_TURU. value okunmaz. Düz damga TAMAM. Kültür, başka milisaniye ve DateTime kısaltması uydurulmaz.",
+      "helper_kaynak": "Get-MdrmScalarText BaseObject string ise String.Copy. DateTime boş. Betik dosya varken boş damgada durur.",
+      "kanit_degil": "Windows PowerShell 5.1 çalıştırılmadı. Bu konaktaki 7.5.4 ETS testini geçirdi; bağımsız inceleme konağında PowerShell yoktu ve test orada atlanır. Atlama ve 7.5.4, 5.1 nesne serileştirmesinin kanıtı değildir."
+    }
+  ],
+  "korunan": [
+    "plan_split_roots KOD",
+    "WIN022 ham DMTF ve FILETIME",
+    "WIN021 dört alanlı sorgu",
+    "FILETIME ikinci okuma",
+    "IncludePostgres varsayılan kapalı",
+    "LegacyTransition varsayılan kapalı",
+    "O06",
+    "O05",
+    "URI retarget",
+    "ayrı kök"
+  ],
+  "aday_gozlem": {
+    "port": 18717,
+    "not": "7812 ve 964 tarihsel gözlemdir. Durdurma parametresi değildir."
+  }
+}

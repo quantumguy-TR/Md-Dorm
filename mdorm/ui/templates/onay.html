@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Onay kuyruğu{% endblock %}
+{% block body %}
+<h1>Onay kuyruğu</h1>
+<p class="muted">Gerekçe zorunlu. Kendi açtığınız talep burada onaylanmaz.</p>
+{% if not gorevler %}<p class="card">Bekleyen görev yok.</p>{% endif %}
+{% for g in gorevler %}
+<article class="card">
+  <p><span class="chip">{{ g.subject_type }}</span> <span class="chip warn">{{ g.required_role }}</span></p>
+  {% if g.payload %}
+  <h2>{{ g.payload.title_raw or g.payload.kod or g.entity_type }}</h2>
+  {% if g.payload.kod %}<p>Kod {{ g.payload.kod }} · {{ g.payload.sektor }} / {{ g.payload.firma }}</p>{% endif %}
+  <p>Talep pozisyonu: {{ g.requested_by_position }} · kanal {{ g.channel }}</p>
+  {% elif g.title %}
+  <h2>{{ g.title }}</h2>
+  <p>{{ g.sentence }}</p>
+  <p>Yazan pozisyon: {{ g.author_position_code }}</p>
+  {% else %}
+  <h2>{{ g.subject_id }}</h2>
+  {% endif %}
+  <form method="post" action="/onay/{{ g.gorev }}">
+    <input type="hidden" name="csrf" value="{{ principal.csrf }}">
+    <input type="hidden" name="idem" value="{{ idem }}">
+    <label>Gerekçe</label>
+    <input name="reason" required minlength="3" placeholder="Kısa gerekçe">
+    <div class="row">
+      <button type="submit" name="decision" value="ONAY">Onayla</button>
+      <button class="danger" type="submit" name="decision" value="IADE">İade et</button>
+    </div>
+  </form>
+</article>
+{% endfor %}
+{% endblock %}

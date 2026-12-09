@@ -1,0 +1,9 @@
+{
+  "etiket": "SENTETIK",
+  "uretim_varsayilani": false,
+  "not": "DT-ONAY-ZINCIRI ve Finans Parametre Kataloğu tutarları değildir. Yalnız ölçüm ve altın vaka içindir.",
+  "parametreler": [
+    {"kod": "PRM-SENTETIK-FATURA-UST", "deger": 250, "not": "SENTETIK örnek üst eşik"},
+    {"kod": "PRM-SENTETIK-FATURA-UYARI", "deger": 80, "not": "SENTETIK örnek uyarı eşiği"}
+  ]
+}

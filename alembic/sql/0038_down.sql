@@ -1,0 +1,1 @@
+-- İşlev 0037 inişinde kalkar. Sütunlar 0037 inişinde düşer.

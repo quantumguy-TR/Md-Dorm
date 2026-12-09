@@ -1,0 +1,757 @@
+{
+  "kaynak": {
+    "ana_veri": "Koyuncu_Grup_Merkezi_Ana_Veri_Yapisi_v2.xlsx",
+    "konsept": "41_Uctan_Uca_ERP_Konsepti_v0.1.md",
+    "matris": "41a_ERP_Konsept_Matrisi_v0.1.xlsx"
+  },
+  "kci_beklenen": 74,
+  "kci_belge_cumlesi": "74 KCI (ihlal = 0; 31 Klor-Tuz + 43 Finans)",
+  "alanlar": [
+    {
+      "sira": 1,
+      "ad": "Finans",
+      "ogeler": [
+        "Şirketin tahsilat kanalları",
+        "Online Tahsilat",
+        "Bankalar",
+        "DBS",
+        "POSlar",
+        "Nakit",
+        "Teminat Mektupları",
+        "İpotek",
+        "Çekler",
+        "Senetler"
+      ]
+    },
+    {
+      "sira": 2,
+      "ad": "Maliyet",
+      "ogeler": [
+        "Canlı Maliyet",
+        "Fiyatlama Ağacı"
+      ]
+    },
+    {
+      "sira": 3,
+      "ad": "Kalite ve Standartlar",
+      "ogeler": [
+        "Tüm Standartlar\n(ISO)"
+      ]
+    },
+    {
+      "sira": 4,
+      "ad": "Marka Bazlı ve Operasyon Veri Sağlayıcı",
+      "ogeler": [
+        "Tuvtürk",
+        "Shell",
+        "Total",
+        "BYD",
+        "Jaecco",
+        "FIAT",
+        "Jeep",
+        "Alfa Romeo",
+        "Opel",
+        "Citroen",
+        "DS",
+        "Peugeot"
+      ]
+    },
+    {
+      "sira": 5,
+      "ad": "Koyuncunun Veri Kaynağı olduğu Lokasyonlar",
+      "ogeler": [
+        "Akaryakıt",
+        "GES"
+      ]
+    },
+    {
+      "sira": 6,
+      "ad": "Business Partner İş Ortağı",
+      "ogeler": [
+        "Gerçek Kişi (MERNIS)",
+        "Tüzel Kişi (MERSIS)"
+      ]
+    },
+    {
+      "sira": 7,
+      "ad": "Lojistik Partner",
+      "ogeler": [
+        "Kargo",
+        "Nakliye",
+        "Navlun",
+        "Depo İçi Transfer Operasyonları",
+        "Satınalma Hizmetleri",
+        "Satış Hizmetleri"
+      ]
+    },
+    {
+      "sira": 8,
+      "ad": "Gümrükleme",
+      "ogeler": [
+        "İthalat",
+        "İhracat"
+      ]
+    },
+    {
+      "sira": 9,
+      "ad": "Ortak Hizmet",
+      "ogeler": [
+        "ISG",
+        "Çevre",
+        "Teknoloji",
+        "Temizlik"
+      ]
+    },
+    {
+      "sira": 10,
+      "ad": "İnsan Kaynakları",
+      "ogeler": [
+        "İşe Alım",
+        "Eğitim",
+        "Rotasyon",
+        "Bordro"
+      ]
+    },
+    {
+      "sira": 11,
+      "ad": "Yönetim",
+      "ogeler": [
+        "Grup Yönetim/Raporlama Hiyerarşisi"
+      ]
+    },
+    {
+      "sira": 12,
+      "ad": "Üretim",
+      "ogeler": [
+        "Ürün Ağacı",
+        "Malzeme Kartı",
+        "Rota",
+        "Ürün Yaşam Döngüsü",
+        "Duran Varlıklar"
+      ]
+    },
+    {
+      "sira": 13,
+      "ad": "Hukuk ve Legal Operasyonlar\n(Sözleşme Yönetimi)",
+      "ogeler": [
+        "Sözleşme Envanteri (Sözleşme Ana Kartı)",
+        "Taraf Kartı (MERSIS / MERNIS bağlı)",
+        "Sözleşme Tipleri ve Şablon Kütüphanesi",
+        "Kritik Tarih Takvimi (yenileme, fesih, ihbar)",
+        "Yükümlülükler ve Taahhütler (SLA, cezai şart, fiyat)",
+        "Teminat Bağı (teminat mektubu, ipotek)",
+        "Yetki ve İmza (imza sirküleri, vekaletname)",
+        "Bayilik, Dağıtıcı ve OEM Sözleşmeleri",
+        "Lisans ve İzinler (EPDK, çevre, işletme)",
+        "KVKK Kayıtları (VERBİS, veri işleyen sözleşmeleri)",
+        "Dava, İcra ve Uyuşmazlık Takibi",
+        "Marka ve Fikri Mülkiyet"
+      ]
+    }
+  ],
+  "kurallar": [
+    {
+      "kod": "R1",
+      "ad": "Sözleşme limit kartı",
+      "kaynak": "TK-11; 13. ana veri alanı; Hukuk Müşavirliği onayı",
+      "mekanizma": "Karar tablosu: taraf × ürün/kategori × fiyat/vade/miktar/teminat/ceza/kalite standardı/iade/teslim/geçerlilik → başlat / durdur / yönlendir",
+      "surecler": "TALEP, ALF, ODE, SAT, TAH, CEK, TPL, KPL, TKK, SBK",
+      "ornek_kci": "KCI-SAT-2, KCI-TKK-1, KCI-ALF-3 (vade), KCI-TAH-1 (limit)",
+      "sistem_sonucu": "Kesin Engel · Üst Yetkiye Yönlendirme · Uyarı",
+      "nerede": "Kural motoru (çekirdek dışı); ERP kontrol noktasında decide API"
+    },
+    {
+      "kod": "R2",
+      "ad": "Yetki Matrisi bantları (L01–L23, Avro)",
+      "kaynak": "Grup Finans Yetki Matrisi V5.0; PRM-LIM-01…03; BRM01-001",
+      "mekanizma": "Tekil · toplu · günlük Grup toplamı Avro karşılığı → onay seviyesi; işlem bölme tespiti (PRM-YTK-09)",
+      "surecler": "ODE, ALF, CEK, TAH, SBK, TPL (fason), KPL (yetkili geçiş)",
+      "ornek_kci": "KCI-ODE-5, KCI-ALF-3, KCI-CEK-4, KCI-TPL-4, KCI-KPL-4",
+      "sistem_sonucu": "Üst Yetkiye Yönlendirme · Kesin Engel (bölme)",
+      "nerede": "Kural motoru + ERP iş akışı (onaylayıcı seçilemez)"
+    },
+    {
+      "kod": "R3",
+      "ad": "Görevler ayrılığı (GA-01…12)",
+      "kaynak": "PR-01; BRM01-012…023; EWC01-C012…C023",
+      "mekanizma": "Rol atamasında yasaklı birleşim; işlem anında oluşturan ≠ kontrol eden ≠ onaylayan ≠ gerçekleştiren",
+      "surecler": "ODE, ALF, BNK, CEK, DSK, MDM-02/03",
+      "ornek_kci": "KCI-ODE-3, KCI-ALF-5, KCI-BNK-3/5, KCI-CEK-4, KCI-DSK-6",
+      "sistem_sonucu": "Kesin Engel",
+      "nerede": "Kimlik/rol (SSO) + ERP yetki + kural motoru; SAP'de IAG ayrı ürün"
+    },
+    {
+      "kod": "R4",
+      "ad": "Parametre Kataloğu (PRM) ve operasyon eşikleri",
+      "kaynak": "Finansal Parametre ve Önemlilik Kataloğu V1.1; bow-tie eşikleri (34/37); MDM-10",
+      "mekanizma": "Sürümlü parametre deposu; süreç ekranından değiştirilemez (EWC01-C037); operasyon eşikleri: Kanban, tolerans, klor dengesi, Bome 25 / su 35 cm, PM tetikleyicileri",
+      "surecler": "Tüm süreçler",
+      "ornek_kci": "KCI-TPL-3, KCI-THU-1/2, KCI-BNK-2, KCI-ODE-2 (90 gün)",
+      "sistem_sonucu": "Uyarı · İstisna Raporu",
+      "nerede": "Kural motoru parametre deposu; ERP ve MES abone"
+    },
+    {
+      "kod": "R5",
+      "ad": "Mevzuat kuralları (VUK ve vergi)",
+      "kaynak": "VUK 219, 231/5, mük. 257, 253, 280, 313–320, 322–324, mük. 298/A; KDVK 29/3; 509/543 GT; e-Defter GT",
+      "mekanizma": "Süre sayaçları (7 gün, 10/45 gün, 8 gün ret, berat takvimi), sınır kontrolleri (PRM-VUK-01…09), dönem kontrolleri",
+      "surecler": "SAT, ALF, ODE, BNK, SBK, DSK, TAH",
+      "ornek_kci": "KCI-SAT-1/3/4, KCI-ALF-4, KCI-ODE-4, KCI-DSK-1/5/7",
+      "sistem_sonucu": "Uyarı · Kesin Engel (tevsik, mühür)",
+      "nerede": "ERP TR yerelleştirmesi + kural motoru parametreleri"
+    },
+    {
+      "kod": "R6",
+      "ad": "Kalite ve güvenlik hard-stop",
+      "kaynak": "Bow-tie 34 (KPL, KKK, TKK, KBK, TBK); İSG",
+      "mekanizma": "Ön koşul geçidi + sistem kilidi + yetkili geçiş (gerekçe + denetim izi); PTW/LOTO dijital imza; spek dışı parti sevk bloğu",
+      "surecler": "KPL, KKK, TKK, KBK, TBK",
+      "ornek_kci": "KCI-KPL-2/3/4, KCI-KKK-3/4, KCI-TKK-3, KCI-KBK-3, KCI-TBK-3",
+      "sistem_sonucu": "Kesin Engel · Yeniden Onay (yetkili geçiş)",
+      "nerede": "ERP/MES durum modeli + kural motoru; hard-stop listesi parametre"
+    },
+    {
+      "kod": "R7",
+      "ad": "Müşteri risk kategorisi ve blokaj (A/B/C/D)",
+      "kaynak": "PR-11; PRM-CUS-01…07; L10–L12",
+      "mekanizma": "Sipariş öncesi kapasite/limit/vade/gecikme; gecikme aşamaları 15/30/60/90; karşılıksız kıymette otomatik blokaj",
+      "surecler": "TAH, CEK, SAT, TPL/KPL (termin)",
+      "ornek_kci": "KCI-TAH-1/3, KCI-CEK-1/2",
+      "sistem_sonucu": "Kesin Engel · Uyarı",
+      "nerede": "ERP kredi yönetimi + kural motoru (kategori tablosu)"
+    },
+    {
+      "kod": "R8",
+      "ad": "Ana veri doğrulama ve tekillik",
+      "kaynak": "PR-18; BRM-18; MDM-02/03/07/08; D8 §3A",
+      "mekanizma": "VKN/TCKN/MERSİS tekillik; kamu kaydı doğrulama; banka hesabı bağımsız teyit; kritik alan değişikliğinde bekleyen onay iptali",
+      "surecler": "MDM, ALF, ODE, SAT, TALEP",
+      "ornek_kci": "KCI-ALF-1, KCI-ODE-2",
+      "sistem_sonucu": "Kesin Engel · Yeniden Onay",
+      "nerede": "MDM platformu; ERP abonedir"
+    },
+    {
+      "kod": "R9",
+      "ad": "Bakım tetikleyicileri ve varlık eşikleri",
+      "kaynak": "Bow-tie 34 (KBK, TBK); EAM",
+      "mekanizma": "Zaman/sayaç/durum tetikleyici → otomatik PM iş emri; historian eşik aşımı → kestirimci iş emri; sertifika kontrolü",
+      "surecler": "KBK, TBK, SBK (varlık kütüğü)",
+      "ornek_kci": "KCI-KBK-1/2, KCI-TBK-1/2",
+      "sistem_sonucu": "Uyarı · Kesin Engel (sertifikasız atama)",
+      "nerede": "EAM/ERP bakım + IoT katmanı; eşikler parametre"
+    },
+    {
+      "kod": "R10",
+      "ad": "Bow-tie KCI eşikleri (ihlal = 0) → bulgu kartı",
+      "kaynak": "34/36/37 setleri; KPI sözlüğü (D8)",
+      "mekanizma": "Her KCI ihlali olay olarak yayınlanır; KKDM bulgu kartı → Karar Paketi; KRI erken uyarı; KPI gecikmeli",
+      "surecler": "Tüm süreçler",
+      "ornek_kci": "Tüm KCI kodları",
+      "sistem_sonucu": "İstisna Raporu",
+      "nerede": "Veri platformu + K5 AI motorları"
+    }
+  ],
+  "olaylar": [
+    {
+      "kod": "EV-MD-01",
+      "ad": "Altın kayıt yayınlandı / güncellendi",
+      "yayinci": "MDM",
+      "aboneler": "ERP, CRM, MES, e-belge, KKDM",
+      "ana_veri_anahtari": "İş ortağı / ürün / organizasyon kalıcı kodu",
+      "tetiklenen_kural": "R8"
+    },
+    {
+      "kod": "EV-MD-02",
+      "ad": "Kritik alan değişti (lehtar, banka hesabı, limit, fiyat, vade)",
+      "yayinci": "MDM",
+      "aboneler": "ERP (bekleyen onay iptali), kural motoru",
+      "ana_veri_anahtari": "Kayıt kimliği + alan",
+      "tetiklenen_kural": "R8 R2"
+    },
+    {
+      "kod": "EV-MD-03",
+      "ad": "Veri güveni skoru güncellendi",
+      "yayinci": "MDM kalite motoru",
+      "aboneler": "KKDM (otonomi kapısı), kokpit",
+      "ana_veri_anahtari": "Alan / kayıt",
+      "tetiklenen_kural": "R10"
+    },
+    {
+      "kod": "EV-CT-01",
+      "ad": "Sözleşme kartı onaylandı / güncellendi / sona erdi",
+      "yayinci": "Hukuk ve Sözleşme motoru + MDM",
+      "aboneler": "Kural motoru, ERP, CRM",
+      "ana_veri_anahtari": "Sözleşme kimliği, taraf, ürün/kategori",
+      "tetiklenen_kural": "R1"
+    },
+    {
+      "kod": "EV-CT-02",
+      "ad": "Kritik tarih yaklaşıyor (vade, teminat, fesih bildirimi)",
+      "yayinci": "Sözleşme kartı takvimi",
+      "aboneler": "KKDM, Hukuk, Merkez Finans",
+      "ana_veri_anahtari": "Sözleşme kimliği",
+      "tetiklenen_kural": "R1 R4"
+    },
+    {
+      "kod": "EV-RL-01",
+      "ad": "Kural / parametre sürümü yayınlandı",
+      "yayinci": "Kural motoru (MDM-10)",
+      "aboneler": "ERP, MES, KKDM",
+      "ana_veri_anahtari": "Kural kimliği + sürüm",
+      "tetiklenen_kural": "R4"
+    },
+    {
+      "kod": "EV-SD-01",
+      "ad": "Vadeli satış siparişi oluşturuldu",
+      "yayinci": "ERP satış / CRM",
+      "aboneler": "Kural motoru (R1 R7), TPL/KPL",
+      "ana_veri_anahtari": "Müşteri, ürün, sözleşme",
+      "tetiklenen_kural": "R1 R7"
+    },
+    {
+      "kod": "EV-SD-02",
+      "ad": "Sevk gerçekleşti (e-İrsaliye)",
+      "yayinci": "ERP sevkiyat / kantar",
+      "aboneler": "SAT, TAH, KKDM",
+      "ana_veri_anahtari": "Sipariş, lot",
+      "tetiklenen_kural": "R5"
+    },
+    {
+      "kod": "EV-SD-03",
+      "ad": "Müşteri blokajı açıldı / kaldırıldı",
+      "yayinci": "TAH / CEK",
+      "aboneler": "ERP satış, CRM, TPL/KPL",
+      "ana_veri_anahtari": "Müşteri",
+      "tetiklenen_kural": "R7"
+    },
+    {
+      "kod": "EV-PO-01",
+      "ad": "Satınalma siparişi oluşturuldu",
+      "yayinci": "TALEP",
+      "aboneler": "ALF, SBK, KBK/TBK (yedek parça)",
+      "ana_veri_anahtari": "Tedarikçi, malzeme, sözleşme",
+      "tetiklenen_kural": "R1 R2"
+    },
+    {
+      "kod": "EV-PR-01",
+      "ad": "İş emri yayınlandı / serbest bırakıldı",
+      "yayinci": "TPL / KPL",
+      "aboneler": "MES, KKK/TKK (kontrol planı), KBK/TBK",
+      "ana_veri_anahtari": "İş emri, ürün, reçete",
+      "tetiklenen_kural": "R6"
+    },
+    {
+      "kod": "EV-PR-02",
+      "ad": "Hard-stop / yetkili geçiş",
+      "yayinci": "KPL, KKK, TKK, KBK",
+      "aboneler": "KKDM bulgu kartı, Üretim Müdürü",
+      "ana_veri_anahtari": "İş emri / parti",
+      "tetiklenen_kural": "R6 R10"
+    },
+    {
+      "kod": "EV-PR-03",
+      "ad": "Üretim teyidi (DCS / MES)",
+      "yayinci": "MES",
+      "aboneler": "ERP stok/maliyet, KPL plan–gerçekleşme",
+      "ana_veri_anahtari": "İş emri, lot",
+      "tetiklenen_kural": "R4"
+    },
+    {
+      "kod": "EV-QM-01",
+      "ad": "Kalite sonucu kaydedildi (girdi / proses / final)",
+      "yayinci": "LIMS / ERP kalite",
+      "aboneler": "KKK/TKK, SAT (CoA), KPL",
+      "ana_veri_anahtari": "Parti, numune",
+      "tetiklenen_kural": "R6"
+    },
+    {
+      "kod": "EV-QM-02",
+      "ad": "Sevk bloğu / karantina",
+      "yayinci": "KKK / TKK",
+      "aboneler": "ERP sevkiyat, SAT, TAH",
+      "ana_veri_anahtari": "Parti / tank",
+      "tetiklenen_kural": "R6"
+    },
+    {
+      "kod": "EV-MN-01",
+      "ad": "Bakım iş emri kapandı (kök neden kodu)",
+      "yayinci": "KBK / TBK",
+      "aboneler": "SBK (varlık), KPL (kapasite), KKDM",
+      "ana_veri_anahtari": "Varlık, iş emri",
+      "tetiklenen_kural": "R9"
+    },
+    {
+      "kod": "EV-MN-02",
+      "ad": "Historian eşik aşımı",
+      "yayinci": "DCS / SCADA (tek yön)",
+      "aboneler": "KBK/TBK, KKK (SPC)",
+      "ana_veri_anahtari": "Varlık, etiket",
+      "tetiklenen_kural": "R9"
+    },
+    {
+      "kod": "EV-ST-01",
+      "ad": "Stok / lot hareketi (WMS)",
+      "yayinci": "WMS / ERP",
+      "aboneler": "SAT, TAH, DSK (envanter)",
+      "ana_veri_anahtari": "SKU, lot, depo",
+      "tetiklenen_kural": "R4"
+    },
+    {
+      "kod": "EV-ST-02",
+      "ad": "Kantar tartımı",
+      "yayinci": "Kantar",
+      "aboneler": "THU, SAT (irsaliye), BNK",
+      "ana_veri_anahtari": "Araç, ürün",
+      "tetiklenen_kural": "R5"
+    },
+    {
+      "kod": "EV-FI-01",
+      "ad": "Fatura kesildi (e-belge kabul)",
+      "yayinci": "SAT",
+      "aboneler": "TAH, DSK, KKDM",
+      "ana_veri_anahtari": "Fatura, müşteri",
+      "tetiklenen_kural": "R5"
+    },
+    {
+      "kod": "EV-FI-02",
+      "ad": "Borç kaydı oluştu (3-yönlü eşleşme)",
+      "yayinci": "ALF",
+      "aboneler": "ODE, DSK",
+      "ana_veri_anahtari": "Fatura, tedarikçi, sözleşme vadesi",
+      "tetiklenen_kural": "R1 R3"
+    },
+    {
+      "kod": "EV-FI-03",
+      "ad": "Ödeme onaylandı (bant seviyesi)",
+      "yayinci": "ODE",
+      "aboneler": "Banka kanalı, BNK, CEK",
+      "ana_veri_anahtari": "Ödeme listesi",
+      "tetiklenen_kural": "R2 R3"
+    },
+    {
+      "kod": "EV-FI-04",
+      "ad": "Banka sonucu (başarılı / iade)",
+      "yayinci": "Banka entegrasyonu",
+      "aboneler": "ODE, BNK, KKDM",
+      "ana_veri_anahtari": "Ödeme, hesap",
+      "tetiklenen_kural": "R8"
+    },
+    {
+      "kod": "EV-FI-05",
+      "ad": "Tahsilat eşleşti",
+      "yayinci": "TAH / BNK",
+      "aboneler": "ERP AR, CRM, KKDM",
+      "ana_veri_anahtari": "Müşteri, fatura",
+      "tetiklenen_kural": "R7"
+    },
+    {
+      "kod": "EV-FI-06",
+      "ad": "Kıymet vadesi / karşılıksız",
+      "yayinci": "CEK",
+      "aboneler": "TAH, KKDM, Merkez Finans",
+      "ana_veri_anahtari": "Kıymet, keşideci",
+      "tetiklenen_kural": "R7"
+    },
+    {
+      "kod": "EV-FI-07",
+      "ad": "Banka / kasa mutabakatı kapandı",
+      "yayinci": "BNK",
+      "aboneler": "DSK, KKDM (KPI-032)",
+      "ana_veri_anahtari": "Hesap, gün",
+      "tetiklenen_kural": "R3 R4"
+    },
+    {
+      "kod": "EV-FI-08",
+      "ad": "Dönem kapandı (kilit)",
+      "yayinci": "DSK",
+      "aboneler": "Veri platformu, kokpit, KKDM",
+      "ana_veri_anahtari": "Tüzel kişilik, dönem",
+      "tetiklenen_kural": "R5"
+    },
+    {
+      "kod": "EV-FI-09",
+      "ad": "e-Defter beratı yüklendi",
+      "yayinci": "DSK",
+      "aboneler": "Saklama, KKDM",
+      "ana_veri_anahtari": "Tüzel kişilik, dönem",
+      "tetiklenen_kural": "R5"
+    },
+    {
+      "kod": "EV-FA-01",
+      "ad": "Sabit kıymet aktifleştirildi",
+      "yayinci": "SBK",
+      "aboneler": "EAM varlık kütüğü, DSK",
+      "ana_veri_anahtari": "Varlık, masraf yeri",
+      "tetiklenen_kural": "R9"
+    },
+    {
+      "kod": "EV-KC-01",
+      "ad": "KCI ihlali / KRI eşik aşımı",
+      "yayinci": "Kural motoru / veri platformu",
+      "aboneler": "KKDM bulgu kartı → Karar Paketi",
+      "ana_veri_anahtari": "Süreç, kod, kayıt",
+      "tetiklenen_kural": "R10"
+    }
+  ],
+  "kci_ham": [
+    "KCI-SAT-2, KCI-TKK-1, KCI-ALF-3 (vade), KCI-TAH-1 (limit)",
+    "KCI-ODE-5, KCI-ALF-3, KCI-CEK-4, KCI-TPL-4, KCI-KPL-4",
+    "KCI-ODE-3, KCI-ALF-5, KCI-BNK-3/5, KCI-CEK-4, KCI-DSK-6",
+    "KCI-TPL-3, KCI-THU-1/2, KCI-BNK-2, KCI-ODE-2 (90 gün)",
+    "KCI-SAT-1/3/4, KCI-ALF-4, KCI-ODE-4, KCI-DSK-1/5/7",
+    "KCI-KPL-2/3/4, KCI-KKK-3/4, KCI-TKK-3, KCI-KBK-3, KCI-TBK-3",
+    "KCI-TAH-1/3, KCI-CEK-1/2",
+    "KCI-ALF-1, KCI-ODE-2",
+    "KCI-KBK-1/2, KCI-TBK-1/2",
+    "Tüm KCI kodları",
+    "KCI-ALF-2/3/5, KCI-ODE-1…6, KCI-BNK-1/3",
+    "KCI-ALF-1, KCI-ODE-2",
+    "KCI-SAT-1…5, KCI-TAH-1/2, KCI-TPL-1/2",
+    "KCI-KPL-1…5, KCI-KKK-2/4, KCI-KBK-1/3",
+    "KCI-DSK-1…8, KCI-SBK-2/3",
+    "KCI-KKK-3/4/5, KCI-TKK-1/3/4",
+    "Tüm KCI"
+  ],
+  "kci": [
+    {
+      "kod": "KCI-ALF-1",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-ALF-2",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-ALF-3",
+      "belge_notu": "vade"
+    },
+    {
+      "kod": "KCI-ALF-4",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-ALF-5",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-BNK-1",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-BNK-2",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-BNK-3",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-BNK-5",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-CEK-1",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-CEK-2",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-CEK-4",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-DSK-1",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-DSK-2",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-DSK-3",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-DSK-4",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-DSK-5",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-DSK-6",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-DSK-7",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-DSK-8",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-KBK-1",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-KBK-2",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-KBK-3",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-KKK-2",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-KKK-3",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-KKK-4",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-KKK-5",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-KPL-1",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-KPL-2",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-KPL-3",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-KPL-4",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-KPL-5",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-ODE-1",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-ODE-2",
+      "belge_notu": "90 gün"
+    },
+    {
+      "kod": "KCI-ODE-3",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-ODE-4",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-ODE-5",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-ODE-6",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-SAT-1",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-SAT-2",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-SAT-3",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-SAT-4",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-SAT-5",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-SBK-2",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-SBK-3",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-TAH-1",
+      "belge_notu": "limit"
+    },
+    {
+      "kod": "KCI-TAH-2",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-TAH-3",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-TBK-1",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-TBK-2",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-TBK-3",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-THU-1",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-THU-2",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-TKK-1",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-TKK-3",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-TKK-4",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-TPL-1",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-TPL-2",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-TPL-3",
+      "belge_notu": ""
+    },
+    {
+      "kod": "KCI-TPL-4",
+      "belge_notu": ""
+    }
+  ]
+}

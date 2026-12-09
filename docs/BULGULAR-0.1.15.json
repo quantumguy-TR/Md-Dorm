@@ -1,0 +1,32 @@
+{
+  "surum": "0.1.15.dev0",
+  "kabul_iddiasi": false,
+  "dagitim": "KAPALI",
+  "neden": "0.1.14 kod kapısı geçti. Windows ön kontrolü data_directory InsufficientPrivilege ile hedefe yazılmadan durdu. Yeni akışın Windows adımları yapılmadı.",
+  "pytest": {"gecti": 129, "kaldi": 0},
+  "hedef_erisildi": false,
+  "windows_yeni_akis_provasi": false,
+  "onceki_0111_prova_bu_akis_degil": true,
+  "bulgular": [
+    {
+      "id": "WIN014-OWNER-SETTING",
+      "durum": "KAPANDI_KOD",
+      "kok_neden": "PostgreSQL 16 data_directory ayarını yalnız süper kullanıcı ve pg_read_all_settings okur. Gerçek mdorm_owner ikisi de değildir. Goc sahibi sorgusu ve assert_migration_session bu ayarı aynı ifadede okuduğu için klon göçü DDL'den önce her zaman kapanıyordu. Yeni kopya aynı rolleri taşır.",
+      "yama": "Sahip oturumu current_database, inet_server_addr ve inet_server_port okur. Dizin karşılaştırması aynı bağlantıda public.mdorm_attest_cluster boolean işlevidir. İşlevi göçten hemen önce yalnız hedef veritabanında mdorm_bootstrap kurar; DROP sonrası yeniden CREATE sahibi bootstrap bırakır. İşlev yolu döndürmez. PUBLIC ve mdorm_app yürütmesi yoktur. Rol, CREATEDB, CREATEROLE veya pg_read_all_settings eklenmez. Tanık yoksa veya false ise DDL yoktur. Ayrı bootstrap dizin okuması kanıt sayılmaz. Sahip ön kontrolü data_directory içermez. Ön kontrolün açtığı işlem, DDL'den önce kapanır; göç aynı oturumda kalır.",
+      "regresyon": "tests/test_migration_session.py::test_dar_sahip_alembic_dogru_yazar_yanlis_hedef_yazmaz",
+      "kalan_kapi": "Windows staging, venv, yedek, klon, API, legacy, yol ve geri alma adımları yapılmadı ve geçti sayılamaz."
+    }
+  ],
+  "korunan": [
+    "A09_ACIK",
+    "0008 row_hash",
+    "domain.py",
+    "jdmsec.py",
+    "scope.py",
+    "URI sorgu reddi",
+    "yeniden ayrıştırma ve 8.3",
+    "API-only ve legacy FILETIME",
+    "klon yetkisi",
+    "kaplama geri alma"
+  ]
+}

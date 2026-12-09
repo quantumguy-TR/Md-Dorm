@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Parola · MDORM{% endblock %}
+{% block body %}
+<h1>Parolayı değiştirin</h1>
+<p class="muted">İlk girişte ve parola sıfırlamasından sonra yeni parola zorunludur. En az 12 karakter olmalı ve eskisiyle aynı olmamalıdır. Bu hesap parola değişene kadar veriye ve kullanıcı yönetimine girmez.</p>
+<form class="card" method="post" action="/hesap/sifre">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label for="password">Yeni parola</label>
+  <input id="password" name="password" type="password" minlength="12" autocomplete="new-password" required>
+  <div class="row"><button type="submit">Parolayı kaydet</button></div>
+</form>
+{% endblock %}

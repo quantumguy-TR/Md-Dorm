@@ -1,0 +1,40 @@
+{
+  "surum": "0.1.24.dev0",
+  "kabul_iddiasi": false,
+  "dagitim": "KAPALI",
+  "neden": "0.1.23 Windows provası health ve kendi venv kimliğini geçirdi. Durdurma, app.started ETS dizgisini JSON nesnesi yaptığı için fail-closed kaldı. Aday 127.0.0.1:18717 bu oturumda durdurulmadı.",
+  "pytest": {"gecti": 141, "kaldi": 0},
+  "hedef_erisildi": false,
+  "windows_yeni_akis_provasi": false,
+  "windows_powershell_51_bu_oturumda": false,
+  "powershell_7_5_4_kopru": true,
+  "powershell_7_getcontent_json_skaler": true,
+  "aday_18717_kapatildi": false,
+  "canli_yukseltme": false,
+  "bulgular": [
+    {
+      "id": "WIN023-APPSTARTED-PSOBJECT-JSON",
+      "durum": "KAPANDI_KOD",
+      "kok_neden": "Get-Content | Select-Object -First 1 satırına PSPath, PSParentPath, PSChildName, PSDrive, PSProvider ve ReadCount ekler. Windows PowerShell 5.1 ConvertTo-Json -Depth 6 bunu skaler damga yerine nesne yapar. process_tree milisaniye karşılaştırması nesneyi düz metinle eşitleyemez ve gerçek başlatıcıyı PID_YENIDEN ile reddeder. Düz dosya metni sağlayıcı damgasıyla uyumluydu.",
+      "yama": "Get-MdrmScalarText yalnız BaseObject string ise String.Copy döndürür. DateTime ve başka türler boştur; betik dosya varken boş damgada durur ve kimseyi seçmez. Planlayıcı string olmayan recorded_start için DAMGA_TURU döner, value alanını okumaz, /Date veya kültür dizgisini milisaniyeye uydurmaz.",
+      "regresyon": "tests/test_stamp_bridge.py::test_powershell_json_app_started_koprusu",
+      "konak": "PowerShell 7.5.4 Get-Content JSON'u skaler üretti. 5.1 nesne şekli aynı anahtarlarla ayrıca üretildi ve reddedildi. Windows PowerShell 5.1 çalıştırılmadı.",
+      "kalan_kapi": "Aday hâlâ çalışıyor. Taze kimlikle authored stop, ikinci FILETIME negatifleri, yol negatifleri ve geri alma koşulmadı."
+    }
+  ],
+  "korunan": [
+    "WIN022 ham DMTF ve FILETIME sıralaması",
+    "WIN021 dört alanlı komut sorgusu",
+    "WIN020 aday kapsamı",
+    "O06 grant",
+    "O05 tanık",
+    "URI retarget",
+    "ayrı kök",
+    "FILETIME ikinci okuma",
+    "API-only ve PG"
+  ],
+  "aday_gozlem": {
+    "port": 18717,
+    "not": "7812 ve 964 tarihsel gözlemdir. Durdurma parametresi değildir ve tek başına öldürme kanıtı sayılmaz."
+  }
+}

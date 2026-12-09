@@ -1,0 +1,14 @@
+DROP TABLE IF EXISTS customer_pack_spec;
+DROP TABLE IF EXISTS logo_org_map;
+DROP TABLE IF EXISTS category;
+DROP TABLE IF EXISTS dead_letter;
+DROP TABLE IF EXISTS consumer_inbox;
+DROP TABLE IF EXISTS merge_record;
+DROP TABLE IF EXISTS contract_clause;
+DROP TABLE IF EXISTS contract_card;
+DROP TABLE IF EXISTS location;
+DROP TABLE IF EXISTS org_unit;
+DROP TABLE IF EXISTS sku;
+DROP TABLE IF EXISTS packaging;
+DROP TABLE IF EXISTS product;
+DROP TABLE IF EXISTS configurable_value;

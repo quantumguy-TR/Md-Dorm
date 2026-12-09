@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Arama{% endblock %}
+{% block body %}
+<h1>Altın kayıt ara</h1>
+<form method="get" action="/ara">
+  <label>Unvan <input name="q" value="{{ q }}"></label>
+  <label>Benzerlik eşiği (boşsa pg_trgm yok) <input name="benzerlik" value="{{ benzerlik }}" inputmode="decimal"></label>
+  <div class="row"><button type="submit">Ara</button></div>
+</form>
+{% if esik_not %}<p class="muted">{{ esik_not }}</p>{% endif %}
+{% if not kayitlar %}<p class="muted">Kayıt yok ya da kapsamınızın dışında.</p>{% endif %}
+<table>
+  {% for k in kayitlar %}
+  <tr><td><a href="/partiler/{{ k.id }}">{{ k.code }}</a></td><td>{{ k.title_raw }}</td><td>{{ k.status }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

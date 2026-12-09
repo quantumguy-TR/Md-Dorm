@@ -1,0 +1,30 @@
+{
+  "surum": "0.1.9.dev0",
+  "kabul_iddiasi": false,
+  "dagitim": "KAPALI",
+  "neden": "Bağımsız inceleme bu arşivi yeniden okumadan ve Windows kopya provası yapılmadan yükseltme yok.",
+  "pytest": {"gecti": 101, "kaldi": 0},
+  "broker": {
+    "kosuldu": true,
+    "adres": "127.0.0.1:5672",
+    "test": "tests/test_rabbit_lab.py::test_teslim_yineleme_dlq_ve_onaysiz_yeniden",
+    "sonuc": "gecti",
+    "not": "0.1.8 incelemesindeki broker yok sonucu bu koşu değildir. Hedefe kurulmaz."
+  },
+  "hedef_erisildi": false,
+  "windows_kopya_provasi": false,
+  "bulgular": [
+    {"id": "F-01", "durum": "FAIL_CLOSED", "yama": "İmha tutanağı yazılmaz.", "regresyon": "tests/test_review.py::test_f01_imha_tutanagi_yazilmaz_ve_kayit_durur", "kalan_kapi": "A-09"},
+    {"id": "F-03", "durum": "KAPANDI_KOD", "yama": "Onay kuyruğu ve ana sayfa sayacı task_visible. Başka sektörün unvanı yok. BT sayacı 0. Atanmış zincir rolü kendi halkasını API'den görür.", "regresyon": "tests/test_review.py::test_f03_onay_kuyrugu_baska_sektoru_gostermez", "kalan_kapi": "Hedef tarayıcı provası yok."},
+    {"id": "F-06", "durum": "KAPANDI_KOD", "yama": "0008 sıra doldururken salt ekleme tetiğini kapatıp açar. row_hash yazılmaz.", "regresyon": "tests/test_migration.py::test_dolu_erisim_gocu_ozeti_korur_ve_tetik_acik", "kalan_kapi": "Tarihsel özet yeni kanonik yükle yeniden hesaplanmaz ve değiştirilmez."},
+    {"id": "F-07", "durum": "KAPANDI_KOD", "yama": "explicitFirst ve 8 karakterden kısa not grafiği HIT_POLICY ile reddedilir. FIRST uygulanmaz.", "regresyon": "tests/test_review.py::test_f07_kisa_not_first_uygulanmaz", "kalan_kapi": "80/250 üretim eşiği değildir."},
+    {"id": "F-08", "durum": "KAPANDI_KOD", "yama": "app.started yoksa durdurulacak boş.", "regresyon": "tests/test_milestone.py::test_surec_agaci_cocugu_durdurur_yabanciyi_ve_3884_dokunmaz", "kalan_kapi": "Betik hedefte çalışmadı."},
+    {"id": "F-08b", "durum": "KAPANDI_KOD", "yama": "Başlangıç karşılaştırması milisaniye. 100 ms ile 900 ms aynı saniye sayılmaz.", "regresyon": "tests/test_review.py::test_f08b_milisaniye_ayrilir", "kalan_kapi": "PowerShell Stop-Process çalıştırılmadı."},
+    {"id": "F-09", "durum": "KISMI", "yama": "Durdur, yedek, başlat ve arşiv yolları sonda ayırıcı ister. Kardeş önek geçmez.", "regresyon": "tests/test_review.py::test_f09_kardes_onek_gecmez", "kalan_kapi": "Windows pg_restore kopya provası yok."},
+    {"id": "F-12", "durum": "KISMI", "yama": "SELECT INTO reddedilir. İfade çalıştırılmaz.", "regresyon": "tests/test_review.py::test_f12_select_into_red", "kalan_kapi": "Canlı Logo yok. Güvenli adaptör iddiası yok."},
+    {"id": "F-13", "durum": "KAPANDI_KOD", "yama": "Ödeme ve göçmüş banka beklenen hatayı idempotency_record yazar. Yazan formlar form anahtarı saklar.", "regresyon": "tests/test_review.py::test_f13_odeme_idempotent ve tests/test_ui.py", "kalan_kapi": "Arayüz yeniden oynatma gövdeyi HTML olarak geri vermez. Yan etkiyi tekrarlamaz."},
+    {"id": "F-15", "durum": "KAPANDI_KOD", "yama": "Serbest metinde geçerli TR IBAN, TCKN kontrol hanesi, e-posta ve 05 telefon maskelenir.", "regresyon": "tests/test_review.py::test_f15_serbest_metin_maskelenir", "kalan_kapi": "Kontrol hanesi geçmeyen 11 rakam maskelenmez. Hassas rol açık değeri görür."},
+    {"id": "F-16", "durum": "KISMI", "yama": "Tilde ve rakam içeren yol parçası fail-closed reddedilir. PROGRAM~1 dahildir.", "regresyon": "tests/test_review.py::test_f16_kisa_ad", "kalan_kapi": "GetLongPathName Windows'ta çalıştırılmadı."},
+    {"id": "F-19", "durum": "KAPANDI_KOD", "yama": "Kapsam dizisi scope_firma, sorgu firma_sorgu. Çakışma 500 üretmez.", "regresyon": "tests/test_review.py::test_f19_firma_sorgusu_500_degil", "kalan_kapi": "Yok."}
+  ]
+}

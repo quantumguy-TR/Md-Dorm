@@ -1,0 +1,33 @@
+{
+  "surum": "0.1.14.dev0",
+  "kabul_iddiasi": false,
+  "dagitim": "KAPALI",
+  "neden": "0.1.13 incelemesi O01'i açık, O03 ve O04'ü kısmi bıraktı. Windows yeni akış provası yoktur.",
+  "pytest": {"gecti": 128, "kaldi": 0},
+  "hedef_erisildi": false,
+  "windows_yeni_akis_provasi": false,
+  "bulgular": [
+    {
+      "id": "O01",
+      "durum": "KAPANDI_KOD",
+      "yama": "Sorgu dizesi, çoklu konak, hostaddr, service ve options göç URI'sinde reddedilir. Alembic DDL'sinden hemen önce aynı oturum current_database, port, adres ve data_directory okur.",
+      "regresyon": "tests/test_migration_session.py::test_sorgu_dbname_yanlis_kume_yazmaz",
+      "kalan_kapi": "Canlı klon göçü yapılmadı."
+    },
+    {
+      "id": "O03",
+      "durum": "KAPANDI_KOD",
+      "yama": "Baslat Invoke-MdrmPathGuard çağırır. Yaprak yoksa varolan üst dizinler taranır. Kısa ad ve kardeş yol aynı kapıdadır.",
+      "regresyon": "tests/test_cutover.py::test_olmayan_yaprak_ust_dizini_taranir",
+      "kalan_kapi": "Gerçek Windows junction provası bu akış için yok."
+    },
+    {
+      "id": "O04",
+      "durum": "KAPANDI_KOD",
+      "yama": "Geri alma her dosyada aynı yol kapısını çağırır. Olmayan hedef de üst dizinlerden geçer.",
+      "regresyon": "tests/test_cutover.py::test_olmayan_yaprak_ust_dizini_taranir",
+      "kalan_kapi": "Windows geri alma provası yok."
+    }
+  ],
+  "korunan": ["A09_ACIK", "0008 row_hash", "domain.py", "jdmsec.py", "scope.py"]
+}

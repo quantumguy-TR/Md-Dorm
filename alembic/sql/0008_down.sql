@@ -1,0 +1,13 @@
+DROP TRIGGER IF EXISTS access_audit_chain ON access_audit;
+DROP TRIGGER IF EXISTS destruction_certificate_chain ON destruction_certificate;
+DROP INDEX IF EXISTS access_audit_seq;
+DROP INDEX IF EXISTS destruction_certificate_seq;
+ALTER TABLE access_audit DROP COLUMN IF EXISTS seq;
+ALTER TABLE destruction_certificate DROP COLUMN IF EXISTS seq;
+ALTER TABLE dsar_request DROP COLUMN IF EXISTS closed_by;
+ALTER TABLE retention_rule DROP COLUMN IF EXISTS proposed_days;
+ALTER TABLE retention_rule DROP COLUMN IF EXISTS proposed_by;
+ALTER TABLE retention_rule DROP COLUMN IF EXISTS approved_by;
+ALTER TABLE retention_rule DROP COLUMN IF EXISTS status;
+ALTER TABLE example_parameter DROP COLUMN IF EXISTS status;
+ALTER TABLE example_parameter DROP COLUMN IF EXISTS approved_by;

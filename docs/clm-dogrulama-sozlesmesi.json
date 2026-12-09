@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mdorm://docs/clm-dogrulama-sozlesmesi.json",
+  "title": "CLM dogrulama sozlesmesi",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "party_id",
+    "vkn_maskeli",
+    "mersis_no",
+    "unvan",
+    "firma_nevi",
+    "durum",
+    "iflas_konkordato",
+    "kart",
+    "kaynak",
+    "sorgu_zamani",
+    "kanit_hash",
+    "kanit_id",
+    "onbellekten",
+    "resmi_belge",
+    "dogrulama",
+    "inceleme_nedenleri",
+    "manuel_kyc_gerekli"
+  ],
+  "properties": {
+    "party_id": {"type": "string", "minLength": 1},
+    "vkn_maskeli": {"type": "string"},
+    "mersis_no": {"type": ["string", "null"]},
+    "unvan": {"type": ["string", "null"]},
+    "firma_nevi": {"type": ["string", "null"]},
+    "durum": {"type": ["string", "null"]},
+    "iflas_konkordato": {"type": ["boolean", "null"]},
+    "kart": {
+      "enum": ["SirketKarti01", "SirketKarti02", "SirketKarti03", "SirketKarti04", "SubeKarti01"]
+    },
+    "kaynak": {"const": "APIVOM_ATLAS/MERSIS"},
+    "sorgu_zamani": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+    "kanit_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "kanit_id": {"type": ["string", "null"], "minLength": 1},
+    "onbellekten": {"type": "boolean"},
+    "resmi_belge": {"const": false},
+    "dogrulama": {
+      "enum": ["DOGRULANDI", "INCELEME", "BULUNAMADI", "KAPSAM_DISI", "SAGLAYICI_KAPALI", "HATA"]
+    },
+    "inceleme_nedenleri": {"type": "array", "items": {"type": "string"}},
+    "manuel_kyc_gerekli": {"type": "boolean"}
+  }
+}

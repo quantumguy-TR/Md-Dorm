@@ -1,0 +1,12 @@
+DROP TRIGGER IF EXISTS mdorm_nexus_sil_truncate ON nexus_satir;
+DROP TRIGGER IF EXISTS mdorm_nexus_sil ON nexus_satir;
+DROP TRIGGER IF EXISTS mdorm_nexus_kimlik_kilit ON nexus_satir;
+DROP TRIGGER IF EXISTS mdorm_nexus_dogum_yaz ON nexus_satir;
+DROP FUNCTION IF EXISTS mdorm_nexus_birlestir_uygula(text, text);
+DROP FUNCTION IF EXISTS mdorm_nexus_birlestir_iste(text, text, text, text, text, text);
+DROP FUNCTION IF EXISTS mdorm_nexus_sil();
+DROP FUNCTION IF EXISTS mdorm_nexus_kimlik_kilit();
+DROP FUNCTION IF EXISTS mdorm_nexus_dogum_yaz();
+DROP TABLE IF EXISTS nexus_soy;
+DROP TABLE IF EXISTS nexus_satir;
+DROP TABLE IF EXISTS nexus_parti;

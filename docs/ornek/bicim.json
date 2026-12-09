@@ -1,0 +1,2518 @@
+{
+ "bicim_surumu": "1.1",
+ "uretici": "Nexus 1.48.1",
+ "dosyalar": {
+  "party_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "party_type",
+     "tur": "metin"
+    },
+    {
+     "ad": "title_raw",
+     "tur": "metin"
+    },
+    {
+     "ad": "title_norm",
+     "tur": "metin"
+    },
+    {
+     "ad": "country",
+     "tur": "metin"
+    },
+    {
+     "ad": "grup_ici",
+     "tur": "mantik"
+    },
+    {
+     "ad": "id_type",
+     "tur": "metin"
+    },
+    {
+     "ad": "id_value",
+     "tur": "metin"
+    },
+    {
+     "ad": "kimlik_gecerli",
+     "tur": "mantik"
+    },
+    {
+     "ad": "roller",
+     "tur": "liste"
+    },
+    {
+     "ad": "kart_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "ana_kart",
+     "tur": "mantik"
+    },
+    {
+     "ad": "status_onerisi",
+     "tur": "metin"
+    },
+    {
+     "ad": "kume_nedeni",
+     "tur": "metin"
+    },
+    {
+     "ad": "bakiyeli",
+     "tur": "mantik"
+    },
+    {
+     "ad": "son_hareket",
+     "tur": "tarih"
+    },
+    {
+     "ad": "il",
+     "tur": "metin"
+    },
+    {
+     "ad": "vergi_dairesi",
+     "tur": "metin"
+    },
+    {
+     "ad": "kimlik_guveni",
+     "tur": "metin"
+    },
+    {
+     "ad": "tasima_dalgasi",
+     "tur": "metin"
+    }
+   ]
+  },
+  "party_ortak_numaralar.csv": {
+   "kolonlar": [
+    {
+     "ad": "id_value",
+     "tur": "metin"
+    },
+    {
+     "ad": "farkli_ad_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kart_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kimlik_gecerli",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ornek_adlar",
+     "tur": "liste"
+    }
+   ]
+  },
+  "party_company_link.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "logo_clcard_code",
+     "tur": "metin"
+    },
+    {
+     "ad": "title_raw",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ana_kart",
+     "tur": "mantik"
+    },
+    {
+     "ad": "gercek_kisi",
+     "tur": "mantik"
+    },
+    {
+     "ad": "grup_ici",
+     "tur": "mantik"
+    },
+    {
+     "ad": "rol",
+     "tur": "metin"
+    },
+    {
+     "ad": "son_hareket",
+     "tur": "tarih"
+    },
+    {
+     "ad": "hareket",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "bakiyeli",
+     "tur": "mantik"
+    },
+    {
+     "ad": "efatura",
+     "tur": "mantik"
+    }
+   ]
+  },
+  "party_inceleme_adaylari.csv": {
+   "kolonlar": [
+    {
+     "ad": "neden_kodu",
+     "tur": "metin"
+    },
+    {
+     "ad": "neden",
+     "tur": "metin"
+    },
+    {
+     "ad": "skor",
+     "tur": "ondalik"
+    },
+    {
+     "ad": "aday_a",
+     "tur": "metin"
+    },
+    {
+     "ad": "unvan_a",
+     "tur": "metin"
+    },
+    {
+     "ad": "ana_kart_a",
+     "tur": "metin"
+    },
+    {
+     "ad": "kart_a",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "aday_b",
+     "tur": "metin"
+    },
+    {
+     "ad": "unvan_b",
+     "tur": "metin"
+    },
+    {
+     "ad": "ana_kart_b",
+     "tur": "metin"
+    },
+    {
+     "ad": "kart_b",
+     "tur": "tamsayi"
+    }
+   ]
+  },
+  "party_kalite_sorunlari.csv": {
+   "kolonlar": [
+    {
+     "ad": "sorun_kodu",
+     "tur": "metin"
+    },
+    {
+     "ad": "sorun",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_clcard_code",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "unvan",
+     "tur": "metin"
+    }
+   ]
+  },
+  "party_hesap_baglantisi.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "logo_clcard_code",
+     "tur": "metin"
+    },
+    {
+     "ad": "gercek_kisi",
+     "tur": "mantik"
+    },
+    {
+     "ad": "kart_status",
+     "tur": "metin"
+    },
+    {
+     "ad": "bakiyeli",
+     "tur": "mantik"
+    },
+    {
+     "ad": "hesap_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "hesap_kodu",
+     "tur": "metin"
+    },
+    {
+     "ad": "hesap_adi",
+     "tur": "metin"
+    },
+    {
+     "ad": "hesap_status",
+     "tur": "metin"
+    },
+    {
+     "ad": "kart_sinifi",
+     "tur": "metin"
+    },
+    {
+     "ad": "hesap_sinifi",
+     "tur": "metin"
+    },
+    {
+     "ad": "durum",
+     "tur": "metin"
+    },
+    {
+     "ad": "karta_ozel_hesap",
+     "tur": "mantik"
+    }
+   ]
+  },
+  "recete_satir.csv": {
+   "kolonlar": [
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "recete_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "revizyon_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "gecerli_revizyon",
+     "tur": "mantik"
+    },
+    {
+     "ad": "satir_no",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "satir_tipi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "malzeme_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "malzeme_bulundu",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ana_urun_satiri",
+     "tur": "mantik"
+    }
+   ]
+  },
+  "logo_xref.csv": {
+   "kolonlar": [
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "tablo",
+     "tur": "metin"
+    },
+    {
+     "ad": "logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "entity_type",
+     "tur": "metin"
+    },
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    }
+   ]
+  },
+  "envanter.csv": {
+   "kolonlar": [
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "tablo",
+     "tur": "metin"
+    },
+    {
+     "ad": "satir",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "okunan_alan",
+     "tur": "metin"
+    },
+    {
+     "ad": "elle_alinmis_yedek",
+     "tur": "mantik"
+    }
+   ]
+  },
+  "malzeme_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kodlar",
+     "tur": "liste"
+    },
+    {
+     "ad": "hepsi_pasif",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "malzeme_inceleme_adaylari.csv": {
+   "kolonlar": [
+    {
+     "ad": "neden_kodu",
+     "tur": "metin"
+    },
+    {
+     "ad": "neden",
+     "tur": "metin"
+    },
+    {
+     "ad": "deger",
+     "tur": "metin"
+    },
+    {
+     "ad": "deger_2",
+     "tur": "metin"
+    },
+    {
+     "ad": "benzerlik",
+     "tur": "ondalik"
+    },
+    {
+     "ad": "farkli_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "ornekler",
+     "tur": "liste"
+    },
+    {
+     "ad": "kod_bolum_sayisi",
+     "tur": "tamsayi"
+    }
+   ]
+  },
+  "malzeme_kayit.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "cardtype",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "stgrpcode",
+     "tur": "metin"
+    },
+    {
+     "ad": "specode",
+     "tur": "metin"
+    },
+    {
+     "ad": "unitsetref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "gtipcode",
+     "tur": "metin"
+    },
+    {
+     "ad": "vat",
+     "tur": "ondalik"
+    },
+    {
+     "ad": "markref",
+     "tur": "tamsayi"
+    }
+   ]
+  },
+  "hizmet_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kodlar",
+     "tur": "liste"
+    },
+    {
+     "ad": "hepsi_pasif",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "hizmet_inceleme_adaylari.csv": {
+   "kolonlar": [
+    {
+     "ad": "neden_kodu",
+     "tur": "metin"
+    },
+    {
+     "ad": "neden",
+     "tur": "metin"
+    },
+    {
+     "ad": "deger",
+     "tur": "metin"
+    },
+    {
+     "ad": "deger_2",
+     "tur": "metin"
+    },
+    {
+     "ad": "benzerlik",
+     "tur": "ondalik"
+    },
+    {
+     "ad": "farkli_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "ornekler",
+     "tur": "liste"
+    },
+    {
+     "ad": "kod_bolum_sayisi",
+     "tur": "tamsayi"
+    }
+   ]
+  },
+  "hizmet_kayit.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "cardtype",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "specode",
+     "tur": "metin"
+    },
+    {
+     "ad": "vat",
+     "tur": "ondalik"
+    }
+   ]
+  },
+  "hesap_plani_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kodlar",
+     "tur": "liste"
+    },
+    {
+     "ad": "hepsi_pasif",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "karta_ozel_kayit",
+     "tur": "tamsayi"
+    }
+   ]
+  },
+  "hesap_plani_inceleme_adaylari.csv": {
+   "kolonlar": [
+    {
+     "ad": "neden_kodu",
+     "tur": "metin"
+    },
+    {
+     "ad": "neden",
+     "tur": "metin"
+    },
+    {
+     "ad": "deger",
+     "tur": "metin"
+    },
+    {
+     "ad": "deger_2",
+     "tur": "metin"
+    },
+    {
+     "ad": "benzerlik",
+     "tur": "ondalik"
+    },
+    {
+     "ad": "farkli_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "ornekler",
+     "tur": "liste"
+    },
+    {
+     "ad": "kod_bolum_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "karta_ozel",
+     "tur": "mantik"
+    }
+   ]
+  },
+  "hesap_plani_kayit.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "subaccounts",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "karta_ozel",
+     "tur": "mantik"
+    }
+   ]
+  },
+  "masraf_merkezi_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kodlar",
+     "tur": "liste"
+    },
+    {
+     "ad": "hepsi_pasif",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "masraf_merkezi_inceleme_adaylari.csv": {
+   "kolonlar": [
+    {
+     "ad": "neden_kodu",
+     "tur": "metin"
+    },
+    {
+     "ad": "neden",
+     "tur": "metin"
+    },
+    {
+     "ad": "deger",
+     "tur": "metin"
+    },
+    {
+     "ad": "deger_2",
+     "tur": "metin"
+    },
+    {
+     "ad": "benzerlik",
+     "tur": "ondalik"
+    },
+    {
+     "ad": "farkli_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "ornekler",
+     "tur": "liste"
+    },
+    {
+     "ad": "kod_bolum_sayisi",
+     "tur": "tamsayi"
+    }
+   ]
+  },
+  "masraf_merkezi_kayit.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "specode",
+     "tur": "metin"
+    }
+   ]
+  },
+  "proje_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kodlar",
+     "tur": "liste"
+    },
+    {
+     "ad": "hepsi_pasif",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "proje_inceleme_adaylari.csv": {
+   "kolonlar": [
+    {
+     "ad": "neden_kodu",
+     "tur": "metin"
+    },
+    {
+     "ad": "neden",
+     "tur": "metin"
+    },
+    {
+     "ad": "deger",
+     "tur": "metin"
+    },
+    {
+     "ad": "deger_2",
+     "tur": "metin"
+    },
+    {
+     "ad": "benzerlik",
+     "tur": "ondalik"
+    },
+    {
+     "ad": "farkli_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "ornekler",
+     "tur": "liste"
+    },
+    {
+     "ad": "kod_bolum_sayisi",
+     "tur": "tamsayi"
+    }
+   ]
+  },
+  "proje_kayit.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "specode",
+     "tur": "metin"
+    }
+   ]
+  },
+  "banka_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kodlar",
+     "tur": "liste"
+    },
+    {
+     "ad": "hepsi_pasif",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "banka_inceleme_adaylari.csv": {
+   "kolonlar": [
+    {
+     "ad": "neden_kodu",
+     "tur": "metin"
+    },
+    {
+     "ad": "neden",
+     "tur": "metin"
+    },
+    {
+     "ad": "deger",
+     "tur": "metin"
+    },
+    {
+     "ad": "deger_2",
+     "tur": "metin"
+    },
+    {
+     "ad": "benzerlik",
+     "tur": "ondalik"
+    },
+    {
+     "ad": "farkli_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "ornekler",
+     "tur": "liste"
+    },
+    {
+     "ad": "kod_bolum_sayisi",
+     "tur": "tamsayi"
+    }
+   ]
+  },
+  "banka_kayit.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "branch",
+     "tur": "metin"
+    },
+    {
+     "ad": "branchno",
+     "tur": "metin"
+    },
+    {
+     "ad": "city",
+     "tur": "metin"
+    }
+   ]
+  },
+  "banka_hesabi_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kodlar",
+     "tur": "liste"
+    },
+    {
+     "ad": "hepsi_pasif",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "banka_hesabi_kayit.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "cardtype",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "currency",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "bankref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "iban_gecerli",
+     "tur": "mantik"
+    }
+   ]
+  },
+  "kasa_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kodlar",
+     "tur": "liste"
+    },
+    {
+     "ad": "hepsi_pasif",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "kasa_kayit.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "branch",
+     "tur": "metin"
+    },
+    {
+     "ad": "ccurrency",
+     "tur": "tamsayi"
+    }
+   ]
+  },
+  "odeme_plani_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kodlar",
+     "tur": "liste"
+    },
+    {
+     "ad": "hepsi_pasif",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "odeme_plani_inceleme_adaylari.csv": {
+   "kolonlar": [
+    {
+     "ad": "neden_kodu",
+     "tur": "metin"
+    },
+    {
+     "ad": "neden",
+     "tur": "metin"
+    },
+    {
+     "ad": "deger",
+     "tur": "metin"
+    },
+    {
+     "ad": "deger_2",
+     "tur": "metin"
+    },
+    {
+     "ad": "benzerlik",
+     "tur": "ondalik"
+    },
+    {
+     "ad": "farkli_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "ornekler",
+     "tur": "liste"
+    },
+    {
+     "ad": "kod_bolum_sayisi",
+     "tur": "tamsayi"
+    }
+   ]
+  },
+  "odeme_plani_kayit.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "birim_seti_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kodlar",
+     "tur": "liste"
+    },
+    {
+     "ad": "hepsi_pasif",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "birim_seti_inceleme_adaylari.csv": {
+   "kolonlar": [
+    {
+     "ad": "neden_kodu",
+     "tur": "metin"
+    },
+    {
+     "ad": "neden",
+     "tur": "metin"
+    },
+    {
+     "ad": "deger",
+     "tur": "metin"
+    },
+    {
+     "ad": "deger_2",
+     "tur": "metin"
+    },
+    {
+     "ad": "benzerlik",
+     "tur": "ondalik"
+    },
+    {
+     "ad": "farkli_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "ornekler",
+     "tur": "liste"
+    },
+    {
+     "ad": "kod_bolum_sayisi",
+     "tur": "tamsayi"
+    }
+   ]
+  },
+  "birim_seti_kayit.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "cardtype",
+     "tur": "tamsayi"
+    }
+   ]
+  },
+  "ozel_kod_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kodlar",
+     "tur": "liste"
+    },
+    {
+     "ad": "hepsi_pasif",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "ozel_kod_kayit.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "codetype",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "specodetype",
+     "tur": "tamsayi"
+    }
+   ]
+  },
+  "marka_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kodlar",
+     "tur": "liste"
+    },
+    {
+     "ad": "hepsi_pasif",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "marka_inceleme_adaylari.csv": {
+   "kolonlar": [
+    {
+     "ad": "neden_kodu",
+     "tur": "metin"
+    },
+    {
+     "ad": "neden",
+     "tur": "metin"
+    },
+    {
+     "ad": "deger",
+     "tur": "metin"
+    },
+    {
+     "ad": "deger_2",
+     "tur": "metin"
+    },
+    {
+     "ad": "benzerlik",
+     "tur": "ondalik"
+    },
+    {
+     "ad": "farkli_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "ornekler",
+     "tur": "liste"
+    },
+    {
+     "ad": "kod_bolum_sayisi",
+     "tur": "tamsayi"
+    }
+   ]
+  },
+  "marka_kayit.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "sabit_kiymet_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kodlar",
+     "tur": "liste"
+    },
+    {
+     "ad": "hepsi_pasif",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "sabit_kiymet_kayit.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "crdref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "datein",
+     "tur": "tarih"
+    },
+    {
+     "ad": "dateactive",
+     "tur": "tarih"
+    },
+    {
+     "ad": "deprtype",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "deprrate",
+     "tur": "ondalik"
+    },
+    {
+     "ad": "deprdur",
+     "tur": "ondalik"
+    },
+    {
+     "ad": "centerref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "projectref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "branch",
+     "tur": "metin"
+    },
+    {
+     "ad": "department",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "quantity",
+     "tur": "ondalik"
+    },
+    {
+     "ad": "specode",
+     "tur": "metin"
+    },
+    {
+     "ad": "regtypcod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "recete_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kodlar",
+     "tur": "liste"
+    },
+    {
+     "ad": "hepsi_pasif",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "recete_kayit.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "bomtype",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "mainprodref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "validrevref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "approved",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "specode",
+     "tur": "metin"
+    },
+    {
+     "ad": "routingref",
+     "tur": "tamsayi"
+    }
+   ]
+  },
+  "satis_elemani_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kodlar",
+     "tur": "liste"
+    },
+    {
+     "ad": "hepsi_pasif",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "satis_elemani_kayit.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "isyeri_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kodlar",
+     "tur": "liste"
+    },
+    {
+     "ad": "hepsi_pasif",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "isyeri_kayit.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "city",
+     "tur": "metin"
+    },
+    {
+     "ad": "country",
+     "tur": "metin"
+    }
+   ]
+  },
+  "bolum_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kodlar",
+     "tur": "liste"
+    },
+    {
+     "ad": "hepsi_pasif",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "bolum_kayit.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "fabrika_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kodlar",
+     "tur": "liste"
+    },
+    {
+     "ad": "hepsi_pasif",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "fabrika_kayit.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "divisnr",
+     "tur": "tamsayi"
+    }
+   ]
+  },
+  "ambar_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kodlar",
+     "tur": "liste"
+    },
+    {
+     "ad": "hepsi_pasif",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "ambar_kayit.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "divisnr",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "factnr",
+     "tur": "tamsayi"
+    }
+   ]
+  },
+  "doviz_aday.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firma_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "kodlar",
+     "tur": "liste"
+    },
+    {
+     "ad": "hepsi_pasif",
+     "tur": "mantik"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    }
+   ]
+  },
+  "doviz_inceleme_adaylari.csv": {
+   "kolonlar": [
+    {
+     "ad": "neden_kodu",
+     "tur": "metin"
+    },
+    {
+     "ad": "neden",
+     "tur": "metin"
+    },
+    {
+     "ad": "deger",
+     "tur": "metin"
+    },
+    {
+     "ad": "deger_2",
+     "tur": "metin"
+    },
+    {
+     "ad": "benzerlik",
+     "tur": "ondalik"
+    },
+    {
+     "ad": "farkli_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kayit_sayisi",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "firmalar",
+     "tur": "liste"
+    },
+    {
+     "ad": "ornekler",
+     "tur": "liste"
+    },
+    {
+     "ad": "kod_bolum_sayisi",
+     "tur": "tamsayi"
+    }
+   ]
+  },
+  "doviz_kayit.csv": {
+   "kolonlar": [
+    {
+     "ad": "aday_anahtari",
+     "tur": "metin"
+    },
+    {
+     "ad": "firma_no",
+     "tur": "metin"
+    },
+    {
+     "ad": "logo_logicalref",
+     "tur": "tamsayi"
+    },
+    {
+     "ad": "kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "ad",
+     "tur": "metin"
+    },
+    {
+     "ad": "status",
+     "tur": "metin"
+    },
+    {
+     "ad": "ikincil_kod",
+     "tur": "metin"
+    },
+    {
+     "ad": "curtype",
+     "tur": "tamsayi"
+    }
+   ]
+  }
+ }
+}

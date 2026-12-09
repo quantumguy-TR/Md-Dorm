@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ oge }} · MDORM{% endblock %}
+{% block body %}
+<p><a href="/anaveri/{{ sira }}">Alana dön</a></p>
+<h1>{{ oge }}</h1>
+<form method="get" action="/anaveri/{{ sira }}/{{ indeks }}">
+  <label>Ara <input name="q" value="{{ q }}"></label>
+  <button type="submit">Ara</button>
+</form>
+{% if not kayitlar %}
+<p>Bu öğede görünen kayıt yok. Sentetik yük DEV komutuyla yazılır.</p>
+{% else %}
+<table>
+  <thead><tr><th>Kayıt</th><th>Durum</th></tr></thead>
+  <tbody>
+  {% for kayit in kayitlar %}
+    <tr>
+      <td><a href="/anaveri/{{ sira }}/{{ indeks }}/{{ kayit.id }}">{{ kayit.ad }}</a> {% if kayit.sentetik %}<span class="chip warn">SENTETİK</span>{% endif %}</td>
+      <td>{{ kayit.durum }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="muted">{{ toplam }} kayıt · sayfa {{ sayfa }}</p>
+<div class="row">
+  {% if sayfa > 1 %}<a class="button ghost" href="/anaveri/{{ sira }}/{{ indeks }}?q={{ q }}&sayfa={{ sayfa - 1 }}">Önceki</a>{% endif %}
+  {% if sayfa * sayfa_boyu < toplam %}<a class="button ghost" href="/anaveri/{{ sira }}/{{ indeks }}?q={{ q }}&sayfa={{ sayfa + 1 }}">Sonraki</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

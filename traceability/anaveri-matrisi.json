@@ -1,0 +1,856 @@
+{
+  "surum": "0.1.144.dev0",
+  "kabul_iddiasi": false,
+  "satirlar": [
+    {
+      "hucre": "A1",
+      "etiket": "Koyuncu Grup Merkezi Ana Veri Yapısı",
+      "dalga": 0,
+      "tablo": "entity_version",
+      "api": "/v1/anaveri",
+      "test": "tests/test_anaveri_matrisi.py",
+      "test_id": "test_a1_anaveri_katalogu",
+      "durum": "var"
+    },
+    {
+      "hucre": "A2",
+      "etiket": "Finans",
+      "dalga": 2,
+      "tablo": "bank_master",
+      "api": "/v1/anaveri/bankalar",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "A3",
+      "etiket": "Şirketin tahsilat kanalları",
+      "dalga": 2,
+      "tablo": "collection_channel",
+      "api": "/v1/anaveri/tahsilat-kanallari",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "A4",
+      "etiket": "Online Tahsilat",
+      "dalga": 2,
+      "tablo": "collection_channel",
+      "api": "/v1/anaveri/tahsilat-kanallari",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "A5",
+      "etiket": "Bankalar",
+      "dalga": 2,
+      "tablo": "bank_master",
+      "api": "/v1/anaveri/bankalar",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "A6",
+      "etiket": "DBS",
+      "dalga": 2,
+      "tablo": "collection_channel",
+      "api": "/v1/anaveri/tahsilat-kanallari",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "A7",
+      "etiket": "POSlar",
+      "dalga": 2,
+      "tablo": "collection_channel",
+      "api": "/v1/anaveri/tahsilat-kanallari",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "A8",
+      "etiket": "Nakit",
+      "dalga": 2,
+      "tablo": "cash_position",
+      "api": "/v1/anaveri/nakit",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "A9",
+      "etiket": "Teminat Mektupları",
+      "dalga": 1,
+      "tablo": "finance_instrument",
+      "api": "/v1/anaveri/finans-araclari",
+      "test": "tests/test_anaveri_hukuk.py",
+      "test_id": "test_hukuk_kaydi_onay_ve_clm_okur",
+      "durum": "var"
+    },
+    {
+      "hucre": "A10",
+      "etiket": "İpotek",
+      "dalga": 1,
+      "tablo": "finance_instrument",
+      "api": "/v1/anaveri/finans-araclari",
+      "test": "tests/test_anaveri_hukuk.py",
+      "test_id": "test_hukuk_kaydi_onay_ve_clm_okur",
+      "durum": "var"
+    },
+    {
+      "hucre": "A11",
+      "etiket": "Çekler",
+      "dalga": 1,
+      "tablo": "finance_instrument",
+      "api": "/v1/anaveri/finans-araclari",
+      "test": "tests/test_anaveri_hukuk.py",
+      "test_id": "test_hukuk_kaydi_onay_ve_clm_okur",
+      "durum": "var"
+    },
+    {
+      "hucre": "A12",
+      "etiket": "Senetler",
+      "dalga": 1,
+      "tablo": "finance_instrument",
+      "api": "/v1/anaveri/finans-araclari",
+      "test": "tests/test_anaveri_hukuk.py",
+      "test_id": "test_hukuk_kaydi_onay_ve_clm_okur",
+      "durum": "var"
+    },
+    {
+      "hucre": "B2",
+      "etiket": "Maliyet",
+      "dalga": 2,
+      "tablo": "cost_snapshot",
+      "api": "/v1/anaveri/canli-maliyet",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "B3",
+      "etiket": "Canlı Maliyet",
+      "dalga": 2,
+      "tablo": "cost_snapshot",
+      "api": "/v1/anaveri/canli-maliyet",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "B4",
+      "etiket": "Fiyatlama Ağacı",
+      "dalga": 2,
+      "tablo": "price_node",
+      "api": "/v1/anaveri/fiyatlama-agaci",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "C2",
+      "etiket": "Kalite ve Standartlar",
+      "dalga": 2,
+      "tablo": "quality_standard",
+      "api": "/v1/anaveri/kalite-standartlari",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "C3",
+      "etiket": "Tüm Standartlar (ISO)",
+      "dalga": 2,
+      "tablo": "quality_standard",
+      "api": "/v1/anaveri/kalite-standartlari",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "D3",
+      "etiket": "Tuvtürk",
+      "dalga": 2,
+      "tablo": "brand",
+      "api": "/v1/anaveri/markalar",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_marka_api_katalog_adlarini_doner",
+      "durum": "var"
+    },
+    {
+      "hucre": "D4",
+      "etiket": "Shell",
+      "dalga": 2,
+      "tablo": "brand",
+      "api": "/v1/anaveri/markalar",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_marka_api_katalog_adlarini_doner",
+      "durum": "var"
+    },
+    {
+      "hucre": "D5",
+      "etiket": "Total",
+      "dalga": 2,
+      "tablo": "brand",
+      "api": "/v1/anaveri/markalar",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_marka_api_katalog_adlarini_doner",
+      "durum": "var"
+    },
+    {
+      "hucre": "D6",
+      "etiket": "BYD",
+      "dalga": 2,
+      "tablo": "brand",
+      "api": "/v1/anaveri/markalar",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_marka_api_katalog_adlarini_doner",
+      "durum": "var"
+    },
+    {
+      "hucre": "D7",
+      "etiket": "Jaecco",
+      "dalga": 2,
+      "tablo": "brand",
+      "api": "/v1/anaveri/markalar",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_marka_api_katalog_adlarini_doner",
+      "durum": "var"
+    },
+    {
+      "hucre": "D8",
+      "etiket": "FIAT",
+      "dalga": 2,
+      "tablo": "brand",
+      "api": "/v1/anaveri/markalar",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_marka_api_katalog_adlarini_doner",
+      "durum": "var"
+    },
+    {
+      "hucre": "D9",
+      "etiket": "Jeep",
+      "dalga": 2,
+      "tablo": "brand",
+      "api": "/v1/anaveri/markalar",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_marka_api_katalog_adlarini_doner",
+      "durum": "var"
+    },
+    {
+      "hucre": "D10",
+      "etiket": "Alfa Romeo",
+      "dalga": 2,
+      "tablo": "brand",
+      "api": "/v1/anaveri/markalar",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_marka_api_katalog_adlarini_doner",
+      "durum": "var"
+    },
+    {
+      "hucre": "D11",
+      "etiket": "Opel",
+      "dalga": 2,
+      "tablo": "brand",
+      "api": "/v1/anaveri/markalar",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_marka_api_katalog_adlarini_doner",
+      "durum": "var"
+    },
+    {
+      "hucre": "D12",
+      "etiket": "Citroen",
+      "dalga": 2,
+      "tablo": "brand",
+      "api": "/v1/anaveri/markalar",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_marka_api_katalog_adlarini_doner",
+      "durum": "var"
+    },
+    {
+      "hucre": "D13",
+      "etiket": "DS",
+      "dalga": 2,
+      "tablo": "brand",
+      "api": "/v1/anaveri/markalar",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_marka_api_katalog_adlarini_doner",
+      "durum": "var"
+    },
+    {
+      "hucre": "D14",
+      "etiket": "Peugeot",
+      "dalga": 2,
+      "tablo": "brand",
+      "api": "/v1/anaveri/markalar",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_marka_api_katalog_adlarini_doner",
+      "durum": "var"
+    },
+    {
+      "hucre": "D2",
+      "etiket": "Marka Bazlı ve Operasyon Veri Sağlayıcı",
+      "dalga": 2,
+      "tablo": "brand",
+      "api": "/v1/anaveri/markalar",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_marka_api_katalog_adlarini_doner",
+      "durum": "var"
+    },
+    {
+      "hucre": "E2",
+      "etiket": "Koyuncunun Veri Kaynağı olduğu Lokasyonlar",
+      "dalga": 2,
+      "tablo": "location",
+      "api": "/v1/anaveri/lokasyonlar",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_lokasyon_ve_rol_yazan_onaylayamaz",
+      "durum": "var"
+    },
+    {
+      "hucre": "E3",
+      "etiket": "Akaryakıt",
+      "dalga": 2,
+      "tablo": "location",
+      "api": "/v1/anaveri/lokasyonlar",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_lokasyon_ve_rol_yazan_onaylayamaz",
+      "durum": "var"
+    },
+    {
+      "hucre": "E4",
+      "etiket": "GES",
+      "dalga": 2,
+      "tablo": "location",
+      "api": "/v1/anaveri/lokasyonlar",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_lokasyon_ve_rol_yazan_onaylayamaz",
+      "durum": "var"
+    },
+    {
+      "hucre": "F2",
+      "etiket": "Business Partner İş Ortağı",
+      "dalga": 0,
+      "tablo": "party",
+      "api": "/api/v1/taraf/sirketler",
+      "test": "tests/test_clm_taraf.py",
+      "test_id": "test_clm_okuma_kapsam_maske_ve_yetki",
+      "durum": "var"
+    },
+    {
+      "hucre": "F3",
+      "etiket": "Gerçek Kişi (MERNIS)",
+      "dalga": 0,
+      "tablo": "party",
+      "api": "/api/v1/taraf/kisiler",
+      "test": "tests/test_clm_taraf.py",
+      "test_id": "test_gercek_kisi_mernis_maskeli",
+      "durum": "var"
+    },
+    {
+      "hucre": "F4",
+      "etiket": "Tüzel Kişi (MERSIS)",
+      "dalga": 0,
+      "tablo": "party",
+      "api": "/api/v1/taraf/sirketler",
+      "test": "tests/test_clm_taraf.py",
+      "test_id": "test_clm_okuma_kapsam_maske_ve_yetki",
+      "durum": "var"
+    },
+    {
+      "hucre": "G2",
+      "etiket": "Lojistik Partner",
+      "dalga": 2,
+      "tablo": "logistics_service",
+      "api": "/v1/anaveri/lojistik",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "G3",
+      "etiket": "Kargo",
+      "dalga": 2,
+      "tablo": "logistics_service",
+      "api": "/v1/anaveri/lojistik",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "G4",
+      "etiket": "Nakliye",
+      "dalga": 2,
+      "tablo": "logistics_service",
+      "api": "/v1/anaveri/lojistik",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "G5",
+      "etiket": "Navlun",
+      "dalga": 2,
+      "tablo": "logistics_service",
+      "api": "/v1/anaveri/lojistik",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "G6",
+      "etiket": "Depo İçi Transfer Operasyonları",
+      "dalga": 2,
+      "tablo": "logistics_service",
+      "api": "/v1/anaveri/lojistik",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "G7",
+      "etiket": "Satınalma Hizmetleri",
+      "dalga": 2,
+      "tablo": "logistics_service",
+      "api": "/v1/anaveri/lojistik",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "G8",
+      "etiket": "Satış Hizmetleri",
+      "dalga": 2,
+      "tablo": "logistics_service",
+      "api": "/v1/anaveri/lojistik",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "H2",
+      "etiket": "Gümrükleme",
+      "dalga": 2,
+      "tablo": "customs_file",
+      "api": "/v1/anaveri/gumruk",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "H3",
+      "etiket": "İthalat",
+      "dalga": 2,
+      "tablo": "customs_file",
+      "api": "/v1/anaveri/gumruk",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "H4",
+      "etiket": "İhracat",
+      "dalga": 2,
+      "tablo": "customs_file",
+      "api": "/v1/anaveri/gumruk",
+      "test": "tests/test_anaveri_ticaret.py",
+      "test_id": "test_ticaret_kayitlari_ve_fiyat_dongusu",
+      "durum": "var"
+    },
+    {
+      "hucre": "I2",
+      "etiket": "Ortak Hizmet",
+      "dalga": 3,
+      "tablo": "shared_service",
+      "api": "/v1/anaveri/ortak-hizmetler",
+      "test": "tests/test_anaveri_uretim.py",
+      "test_id": "test_uretim_ik_ve_hiyerarsi",
+      "durum": "var"
+    },
+    {
+      "hucre": "I3",
+      "etiket": "ISG",
+      "dalga": 3,
+      "tablo": "shared_service",
+      "api": "/v1/anaveri/ortak-hizmetler",
+      "test": "tests/test_anaveri_uretim.py",
+      "test_id": "test_uretim_ik_ve_hiyerarsi",
+      "durum": "var"
+    },
+    {
+      "hucre": "I4",
+      "etiket": "Çevre",
+      "dalga": 3,
+      "tablo": "shared_service",
+      "api": "/v1/anaveri/ortak-hizmetler",
+      "test": "tests/test_anaveri_uretim.py",
+      "test_id": "test_uretim_ik_ve_hiyerarsi",
+      "durum": "var"
+    },
+    {
+      "hucre": "I5",
+      "etiket": "Teknoloji",
+      "dalga": 3,
+      "tablo": "shared_service",
+      "api": "/v1/anaveri/ortak-hizmetler",
+      "test": "tests/test_anaveri_uretim.py",
+      "test_id": "test_uretim_ik_ve_hiyerarsi",
+      "durum": "var"
+    },
+    {
+      "hucre": "I6",
+      "etiket": "Temizlik",
+      "dalga": 3,
+      "tablo": "shared_service",
+      "api": "/v1/anaveri/ortak-hizmetler",
+      "test": "tests/test_anaveri_uretim.py",
+      "test_id": "test_uretim_ik_ve_hiyerarsi",
+      "durum": "var"
+    },
+    {
+      "hucre": "J2",
+      "etiket": "İnsan Kaynakları",
+      "dalga": 3,
+      "tablo": "hr_employee",
+      "api": "/v1/anaveri/ik",
+      "test": "tests/test_anaveri_uretim.py",
+      "test_id": "test_uretim_ik_ve_hiyerarsi",
+      "durum": "var"
+    },
+    {
+      "hucre": "J3",
+      "etiket": "İşe Alım",
+      "dalga": 3,
+      "tablo": "hr_position",
+      "api": "/v1/anaveri/ik-pozisyon",
+      "test": "tests/test_anaveri_uretim.py",
+      "test_id": "test_uretim_ik_ve_hiyerarsi",
+      "durum": "var"
+    },
+    {
+      "hucre": "J4",
+      "etiket": "Eğitim",
+      "dalga": 3,
+      "tablo": "training_catalog",
+      "api": "/v1/anaveri/egitim-katalogu",
+      "test": "tests/test_anaveri_uretim.py",
+      "test_id": "test_uretim_ik_ve_hiyerarsi",
+      "durum": "var"
+    },
+    {
+      "hucre": "J5",
+      "etiket": "Rotasyon",
+      "dalga": 3,
+      "tablo": "rotation_record",
+      "api": "/v1/anaveri/rotasyon",
+      "test": "tests/test_anaveri_uretim.py",
+      "test_id": "test_uretim_ik_ve_hiyerarsi",
+      "durum": "var"
+    },
+    {
+      "hucre": "J6",
+      "etiket": "Bordro",
+      "dalga": 3,
+      "tablo": "payroll_reference",
+      "api": "/v1/anaveri/bordro-referans",
+      "test": "tests/test_anaveri_uretim.py",
+      "test_id": "test_uretim_ik_ve_hiyerarsi",
+      "durum": "var"
+    },
+    {
+      "hucre": "K2",
+      "etiket": "Yönetim",
+      "dalga": 3,
+      "tablo": "reporting_node",
+      "api": "/v1/anaveri/raporlama-hiyerarsi",
+      "test": "tests/test_anaveri_uretim.py",
+      "test_id": "test_uretim_ik_ve_hiyerarsi",
+      "durum": "var"
+    },
+    {
+      "hucre": "K3",
+      "etiket": "Grup Yönetim/Raporlama Hiyerarşisi",
+      "dalga": 3,
+      "tablo": "reporting_node",
+      "api": "/v1/anaveri/raporlama-hiyerarsi",
+      "test": "tests/test_anaveri_uretim.py",
+      "test_id": "test_uretim_ik_ve_hiyerarsi",
+      "durum": "var"
+    },
+    {
+      "hucre": "L2",
+      "etiket": "Üretim",
+      "dalga": 3,
+      "tablo": "bom_header",
+      "api": "/v1/anaveri/urun-agaci",
+      "test": "tests/test_anaveri_uretim.py",
+      "test_id": "test_uretim_ik_ve_hiyerarsi",
+      "durum": "var"
+    },
+    {
+      "hucre": "L3",
+      "etiket": "Ürün Ağacı",
+      "dalga": 3,
+      "tablo": "bom_header",
+      "api": "/v1/anaveri/urun-agaci",
+      "test": "tests/test_anaveri_uretim.py",
+      "test_id": "test_uretim_ik_ve_hiyerarsi",
+      "durum": "var"
+    },
+    {
+      "hucre": "L4",
+      "etiket": "Malzeme Kartı",
+      "dalga": 0,
+      "tablo": "product",
+      "api": "/v1/anaveri/malzeme",
+      "test": "tests/test_anaveri_uretim.py",
+      "test_id": "test_l4_malzeme_karti",
+      "durum": "var"
+    },
+    {
+      "hucre": "L5",
+      "etiket": "Rota",
+      "dalga": 3,
+      "tablo": "routing_header",
+      "api": "/v1/anaveri/rota",
+      "test": "tests/test_anaveri_uretim.py",
+      "test_id": "test_uretim_ik_ve_hiyerarsi",
+      "durum": "var"
+    },
+    {
+      "hucre": "L6",
+      "etiket": "Ürün Yaşam Döngüsü",
+      "dalga": 3,
+      "tablo": "product_lifecycle",
+      "api": "/v1/anaveri/yasam-dongusu",
+      "test": "tests/test_anaveri_uretim.py",
+      "test_id": "test_uretim_ik_ve_hiyerarsi",
+      "durum": "var"
+    },
+    {
+      "hucre": "L7",
+      "etiket": "Duran Varlıklar",
+      "dalga": 3,
+      "tablo": "fixed_asset",
+      "api": "/v1/anaveri/duran-varliklar",
+      "test": "tests/test_anaveri_uretim.py",
+      "test_id": "test_uretim_ik_ve_hiyerarsi",
+      "durum": "var"
+    },
+    {
+      "hucre": "M2",
+      "etiket": "Hukuk ve Legal Operasyonlar",
+      "dalga": 1,
+      "tablo": "contract_obligation",
+      "api": "/v1/anaveri/yukumlulukler",
+      "test": "tests/test_anaveri_hukuk.py",
+      "test_id": "test_hukuk_kaydi_onay_ve_clm_okur",
+      "durum": "var"
+    },
+    {
+      "hucre": "M3",
+      "etiket": "Sözleşme Envanteri",
+      "dalga": 0,
+      "tablo": "contract_card",
+      "api": "/v1/sozlesmeler",
+      "test": "tests/test_sozlesme_kart.py",
+      "test_id": "test_sozlesme_koleksiyonu_dort_goz",
+      "durum": "var"
+    },
+    {
+      "hucre": "M4",
+      "etiket": "Taraf Kartı",
+      "dalga": 0,
+      "tablo": "party",
+      "api": "/api/v1/taraf/sirketler",
+      "test": "tests/test_clm_taraf.py",
+      "test_id": "test_clm_okuma_kapsam_maske_ve_yetki",
+      "durum": "var"
+    },
+    {
+      "hucre": "M5",
+      "etiket": "Sözleşme Tipleri ve Şablon Kütüphanesi",
+      "dalga": 1,
+      "tablo": "contract_template",
+      "api": "/v1/anaveri/sablonlar",
+      "test": "tests/test_anaveri_hukuk.py",
+      "test_id": "test_hukuk_kaydi_onay_ve_clm_okur",
+      "durum": "var"
+    },
+    {
+      "hucre": "M6",
+      "etiket": "Kritik Tarih Takvimi",
+      "dalga": 1,
+      "tablo": "contract_critical_date",
+      "api": "/v1/anaveri/kritik-tarihler",
+      "test": "tests/test_anaveri_hukuk.py",
+      "test_id": "test_hukuk_kaydi_onay_ve_clm_okur",
+      "durum": "var"
+    },
+    {
+      "hucre": "M7",
+      "etiket": "Yükümlülükler ve Taahhütler",
+      "dalga": 1,
+      "tablo": "contract_obligation",
+      "api": "/v1/anaveri/yukumlulukler",
+      "test": "tests/test_anaveri_hukuk.py",
+      "test_id": "test_hukuk_kaydi_onay_ve_clm_okur",
+      "durum": "var"
+    },
+    {
+      "hucre": "M8",
+      "etiket": "Teminat Bağı",
+      "dalga": 1,
+      "tablo": "contract_collateral_link",
+      "api": "/v1/anaveri/teminat-baglari",
+      "test": "tests/test_anaveri_hukuk.py",
+      "test_id": "test_hukuk_kaydi_onay_ve_clm_okur",
+      "durum": "var"
+    },
+    {
+      "hucre": "M9",
+      "etiket": "Yetki ve İmza",
+      "dalga": 1,
+      "tablo": "authority_document",
+      "api": "/v1/anaveri/yetki-belgeleri",
+      "test": "tests/test_anaveri_hukuk.py",
+      "test_id": "test_hukuk_kaydi_onay_ve_clm_okur",
+      "durum": "var"
+    },
+    {
+      "hucre": "M10",
+      "etiket": "Bayilik, Dağıtıcı ve OEM Sözleşmeleri",
+      "dalga": 0,
+      "tablo": "contract_type",
+      "api": "/api/v1/taraf/taksonomi",
+      "test": "tests/test_clm_taraf.py",
+      "test_id": "test_tutar_sorgusu_ve_taksonomi_ozeti",
+      "durum": "var"
+    },
+    {
+      "hucre": "M11",
+      "etiket": "Lisans ve İzinler",
+      "dalga": 1,
+      "tablo": "license_permit",
+      "api": "/v1/anaveri/lisanslar",
+      "test": "tests/test_anaveri_hukuk.py",
+      "test_id": "test_hukuk_kaydi_onay_ve_clm_okur",
+      "durum": "var"
+    },
+    {
+      "hucre": "M12",
+      "etiket": "KVKK Kayıtları",
+      "dalga": 1,
+      "tablo": "kvkk_verbis",
+      "api": "/v1/anaveri/kvkk-verbis",
+      "test": "tests/test_anaveri_hukuk.py",
+      "test_id": "test_hukuk_kaydi_onay_ve_clm_okur",
+      "durum": "var"
+    },
+    {
+      "hucre": "M13",
+      "etiket": "Dava, İcra ve Uyuşmazlık Takibi",
+      "dalga": 1,
+      "tablo": "legal_dispute",
+      "api": "/v1/anaveri/uyusmazliklar",
+      "test": "tests/test_anaveri_hukuk.py",
+      "test_id": "test_hukuk_kaydi_onay_ve_clm_okur",
+      "durum": "var"
+    },
+    {
+      "hucre": "M14",
+      "etiket": "Marka ve Fikri Mülkiyet",
+      "dalga": 1,
+      "tablo": "intellectual_property",
+      "api": "/v1/anaveri/fikri-mulkiyet",
+      "test": "tests/test_anaveri_hukuk.py",
+      "test_id": "test_hukuk_kaydi_onay_ve_clm_okur",
+      "durum": "var"
+    },
+    {
+      "hucre": "N1",
+      "etiket": "Katalog özeti",
+      "dalga": 0,
+      "tablo": "alan_karti",
+      "api": "/v1/katalog",
+      "test": "tests/test_katalog_097.py",
+      "test_id": "test_katalog_belgedeki_satirlari_sayar",
+      "durum": "var"
+    },
+    {
+      "hucre": "N2",
+      "etiket": "Alan kartları",
+      "dalga": 0,
+      "tablo": "alan_karti",
+      "api": "/v1/alan-kartlari",
+      "test": "tests/test_katalog_097.py",
+      "test_id": "test_katalog_belgedeki_satirlari_sayar",
+      "durum": "var"
+    },
+    {
+      "hucre": "N3",
+      "etiket": "Öznitelik tanımları",
+      "dalga": 0,
+      "tablo": "oznitelik_tanimi",
+      "api": "/v1/oznitelikler",
+      "test": "tests/test_katalog_097.py",
+      "test_id": "test_katalog_belgedeki_satirlari_sayar",
+      "durum": "var"
+    },
+    {
+      "hucre": "N4",
+      "etiket": "Öznitelik yayını",
+      "dalga": 0,
+      "tablo": "oznitelik_tanimi",
+      "api": "/v1/oznitelikler/{oznitelik_id}/yayin",
+      "test": "tests/test_katalog_097.py",
+      "test_id": "test_yeni_oznitelik_dort_gozle_yayinlanir_ve_tabloya_sutun_eklemez",
+      "durum": "var"
+    },
+    {
+      "hucre": "N5",
+      "etiket": "Öznitelik değeri",
+      "dalga": 0,
+      "tablo": "oznitelik_deger",
+      "api": "/v1/oznitelik-degerleri",
+      "test": "tests/test_katalog_097.py",
+      "test_id": "test_yeni_oznitelik_dort_gozle_yayinlanir_ve_tabloya_sutun_eklemez",
+      "durum": "var"
+    },
+    {
+      "hucre": "N6",
+      "etiket": "Kural aileleri",
+      "dalga": 0,
+      "tablo": "kural_ailesi",
+      "api": "/v1/kural-aileleri",
+      "test": "tests/test_katalog_097.py",
+      "test_id": "test_katalog_belgedeki_satirlari_sayar",
+      "durum": "var"
+    },
+    {
+      "hucre": "N7",
+      "etiket": "Olay kataloğu",
+      "dalga": 0,
+      "tablo": "olay_katalogu",
+      "api": "/v1/olay-katalogu",
+      "test": "tests/test_katalog_097.py",
+      "test_id": "test_katalog_belgedeki_satirlari_sayar",
+      "durum": "var"
+    },
+    {
+      "hucre": "N8",
+      "etiket": "KCI kimlikleri",
+      "dalga": 0,
+      "tablo": "kci_kimlik",
+      "api": "/v1/kci-kimlikleri",
+      "test": "tests/test_katalog_097.py",
+      "test_id": "test_katalog_belgedeki_satirlari_sayar",
+      "durum": "var"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Kural taslağı{% endblock %}
+{% block body %}
+<h1>Kural yaz</h1>
+<p class="muted">Function düğümü yok. Kip GÖLGE kalır; yükseltme eşiği yapılandırılmadı. fail_policy boş bırakılamaz.</p>
+<form class="card" method="post" action="/kurallar/yeni">
+  <input type="hidden" name="csrf" value="{{ principal.csrf }}">
+  <input type="hidden" name="idem" value="{{ idem }}">
+  <label>Kural kimliği</label>
+  <input name="rule_id" required value="R8-TEKILLIK-001">
+  <label>Başlık</label>
+  <input name="title" required value="Aynı resmi kimlik ikinci kaydı engeller">
+  <label>Karar anahtarı</label>
+  <input name="decision_key" required value="PARTY_GIRIS">
+  <label>Girdi alanı</label>
+  <input name="field" required value="mukerrer_resmi_kimlik">
+  <label>Takılan koşul</label>
+  <input name="when_fail" required value="== true">
+  <label>Temiz koşul</label>
+  <input name="when_pass" required value="== false">
+  <label>Takılan sonuç</label>
+  <select name="outcome_fail"><option>KESIN_ENGEL</option><option>UYARI</option><option>KONTROL</option></select>
+  <label>Kesinti politikası</label>
+  <select name="fail_policy"><option value="">Seçin</option><option>CLOSED</option><option>OPEN</option></select>
+  <label>Kaynak referansı</label>
+  <input name="source_ref" required value="BRM18-002">
+  <label>Yürürlük</label>
+  <input name="valid_from" type="date" value="2026-11-08" required>
+  <div class="row"><button type="submit">Taslağı kaydet</button></div>
+</form>
+{% endblock %}

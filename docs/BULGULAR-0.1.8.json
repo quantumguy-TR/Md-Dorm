@@ -1,0 +1,154 @@
+{
+  "surum": "0.1.8.dev0",
+  "kabul_iddiasi": false,
+  "dagitim": "KAPALI",
+  "neden": "Aynı bağımsız inceleme bu arşivi yeniden okumadan yükseltme yapılmaz. Öz değerlendirme kapı değildir.",
+  "pytest": {"gecti": 93, "kaldi": 0},
+  "hedef_erisildi": false,
+  "bulgular": [
+    {
+      "id": "F-01",
+      "siddet": "KRITIK",
+      "durum": "FAIL_CLOSED",
+      "yama": "mdorm/domain.py destroy_party tutanak yazmaz ve satırı değiştirmez. Saklama önerisi, onayı ve imha talebi ayrı kişilerdir.",
+      "regresyon": "tests/test_review.py::test_f01_imha_tutanagi_yazilmaz_ve_kayit_durur",
+      "kalan_kapi": "A-09. Onaylı imha politikası yokken fiziksel imha yok. 10 yıl saklama kabul edilmiş sayılmaz."
+    },
+    {
+      "id": "F-02",
+      "siddet": "YUKSEK",
+      "durum": "KAPANDI_KOD",
+      "yama": "canonical_type küçük harf kanonik kimlik. PARTY bekletmesi destroy öncesi HUKUKI_BEKLETME.",
+      "regresyon": "tests/test_review.py::test_f02_buyuk_harf_bekletme",
+      "kalan_kapi": "İmha yine A-09 ile kapanır. Bekletme kontrolü tutanak üretmez."
+    },
+    {
+      "id": "F-03",
+      "siddet": "YUKSEK",
+      "durum": "KAPANDI_KOD",
+      "yama": "Arayüz can_see ve iş verisi yasağı. Hassas okuma access_audit. X-Frame-Options DENY ve frame-ancestors none.",
+      "regresyon": "tests/test_review.py::test_f03_ui_kapsam_ve_cerceve",
+      "kalan_kapi": "Hedef tarayıcı provası yok."
+    },
+    {
+      "id": "F-04",
+      "siddet": "YUKSEK",
+      "durum": "KAPANDI_KOD",
+      "yama": "mdorm/scope.py boş sektör veya firma grup rolü değilse kapalı. Firma kapsamı sektör ile birlikte.",
+      "regresyon": "tests/test_review.py::test_f04_bos_sektor_ve_yanlis_firma",
+      "kalan_kapi": "Kimlik sağlayıcı grup eşlemesi üretimde yok. Sentetik belirteç rolleri sunucuda sabit listedendir."
+    },
+    {
+      "id": "F-05",
+      "siddet": "YUKSEK",
+      "durum": "KAPANDI_KOD",
+      "yama": "DSAR kanıt, inceleme ve eylem KVKK veya hukuk. closed_by yazılır.",
+      "regresyon": "tests/test_review.py::test_f05_dsar_bt_yapamaz",
+      "kalan_kapi": "Başvuru belgesinin içeriği saklanmaz. Süre kataloğu yoktur."
+    },
+    {
+      "id": "F-06",
+      "siddet": "YUKSEK",
+      "durum": "KAPANDI_KOD",
+      "yama": "access_audit ve destruction_certificate seq, advisory kilit, mdorm_chain_guard, mdorm access verify ve certificate verify, MDORM_CHAIN_HEAD_DIR.",
+      "regresyon": "tests/test_review.py::test_f06_erisim_zinciri_sira_kilit_ve_dis_bas",
+      "kalan_kapi": "0.1.8 öncesi satırların özeti yeniden yazılmaz. Kopuk eski satır güncellenmez. Yeni imha satırı A-09 nedeniyle eklenmez."
+    },
+    {
+      "id": "F-07",
+      "siddet": "YUKSEK",
+      "durum": "KAPANDI_KOD",
+      "yama": "Varsayılan tablo çoklu eşleşmede HIT_POLICY_UNIQUE. FIRST yalnız explicitFirst ve en az 8 karakter gölge notu ile.",
+      "regresyon": "tests/test_review.py::test_f07_ortusen_satir_first_degil",
+      "kalan_kapi": "Sentetik 80/250 merdiveni üretim eşiği değildir."
+    },
+    {
+      "id": "F-08",
+      "siddet": "YUKSEK",
+      "durum": "KAPANDI_KOD",
+      "yama": "app.started yoksa durdurulacak boş. Saniye damgası. PID 3884 reddi durur. pgdata reparse ve yol sonu ayırıcı.",
+      "regresyon": "tests/test_milestone.py süreç planı ve tests/test_windows_scripts.py",
+      "kalan_kapi": "Betik hedefte çalıştırılmadı. Eksik başlangıçta operatör kimliği kendisi kurar. Otomatik öldürme yoktur."
+    },
+    {
+      "id": "F-09",
+      "siddet": "YUKSEK",
+      "durum": "KISMI",
+      "yama": "Kaplama yolu son ayırıcı. Yıkıcı geri alma GUC ister. Yedek AES-GCM. GeriYukle-Kopya.ps1 yalnız mdorm_restore_.",
+      "regresyon": "tests/test_review.py::test_yedek_sifre_ve_kopya ve tests/test_migration.py::test_yikici_goc_party_dusurmez",
+      "kalan_kapi": "Hedefte şifreli yedekten kopya provası yapılmadı. Betik canlı mdorm_dev üzerine yazmaz."
+    },
+    {
+      "id": "F-10",
+      "siddet": "YUKSEK",
+      "durum": "KAPANDI_KOD",
+      "yama": "POST /v1/lab/fuzzy-seed kaldırıldı. CLI tohumu yalnız geri döngü mdorm_test.",
+      "regresyon": "tests/test_golden.py fuzzy-seed 404",
+      "kalan_kapi": "Hedef veritabanına tohum yazılmaz."
+    },
+    {
+      "id": "F-11",
+      "siddet": "YUKSEK",
+      "durum": "KAPANDI_KOD",
+      "yama": "MDORM_SIEM_PORT. Yasak portlar. Yalnız 2xx. follow_redirects kapalı.",
+      "regresyon": "tests/test_review.py::test_f11_yonlendirme_teslim_degil",
+      "kalan_kapi": "Canlı SIEM yok."
+    },
+    {
+      "id": "F-12",
+      "siddet": "ORTA",
+      "durum": "KISMI",
+      "yama": "Tek SELECT kalıbı. INTO, WITH, EXEC reddedilir. İfade çalıştırılmaz.",
+      "regresyon": "tests/test_review.py::test_f12_select_into_red",
+      "kalan_kapi": "Canlı SQL bağlanmadığı için adaptörün canlı güvenliği iddia edilmez."
+    },
+    {
+      "id": "F-13",
+      "siddet": "ORTA",
+      "durum": "KISMI",
+      "yama": "deactivate ve A09_ACIK aynı işlemde idempotency_record. Onay formu gizli anahtar yazar.",
+      "regresyon": "tests/test_review.py::test_f13_deactivate_idempotent ve test_f01 yeniden oynatma",
+      "kalan_kapi": "Arayüzdeki parti, kural, SKU ve işlev formları hâlâ ayrı kayıt yazmaz."
+    },
+    {
+      "id": "F-14",
+      "siddet": "ORTA",
+      "durum": "KAPANDI_KOD",
+      "yama": "load, golden ve fuzzy require_loopback. Yasak portlar.",
+      "regresyon": "tests/test_review.py::test_f14_cli_adres_geri_dongu",
+      "kalan_kapi": "Komutlar hedefe karşı çalıştırılmadı."
+    },
+    {
+      "id": "F-15",
+      "siddet": "ORTA",
+      "durum": "KAPANDI_KOD",
+      "yama": "TCKN, IBAN, telefon ve e-posta maskelenir. Onay gövdesi aynı ağaçtan geçer.",
+      "regresyon": "tests/test_review.py::test_f15_iban_maskelenir",
+      "kalan_kapi": "Hassas rol açık değeri görür ve erişim izine yazılır. Serbest metin gövdesi ayrıca taranmaz."
+    },
+    {
+      "id": "F-16",
+      "siddet": "ORTA",
+      "durum": "KISMI",
+      "yama": "8.3 kısa ad kalıbı PolicyError. Uzun yola çözülmez.",
+      "regresyon": "tests/test_review.py::test_f16_kisa_ad",
+      "kalan_kapi": "Windows GetLongPathName hedefte çalıştırılmadı. Kalıp dışı kısa takma ad yakalanmaz."
+    },
+    {
+      "id": "F-17",
+      "siddet": "DUSUK",
+      "durum": "KAPANDI_KOD",
+      "yama": "TRUNCATE hem mdorm.allow_truncate=on hem application_name=mdorm-maintenance ister.",
+      "regresyon": "tests/test_review.py::test_f17_kesme_bakim_adi_ister",
+      "kalan_kapi": "Sahip rolü yine göç çalıştırır. Uygulama rolünün DELETE yetkisi yoktur."
+    },
+    {
+      "id": "F-18",
+      "siddet": "DUSUK",
+      "durum": "KAPANDI_KOD",
+      "yama": "Örnek parametre çakışması 409. Onay ayrı BAGIMSIZ_GOZDEN_GECIREN. Yalnız ONAYLI okunur.",
+      "regresyon": "tests/test_review.py::test_f18_ornek_parametre_cakisir",
+      "kalan_kapi": "80 ve 250 üretim eşiği değildir."
+    }
+  ]
+}

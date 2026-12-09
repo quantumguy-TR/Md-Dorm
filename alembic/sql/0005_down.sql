@@ -1,0 +1,22 @@
+DROP TABLE IF EXISTS approval_chain_row;
+DROP TABLE IF EXISTS approval_chain_table;
+DROP TABLE IF EXISTS external_fixture;
+DROP TABLE IF EXISTS quality_issue;
+DROP TABLE IF EXISTS quality_score_record;
+DROP TABLE IF EXISTS access_audit;
+DROP TABLE IF EXISTS destruction_certificate;
+DROP TABLE IF EXISTS legal_hold;
+DROP TABLE IF EXISTS retention_rule;
+DROP TABLE IF EXISTS field_card;
+DROP TABLE IF EXISTS org_succession;
+DROP TABLE IF EXISTS product_hazard;
+DROP TABLE IF EXISTS product_category;
+
+DROP INDEX IF EXISTS merge_open_source;
+ALTER TABLE merge_record DROP COLUMN IF EXISTS unmerged_at;
+ALTER TABLE merge_record DROP COLUMN IF EXISTS unmerged_by;
+ALTER TABLE merge_record DROP COLUMN IF EXISTS prior_source_status;
+ALTER TABLE approval_task DROP COLUMN IF EXISTS chain_role;
+ALTER TABLE approval_task DROP COLUMN IF EXISTS stage;
+ALTER TABLE product DROP COLUMN IF EXISTS scope_firma;
+ALTER TABLE product DROP COLUMN IF EXISTS scope_sektor;

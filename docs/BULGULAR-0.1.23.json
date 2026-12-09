@@ -1,0 +1,34 @@
+{
+  "surum": "0.1.23.dev0",
+  "kabul_iddiasi": false,
+  "dagitim": "KAPALI",
+  "neden": "0.1.22 139 testi geçirdi. WIN022 açık kaldı: envanter zamanı created alanındaydı, sıralama onu okumuyordu. Windows CIM bu oturumda çalıştırılmadı.",
+  "pytest": {"gecti": 140, "kaldi": 0},
+  "hedef_erisildi": false,
+  "windows_yeni_akis_provasi": false,
+  "windows_powershell_bu_oturumda": false,
+  "windows_cim_bu_oturumda": false,
+  "linux_proc_windows_cim_degil": true,
+  "onceki_0111_prova_bu_akis_degil": true,
+  "bulgular": [
+    {
+      "id": "WIN022-ENVANTER-SIRASI",
+      "durum": "KAPANDI_KOD",
+      "kok_neden": "Durdur envanteri started ve filetime alanlarını boş bırakıyor, ham CreationDate yalnız created içine yazılıyordu. plan_command_scope taban python.exe çocuğunu _ordered ile seçer. _ordered created okumadığı için betiğin gerçek JSON'uyla çocuk aday olmuyor, komut okunmuyor ve dinleyici SAHIPLIK ile dışarıda kalıyordu. FILETIME rakamı elle verilince çocuk aday oluyordu.",
+      "yama": "Sıralama önce FILETIME rakamını, yoksa aynı ofsetli iki ham DMTF created damgasını kullanır. Ofset farklıysa veya damga DMTF değilse çocuk seçilmez. Kültür DateTime dizgisi DMTF sayılmaz. Betik CreationDate değerini yalnız string ise created yapar; DateTime ToDmtfDateTime ile çevrilmez. python.exe için Get-Process FILETIME kapsam çağrısından önce yazılır. Komut sorgusu kimlik bağını korur.",
+      "regresyon": "tests/test_process_scope.py::test_betik_alanlariyla_taban_cocuk_durdurma_kumesine_girer",
+      "windows_notu": "System.Management CreationDate değerinin string DMTF mi yoksa DateTime mı olduğu bu oturumda görülmedi. Salt okunur duman testi: bir süreçte PropertyData.Value tür adı ve dizginin ^\\d{14}\\.\\d{6}[+-]\\d{3}$ ile uyumu. Komut satırı ve sır yazılmaz. Uyuşmazsa yalnız PID sorgusuna düşülmez.",
+      "kalan_kapi": "Windows API, yaşam döngüsü, ikinci FILETIME, yol ve geri alma koşulmadı."
+    }
+  ],
+  "korunan": [
+    "WIN021 kimlikli komut sorgusu",
+    "WIN020 aday kapsamı",
+    "O06 grant",
+    "O05 tanık",
+    "URI retarget",
+    "ayrı kök",
+    "FILETIME ikinci okuma",
+    "API-only ve PG"
+  ]
+}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ kayit.party.code }}{% endblock %}
+{% block body %}
+<h1>{{ kayit.party.title_raw }}</h1>
+<p><span class="chip ok">{{ kayit.party.status }}</span> <span class="chip">{{ kayit.party.code }}</span> sürüm {{ kayit.party.version }}</p>
+<p class="muted">Normalize unvan: {{ kayit.party.title_norm }}</p>
+<p>{{ kayit.party.grup_ici_note }}</p>
+{% if kayit.maskelendi %}<p class="chip warn">Hassas kimlik maskelendi</p>{% endif %}
+<table>
+  <tr><th>Kimlik</th><th>Değer</th><th>Ülke</th></tr>
+  {% for i in kayit.identifiers %}
+  <tr><td>{{ i.id_type }}</td><td>{{ i.id_value }}</td><td>{{ i.country }}</td></tr>
+  {% endfor %}
+</table>
+<p class="muted">Onaylayan pozisyon: {{ kayit.party.approved_by_position }}</p>
+{% endblock %}

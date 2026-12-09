@@ -1,0 +1,43 @@
+{
+  "surum": "0.1.27.dev0",
+  "kabul_iddiasi": false,
+  "dagitim": "KAPALI",
+  "neden": "0.1.26 yol, veritabanı ve geri alma kapıları geçti. Normal başlangıç 18726 açtı, durdurma manifest 18717 beklediği için SAHIPLIK verdi. Aday açık.",
+  "pytest_bu_konak": {"gecti": 145, "kaldi": 0, "atlandi": 0, "powershell": "7.5.4"},
+  "windows_powershell_51_bu_oturumda": false,
+  "windows_8_yol_7_db_geri_alma": "0.1.26 provasında geçti. Tam kabul değildir.",
+  "hedef_erisildi": false,
+  "aday_18726_kapatildi": false,
+  "canli_yukseltme": false,
+  "runtime_overlay": false,
+  "bulgular": [
+    {
+      "id": "WIN026-STARTPORT-MANIFEST-MISMATCH",
+      "durum": "KAPANDI_KOD",
+      "kok_neden": "Baslat -Port 18726 değerini sürece ve app.pid dosyasına yazar, install-manifest.port 18717 kalır. Durdur dinleyiciyi yalnız manifest portuyla karşılaştırır ve 18726 sürecini SAHIPLIK ile bırakır.",
+      "yama": "Baslat, süreç açılmadan önce run/app.launch kaydını yazar ve geri okur. Kayıt tutmazsa süreç açılmaz. Kurulum manifesti yeniden yazılmaz. Kayıt varsa durdurma onun portunu kullanır; tanık bu kaydı ezemez. Kayıt yoksa yalnız açık -PortTanigi, reddedilen portlar dışında ve taze kimlikle dinleyiciyi seçer. 8000, 8741 ve 55432 kapalıdır. Yabancı dinleyici seçilmez.",
+      "regresyon": "tests/test_launch_port.py",
+      "konak": "PowerShell 7.5.4 authored Save-MdrmLaunchPort ve Invoke-MdrmPinned zincirini çalıştırdı. Windows PowerShell 5.1 bu sözleşmeyi bu oturumda çalıştırmadı.",
+      "kalan_kapi": "18726 hâlâ açık. Dış stage Durdur -PortTanigi 18726, taze kimlik ve iki FILETIME ile koşulmadı."
+    }
+  ],
+  "cleanup": {
+    "komut": "stage Durdur-MDORM.ps1 -RuntimeRoot C:\\Operator\\MDORM-STAGE\\MDORM-DEV -PgRoot C:\\Operator\\MDORM-DEV -PortTanigi 18726",
+    "IncludePostgres": false,
+    "LegacyTransition": false,
+    "manifest_duzenlenmez": true,
+    "runtime_kaplama": false,
+    "pid_parametre_degil": "9748 ve 10576 tarihsel gözlemdir."
+  },
+  "son_windows_olcum": {
+    "pgroot_dosya": 90,
+    "pgroot_hash_ayni": true,
+    "sir_bayt_ayni": true,
+    "canli_acl_sha256": "7afdf08793819fa89a2484223381e05fd144e038d73ab2432449659f6ba2a8f1",
+    "canli_0_1_3": true,
+    "port_8000": 3884,
+    "port_8741": 2672,
+    "port_55432": 7612,
+    "runtime_not": "İzinli stage güncellemesi 6457 dosyayı 6613 yaptı. 5836 eski venv ve 438 eski yedek bayt aynı. Tüm 6457 eşitliği iddia edilmez."
+  }
+}

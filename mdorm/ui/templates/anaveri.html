@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Ana veri · MDORM{% endblock %}
+{% block body %}
+<h1>Ana veri</h1>
+<p class="muted">On üç alan. Sentetik satırlar SENTETİK damgası taşır. Bu ekran yazmaz ve canlı kaynağa bağlanmaz.</p>
+{% if bos %}
+<p class="error">Bu rol ana veri kaydı görmez.</p>
+{% elif not alanlar %}
+<p>Alan yok.</p>
+{% else %}
+<div class="grid">
+  {% for alan in alanlar %}
+  <a class="card" href="/anaveri/{{ alan.sira }}">
+    <h2>{{ alan.ad }}</h2>
+    <p>{{ alan.adet }} kayıt</p>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+<section class="card">
+  <h2>Nexus partileri</h2>
+  {% if not nexus_partiler %}
+  <p>Yüklenmiş parti yok. Değerler maskeli gelir; ham kimlik bu ekranda yoktur.</p>
+  {% else %}
+  <ul>
+    {% for parti in nexus_partiler %}
+    <li>{{ parti.id }} · {{ parti.durum }} · {{ parti.satir_sayisi }} satır</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <h2>İnceleme kuyruğu</h2>
+  {% if not nexus_kuyruk %}
+  <p>Bekleyen inceleme yok.</p>
+  {% else %}
+  <ul>
+    {% for satir in nexus_kuyruk %}
+    <li>{{ satir.gorunen }} · {{ satir.durum }} · {{ satir.saglama }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endblock %}

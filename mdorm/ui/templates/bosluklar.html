@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Eksik girdiler{% endblock %}
+{% block body %}
+<h1>Bu pakette olmayanlar</h1>
+{% for e in ekler %}
+<article class="card"><h2>{{ e.girdi }}</h2><p>{{ e.etki }}</p><p class="muted">{{ e.kod }} · {{ e.durum }}</p></article>
+{% endfor %}
+<h2>Uydurulmayan parametre konuları</h2>
+{% for k in konular %}
+<article class="card"><h2>{{ k.konu }}</h2><p>{{ k.neden }}</p></article>
+{% endfor %}
+{% endblock %}

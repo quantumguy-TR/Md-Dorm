@@ -1,0 +1,5 @@
+DROP TABLE IF EXISTS izleme_uyari;
+DROP TABLE IF EXISTS izleme_anlik;
+DROP TABLE IF EXISTS izleme_kaynak;
+DROP TABLE IF EXISTS olay_kutu;
+DROP TABLE IF EXISTS olay_uc;

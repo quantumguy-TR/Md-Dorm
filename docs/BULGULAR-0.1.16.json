@@ -1,0 +1,34 @@
+{
+  "surum": "0.1.16.dev0",
+  "kabul_iddiasi": false,
+  "dagitim": "KAPALI",
+  "neden": "0.1.15 dar rol göçünü doğruladı. O05 açık kaldı. Windows yeni akış adımları yapılmadı.",
+  "pytest": {"gecti": 130, "kaldi": 0},
+  "hedef_erisildi": false,
+  "windows_yeni_akis_provasi": false,
+  "onceki_0111_prova_bu_akis_degil": true,
+  "bulgular": [
+    {
+      "id": "O05",
+      "durum": "KAPANDI_KOD",
+      "kok_neden": "PostgreSQL 15+ public şemasının sahibi pg_database_owner rolüdür. Veritabanı sahibi bu role örtük üyedir. Tanık public içinde ve sahibi mdorm_bootstrap olsa da veritabanı sahibi işlevi DROP edip SELECT true olarak yeniden oluşturabiliyordu. Bootstrap yenilemesi ile Alembic ayrı oturum olduğu için aradaki pencerede sahte tanık yanlış dizine alembic_version yazdırıyordu.",
+      "yama": "Tanık mdorm_guard şemasındadır. Şema ve işlev sahibi mdorm_bootstrap kalır. Sahibe yalnız USAGE ve EXECUTE verilir. Alembic aynı oturumda ve aynı ifadede şema adını, şema sahibini, işlev sahibini, SECURITY DEFINER bayrağını, sql dilini, search_path=pg_catalog değerini ve gövdeyi doğrular. Kimlik uyuşmazsa çağrı true döndürmez ve DDL yoktur. public adı ve search_path yok sayılır. pg_read_all_settings verilmez. Bootstrap parolası Python sürecine taşınmaz.",
+      "regresyon": "tests/test_migration_session.py::test_dar_sahip_alembic_dogru_yazar_yanlis_hedef_yazmaz",
+      "tasinabilirlik": "tests/test_migration_session.py::test_goc_koku_arsiv_yolundan_bagimsiz",
+      "kalan_kapi": "Windows staging, venv, yedek, klon, API, legacy, yol ve geri alma adımları yapılmadı ve geçti sayılamaz."
+    }
+  ],
+  "korunan": [
+    "A09_ACIK",
+    "0008 row_hash",
+    "domain.py",
+    "jdmsec.py",
+    "scope.py",
+    "URI sorgu reddi",
+    "yeniden ayrıştırma ve 8.3",
+    "API-only ve legacy FILETIME",
+    "klon yetkisi",
+    "kaplama geri alma",
+    "hata sır temizliği"
+  ]
+}

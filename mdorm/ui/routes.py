@@ -1,0 +1,966 @@
+"""Türkçe yönetim arayüzü. Sunucu tarafında işlenir; CDN yoktur."""
+
+from __future__ import annotations
+
+import secrets
+from datetime import datetime, timezone
+from pathlib import Path
+
+from fastapi import APIRouter, Form, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.templating import Jinja2Templates
+
+from mdorm.errors import MdormError
+from mdorm.jsonutil import sha256_text
+from mdorm.gaps import ANNEXES, UNNAMED_TOPICS
+from mdorm.domain import set_retention, verify_external
+from mdorm.dsar import open_request
+from mdorm.gtin import validate_gtin
+from mdorm.logo_read import read_sql
+from mdorm.masterdata import create_product_bundle, list_locations, list_org_units, list_products
+from mdorm.party import create_change_request, decide_approval, party_as_of, search_parties, submit_change_request, utcnow
+from mdorm.domain import record_access
+from mdorm.present import mask_tree, present_party
+from mdorm.scope import can_see, task_visible
+from mdorm.rulebook import create_rule, publish, run_tests, simulate, submit_rule, table_graph
+from mdorm.security import FIXTURES, fixture_by_position
+from mdorm.validators import sentetik_tckn, sentetik_vkn
+from mdorm.decide import decide_one
+from mdorm.auditlog import verify_audit, verify_trace
+from psycopg.types.json import Jsonb
+from sqlalchemy import text
+
+router = APIRouter(include_in_schema=False)
+templates = Jinja2Templates(directory=str(Path(__file__).resolve().parent / "templates"))
+
+
+def _principal(request: Request):
+    token = request.cookies.get("mdorm_oturum")
+    if not token:
+        return None
+    if request.app.state.settings.network_open or "." not in token:
+        if "." in token:
+            return None
+        from mdorm.hesap import session_principal
+
+        db = request.app.state.session_factory()
+        try:
+            return session_principal(db, token)
+        finally:
+            db.close()
+    try:
+        return request.app.state.tokens.verify(token)
+    except MdormError:
+        return None
+
+
+def _new_form_key() -> str:
+    from ulid import ULID
+
+    return str(ULID())
+
+
+def _ctx(request: Request, **extra):
+    principal = _principal(request)
+    extra.setdefault("idem", _new_form_key())
+    return {
+        "request": request,
+        "principal": principal,
+        "hata": request.query_params.get("hata"),
+        "ortam": request.app.state.settings.env,
+        **extra,
+    }
+
+
+def _session(request: Request):
+    return request.app.state.session_factory()
+
+
+_PENDING = """
+SELECT t.id, t.id AS gorev, t.subject_type, t.required_role, t.subject_id, t.requested_by, t.created_at,
+       c.payload, c.requested_by_position, c.channel, c.entity_type, c.status AS talep_durum,
+       r.title, r.sentence, r.author_position_code, r.decision_key, r.scope AS rule_scope
+FROM approval_task t
+LEFT JOIN change_request c ON t.subject_type = 'change_request' AND c.id = t.subject_id
+LEFT JOIN rule_definition r ON t.subject_type LIKE 'rule%' AND r.rule_id = t.subject_id
+WHERE t.status = 'BEKLIYOR'
+ORDER BY t.created_at DESC
+"""
+
+
+def _visible_tasks(session, principal) -> list[dict]:
+    from mdorm.scope import annotate_merge
+
+    rows = session.execute(text(_PENDING)).mappings().all()
+    return [dict(row) for row in rows if task_visible(principal, annotate_merge(session, row))]
+
+
+def _onay_kuyrugu(session, principal) -> list[dict]:
+    """BT iş okumaz. Ekranda yalnız onaylayabildiği görev türü kalır."""
+    from mdorm.scope import bt_onay_gorevi
+
+    if not principal.can_read_business() and not principal.has("BT_YONETICISI"):
+        return []
+    rows = _visible_tasks(session, principal)
+    if principal.has("BT_YONETICISI") and not principal.can_read_business():
+        return [row for row in rows if bt_onay_gorevi(row)]
+    return rows
+
+
+def _form_seen(session, principal, key: str) -> bool:
+    if not key or len(key) > 200:
+        raise MdormError("IDEMPOTENCY", "Form anahtarı zorunlu.", 400)
+    return (
+        session.execute(
+            text("SELECT 1 FROM idempotency_record WHERE actor = :actor AND idem_key = :key"),
+            {"actor": principal.sub, "key": key},
+        ).scalar()
+        is not None
+    )
+
+
+def _form_store(session, principal, key: str, path: str, status: int, body: dict) -> None:
+    session.execute(
+        text(
+            """
+            INSERT INTO idempotency_record (actor, idem_key, request_hash, method, path, status_code, response_json, created_at)
+            VALUES (:actor, :key, :hash, 'POST', :path, :status, :body, :now)
+            """
+        ),
+        {
+            "actor": principal.sub,
+            "key": key,
+            "hash": sha256_text(key),
+            "path": path,
+            "status": status,
+            "body": Jsonb(body),
+            "now": utcnow(),
+        },
+    )
+
+
+def _csrf(request: Request) -> None:
+    principal = _principal(request)
+    form_csrf = request.headers.get("x-csrf") 
+    # Form data is read by the caller; this helper checks the already parsed value.
+    if principal is None:
+        raise MdormError("OTURUM_YOK", "Oturum açın.", 401)
+
+
+@router.get("/", response_class=HTMLResponse)
+def home(request: Request):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    with _session(request) as session:
+        bekleyen = len(_onay_kuyrugu(session, principal))
+        params = session.execute(text("SELECT code, topic, value IS NULL AS bos FROM parameter_definition ORDER BY code")).mappings().all()
+    return templates.TemplateResponse(request, "ana.html", _ctx(request, bekleyen=bekleyen, parametreler=list(params), ek_sayisi=len(ANNEXES)))
+
+
+@router.get("/giris", response_class=HTMLResponse)
+def giris(request: Request):
+    if not request.app.state.settings.allow_synthetic_oidc:
+        return templates.TemplateResponse(request, "giris.html", _ctx(request, pozisyonlar=[], kapali=True))
+    return templates.TemplateResponse(request, "giris.html", _ctx(request, pozisyonlar=FIXTURES, kapali=False))
+
+
+@router.post("/giris")
+def giris_post(request: Request, position_code: str = Form(...)):
+    if not request.app.state.settings.allow_synthetic_oidc:
+        raise MdormError("SENTETIK_OIDC_KAPALI", "Sentetik giriş kapalı.", 403)
+    fixture = fixture_by_position(position_code)
+    csrf = secrets.token_urlsafe(24)
+    token = request.app.state.tokens.issue(fixture, csrf)
+    response = RedirectResponse("/", status_code=303)
+    response.set_cookie("mdorm_oturum", token, httponly=True, samesite="lax", path="/", secure=False)
+    return response
+
+
+@router.post("/giris/parola")
+def giris_parola(request: Request, username: str = Form(...), password: str = Form(...)):
+    from mdorm.hesap import login
+
+    with _session(request) as session:
+        try:
+            principal_row, session_id, _csrf = login(session, username, password, request.client.host if request.client else "yerel")
+        except MdormError as exc:
+            return RedirectResponse(f"/giris?hata={exc.kod}", status_code=303)
+    target = "/hesap/sifre" if principal_row.must_change else "/"
+    response = RedirectResponse(target, status_code=303)
+    response.set_cookie("mdorm_oturum", session_id, httponly=True, secure=True, samesite="strict", path="/")
+    return response
+
+
+@router.post("/cikis")
+def cikis(request: Request, csrf: str = Form("")):
+    principal = _principal(request)
+    if principal is None:
+        response = RedirectResponse("/giris", status_code=303)
+        response.delete_cookie("mdorm_oturum", path="/")
+        return response
+    _form_csrf(principal, csrf)
+    token = request.cookies.get("mdorm_oturum") or ""
+    if token and "." not in token:
+        from mdorm.hesap import logout
+
+        with _session(request) as session:
+            logout(session, token, request.client.host if request.client else "yerel")
+    response = RedirectResponse("/giris", status_code=303)
+    response.delete_cookie("mdorm_oturum", path="/")
+    return response
+
+
+@router.get("/hesap/sifre", response_class=HTMLResponse)
+def sifre_sayfa(request: Request):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    return templates.TemplateResponse(request, "sifre.html", _ctx(request, csrf=principal.csrf))
+
+
+@router.post("/hesap/sifre")
+def sifre_kaydet(request: Request, password: str = Form(...), csrf: str = Form(...)):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    _form_csrf(principal, csrf)
+    from mdorm.hesap import change_password
+
+    token = request.cookies.get("mdorm_oturum") or ""
+    with _session(request) as session:
+        change_password(session, principal.sub, password, request.client.host if request.client else "yerel", token if "." not in token else "")
+    return RedirectResponse("/", status_code=303)
+
+
+def _form_csrf(principal, csrf: str) -> None:
+    if principal is None or not csrf or csrf != principal.csrf:
+        raise MdormError("CSRF", "Form CSRF belirteci geçersiz.", 403)
+
+
+@router.get("/kullanicilar", response_class=HTMLResponse)
+def kullanicilar_sayfa(request: Request):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    if not principal.has("BT_YONETICISI"):
+        return templates.TemplateResponse(request, "hata.html", _ctx(request, kod="YETKI", mesaj="Kullanıcı yönetimini BT yöneticisi yapar."), status_code=403)
+    from mdorm.hesap import list_users
+
+    with _session(request) as session:
+        items = list_users(session)
+    return templates.TemplateResponse(request, "kullanicilar.html", _ctx(request, kullanicilar=items, csrf=principal.csrf))
+
+
+@router.post("/kullanicilar/ekle")
+def kullanicilar_ekle(
+    request: Request,
+    username: str = Form(...),
+    rol: str = Form(...),
+    csrf: str = Form(...),
+    sektor: str = Form(""),
+    firma: str = Form(""),
+):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    _form_csrf(principal, csrf)
+    if not principal.has("BT_YONETICISI"):
+        raise MdormError("YETKI", "Kullanıcı yönetimini BT yöneticisi yapar.", 403)
+    from mdorm.hesap import assign_scope, create_user, grant_role_allowed, random_password
+
+    if rol.strip().lower() in {"veri_yonetimi", "kvkk", "onaylayici"}:
+        raise MdormError("GOREV", "Ayrıcalıklı hesabın parolası bu formda gösterilmez.", 403)
+    password = random_password()
+    with _session(request) as session:
+        grant_role_allowed(principal, rol, "", session, request.client.host if request.client else "yerel")
+        user_id = create_user(session, username, password, rol, must_change=True)
+        if sektor or firma:
+            assign_scope(session, principal, user_id, sektor, firma, request.client.host if request.client else "yerel")
+        else:
+            session.commit()
+    return templates.TemplateResponse(
+        request,
+        "gecici.html",
+        _ctx(request, parola=password, csrf=principal.csrf),
+    )
+
+
+@router.post("/kullanicilar/rol")
+def kullanicilar_rol(request: Request, user_id: str = Form(...), rol: str = Form(...), csrf: str = Form(...), teslim_alan: str = Form("")):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    _form_csrf(principal, csrf)
+    if not principal.has("BT_YONETICISI"):
+        raise MdormError("YETKI", "Kullanıcı yönetimini BT yöneticisi yapar.", 403)
+    from mdorm.hesap import rol_ver
+
+    with _session(request) as session:
+        sonuc = rol_ver(session, principal, user_id, rol, request.client.host if request.client else "yerel", teslim_alan)
+    if sonuc.get("zarf_id"):
+        return templates.TemplateResponse(request, "gecici.html", _ctx(request, parola="", csrf=principal.csrf, zarf=True))
+    return RedirectResponse("/kullanicilar", status_code=303)
+
+
+@router.post("/kullanicilar/kapat")
+def kullanicilar_kapat(request: Request, user_id: str = Form(...), csrf: str = Form(...)):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    _form_csrf(principal, csrf)
+    if not principal.has("BT_YONETICISI"):
+        raise MdormError("YETKI", "Kullanıcı yönetimini BT yöneticisi yapar.", 403)
+    from mdorm.hesap import set_active
+
+    with _session(request) as session:
+        set_active(session, user_id, False, principal)
+    return RedirectResponse("/kullanicilar", status_code=303)
+
+
+@router.post("/kullanicilar/sifirla")
+def kullanicilar_sifirla(request: Request, user_id: str = Form(...), csrf: str = Form(...), teslim: str = Form("")):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    _form_csrf(principal, csrf)
+    if not principal.has("BT_YONETICISI"):
+        raise MdormError("YETKI", "Kullanıcı yönetimini BT yöneticisi yapar.", 403)
+    from mdorm.hesap import reset_password, teslim_dogrula, zarf_koy
+
+    with _session(request) as session:
+        roller = session.execute(text("SELECT roles FROM app_user WHERE id = :id"), {"id": user_id}).scalar()
+        ayrik = bool(set(roller or []) & {"VERI_YONETIMI", "KVKK_SORUMLUSU", "ANA_VERI_BIRIMI"})
+        if ayrik:
+            teslim_dogrula(session, teslim, principal.sub)
+            password = reset_password(session, user_id, request.client.host if request.client else "yerel", principal, commit=False)
+            zarf_koy(session, principal, user_id, teslim, password)
+            session.commit()
+            return templates.TemplateResponse(request, "gecici.html", _ctx(request, parola="", csrf=principal.csrf, zarf=True))
+        password = reset_password(session, user_id, request.client.host if request.client else "yerel", principal)
+    return templates.TemplateResponse(request, "gecici.html", _ctx(request, parola=password, csrf=principal.csrf))
+
+
+@router.post("/kullanicilar/kapsam")
+def kullanicilar_kapsam(request: Request, user_id: str = Form(...), sektor: str = Form(...), firma: str = Form(...), csrf: str = Form(...)):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    _form_csrf(principal, csrf)
+    if not principal.has("BT_YONETICISI"):
+        raise MdormError("YETKI", "Kapsamı yalnız BT yöneticisi verir.", 403)
+    from mdorm.hesap import assign_scope
+
+    with _session(request) as session:
+        assign_scope(session, principal, user_id, sektor, firma, request.client.host if request.client else "yerel")
+    return RedirectResponse("/kullanicilar", status_code=303)
+
+
+@router.post("/kullanicilar/kapsam-kapat")
+def kullanicilar_kapsam_kapat(request: Request, scope_id: str = Form(...), csrf: str = Form(...)):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    _form_csrf(principal, csrf)
+    if not principal.has("BT_YONETICISI"):
+        raise MdormError("YETKI", "Kapsamı yalnız BT yöneticisi kapatır.", 403)
+    from mdorm.hesap import retire_scope
+
+    with _session(request) as session:
+        retire_scope(session, principal, scope_id, request.client.host if request.client else "yerel")
+    return RedirectResponse("/kullanicilar", status_code=303)
+
+
+@router.get("/partiler/yeni", response_class=HTMLResponse)
+def yeni_parti(request: Request):
+    if _principal(request) is None:
+        return RedirectResponse("/giris", status_code=303)
+    with _session(request) as session:
+        sectors = session.execute(text("SELECT code, name, confirmation FROM ref_sector WHERE confirmation <> 'BOS' ORDER BY code")).mappings().all()
+        firms = session.execute(text("SELECT firma_no, title, activity FROM ref_logo_firm WHERE activity = 'AKTIF' ORDER BY firma_no")).mappings().all()
+    return templates.TemplateResponse(
+        request,
+        "parti_form.html",
+        _ctx(request, sektorler=list(sectors), firmalar=list(firms), onerilen=request.query_params.get("kimlik", "")),
+    )
+
+
+@router.post("/araclar/kimlik")
+def kimlik(request: Request, tur: str = Form(...), csrf: str = Form(...)):
+    principal = _principal(request)
+    if principal is None or principal.csrf != csrf:
+        return RedirectResponse("/giris", status_code=303)
+    value = sentetik_vkn() if tur == "VKN" else sentetik_tckn()
+    return RedirectResponse(f"/partiler/yeni?kimlik={value}&tur={tur}", status_code=303)
+
+
+@router.post("/partiler/yeni")
+def parti_kaydet(
+    request: Request,
+    csrf: str = Form(...),
+    title_raw: str = Form(...),
+    party_type: str = Form(...),
+    id_type: str = Form(...),
+    id_value: str = Form(...),
+    country: str = Form("TR"),
+    data_class: str = Form("IC"),
+    firma: str = Form(...),
+    sektor: str = Form(...),
+    valid_from: str = Form(...),
+    channel: str = Form("UYGULAMA"),
+    change_type: int = Form(2),
+    idem: str = Form(...),
+):
+    principal = _principal(request)
+    if principal is None or principal.csrf != csrf:
+        return RedirectResponse("/giris?hata=Oturum", status_code=303)
+    body = {
+        "entity_type": "party",
+        "change_type": int(change_type),
+        "channel": channel,
+        "source": "KULLANICI",
+        "payload": {
+            "party_type": party_type,
+            "title_raw": title_raw,
+            "country": country,
+            "data_class": data_class,
+            "scope_firma": [firma],
+            "scope_sektor": [sektor],
+            "identifiers": [{"id_type": id_type, "id_value": id_value, "country": country}],
+            "roles": ["MUSTERI"] if party_type == "TUZEL" else [],
+            "valid_from": valid_from,
+            "critical": False,
+            "changed_fields": ["title_raw"] if int(change_type) == 3 else [],
+        },
+    }
+    try:
+        with _session(request) as session:
+            if _form_seen(session, principal, idem):
+                return RedirectResponse("/onay", status_code=303)
+            try:
+                created = create_change_request(session, principal, body, utcnow(), request.state.correlation_id)
+                submitted = submit_change_request(session, principal, created["id"], utcnow())
+            except MdormError as exc:
+                session.rollback()
+                _form_store(session, principal, idem, "/partiler/yeni", exc.status, exc.govde())
+                session.commit()
+                return RedirectResponse(f"/partiler/yeni?hata={exc.mesaj}", status_code=303)
+            _form_store(session, principal, idem, "/partiler/yeni", 201, {"id": submitted["id"]})
+            session.commit()
+    except MdormError as exc:
+        return RedirectResponse(f"/partiler/yeni?hata={exc.mesaj}", status_code=303)
+    return RedirectResponse(f"/onay?talep={submitted['id']}", status_code=303)
+
+
+@router.get("/onay", response_class=HTMLResponse)
+def onay(request: Request):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    with _session(request) as session:
+        rows = _onay_kuyrugu(session, principal)
+    cleaned = []
+    for row in rows:
+        item = dict(row)
+        item["payload"] = mask_tree(item.get("payload"), principal)
+        cleaned.append(item)
+    return templates.TemplateResponse(request, "onay.html", _ctx(request, gorevler=cleaned, idem=_new_form_key()))
+
+
+@router.post("/onay/{task_id}")
+def onay_karar(task_id: str, request: Request, csrf: str = Form(...), decision: str = Form(...), reason: str = Form(...), idem: str = Form(...)):
+    principal = _principal(request)
+    if principal is None or principal.csrf != csrf:
+        return RedirectResponse("/giris", status_code=303)
+    try:
+        with _session(request) as session:
+            seen = session.execute(
+                text("SELECT 1 FROM idempotency_record WHERE actor = :actor AND idem_key = :key"),
+                {"actor": principal.sub, "key": idem},
+            ).scalar()
+            if seen:
+                return RedirectResponse("/onay", status_code=303)
+            result = decide_approval(session, principal, task_id, decision, reason, utcnow(), request.state.correlation_id)
+            session.execute(
+                text(
+                    """
+                    INSERT INTO idempotency_record (actor, idem_key, request_hash, method, path, status_code, response_json, created_at)
+                    VALUES (:actor, :key, :hash, 'POST', :path, 200, :body, :now)
+                    """
+                ),
+                {
+                    "actor": principal.sub,
+                    "key": idem,
+                    "hash": "ui",
+                    "path": f"/onay/{task_id}",
+                    "body": Jsonb({"durum": result.get("durum")}),
+                    "now": utcnow(),
+                },
+            )
+            session.commit()
+    except MdormError as exc:
+        return RedirectResponse(f"/onay?hata={exc.mesaj}", status_code=303)
+    target = result.get("entity_id")
+    if target and result.get("durum") == "AKTIF":
+        return RedirectResponse(f"/partiler/{target}", status_code=303)
+    if result.get("rule_id") and result.get("durum") == "ONAYLANDI":
+        return RedirectResponse(f"/kurallar/{result['rule_id']}", status_code=303)
+    return RedirectResponse("/onay", status_code=303)
+
+
+@router.get("/partiler/{party_id}", response_class=HTMLResponse)
+def parti(party_id: str, request: Request):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    if not principal.can_read_business():
+        return templates.TemplateResponse(request, "hata.html", _ctx(request, mesaj="Kayıt yok."), status_code=404)
+    with _session(request) as session:
+        snapshot = party_as_of(session, party_id, None)
+        if snapshot is None or not can_see(principal, snapshot["party"].get("scope_sektor"), snapshot["party"].get("scope_firma")):
+            return templates.TemplateResponse(request, "hata.html", _ctx(request, mesaj="Kayıt yok."), status_code=404)
+        view = present_party(snapshot, principal)
+        if view.get("erisim_logu"):
+            record_access(session, principal, f"party:{party_id}", bool(view.get("maskelendi")), snapshot, utcnow())
+            session.commit()
+    return templates.TemplateResponse(request, "parti.html", _ctx(request, kayit=view))
+
+
+@router.get("/kurallar/yeni", response_class=HTMLResponse)
+def yeni_kural(request: Request):
+    if _principal(request) is None:
+        return RedirectResponse("/giris", status_code=303)
+    return templates.TemplateResponse(request, "kural_form.html", _ctx(request))
+
+
+@router.post("/kurallar/yeni")
+def kural_kaydet(
+    request: Request,
+    csrf: str = Form(...),
+    rule_id: str = Form(...),
+    title: str = Form(...),
+    decision_key: str = Form(...),
+    field: str = Form(...),
+    when_pass: str = Form(...),
+    when_fail: str = Form(...),
+    outcome_fail: str = Form("KESIN_ENGEL"),
+    fail_policy: str = Form(...),
+    valid_from: str = Form(...),
+    source_ref: str = Form(...),
+    idem: str = Form(...),
+):
+    principal = _principal(request)
+    if principal is None or principal.csrf != csrf:
+        return RedirectResponse("/giris", status_code=303)
+    rows = [
+        {"when": when_fail, "sonuc": outcome_fail, "gerekce": "Kosul takildi"},
+        {"when": when_pass, "sonuc": "TEMIZ", "gerekce": "Kosul temiz"},
+    ]
+    graph = table_graph(field, rows)
+    body = {
+        "rule_id": rule_id,
+        "family": "R8",
+        "title": title,
+        "decision_key": decision_key,
+        "event": "diger",
+        "source_type": "YONETISIM_KARARI",
+        "source_ref": source_ref,
+        "layer": "GRUP",
+        "inputs": [field],
+        "graph": graph,
+        "declared_outcome": outcome_fail,
+        "mode": "GOLGE",
+        "fail_policy": fail_policy,
+        "valid_from": valid_from,
+        "tests": [
+            {"kind": "GECEN", "name": "gecen", "facts": {field: False}, "expect_outcome": "TEMIZ"},
+            {"kind": "TAKILAN", "name": "takilan", "facts": {field: True}, "expect_outcome": outcome_fail},
+            {"kind": "SINIR", "name": "sinir", "facts": {}, "expect_outcome": "BILGI_EKSIK"},
+        ],
+    }
+    try:
+        with _session(request) as session:
+            if _form_seen(session, principal, idem):
+                return RedirectResponse(f"/kurallar/{rule_id}", status_code=303)
+            try:
+                create_rule(session, principal, body, utcnow())
+            except MdormError as exc:
+                session.rollback()
+                _form_store(session, principal, idem, "/kurallar/yeni", exc.status, exc.govde())
+                session.commit()
+                return RedirectResponse(f"/kurallar/yeni?hata={exc.mesaj}", status_code=303)
+            _form_store(session, principal, idem, "/kurallar/yeni", 201, {"rule_id": rule_id})
+            session.commit()
+    except MdormError as exc:
+        return RedirectResponse(f"/kurallar/yeni?hata={exc.mesaj}", status_code=303)
+    return RedirectResponse(f"/kurallar/{rule_id}", status_code=303)
+
+
+@router.get("/kurallar/{rule_id}", response_class=HTMLResponse)
+def kural(rule_id: str, request: Request):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    with _session(request) as session:
+        rule = session.execute(text("SELECT * FROM rule_definition WHERE rule_id = :id"), {"id": rule_id}).mappings().one_or_none()
+        tests = session.execute(text("SELECT kind, expect_outcome, last_passed FROM rule_test_case WHERE rule_id = :id ORDER BY kind"), {"id": rule_id}).mappings().all()
+    if rule is None:
+        return templates.TemplateResponse(request, "hata.html", _ctx(request, mesaj="Kural yok."), status_code=404)
+    return templates.TemplateResponse(
+        request,
+        "kural.html",
+        _ctx(
+            request,
+            kural=dict(rule),
+            testler=list(tests),
+            test_idem=_new_form_key(),
+            sim_idem=_new_form_key(),
+            gonder_idem=_new_form_key(),
+            yayin_idem=_new_form_key(),
+        ),
+    )
+
+
+@router.post("/kurallar/{rule_id}/test")
+def kural_test(rule_id: str, request: Request, csrf: str = Form(...), idem: str = Form(...)):
+    return _kural_adim(request, rule_id, csrf, idem, run_tests)
+
+
+@router.post("/kurallar/{rule_id}/simule")
+def kural_sim(rule_id: str, request: Request, csrf: str = Form(...), idem: str = Form(...)):
+    return _kural_adim(request, rule_id, csrf, idem, simulate)
+
+
+@router.post("/kurallar/{rule_id}/gonder")
+def kural_gonder(rule_id: str, request: Request, csrf: str = Form(...), idem: str = Form(...)):
+    return _kural_adim(request, rule_id, csrf, idem, submit_rule)
+
+
+@router.post("/kurallar/{rule_id}/yayinla")
+def kural_yayin(rule_id: str, request: Request, csrf: str = Form(...), idem: str = Form(...)):
+    principal = _principal(request)
+    if principal is None or principal.csrf != csrf:
+        return RedirectResponse("/giris", status_code=303)
+
+    def _publish(session, who, rule, now):
+        return publish(session, who, rule, now, request.state.correlation_id, request.app.state.settings.env)
+
+    return _kural_adim(request, rule_id, csrf, idem, _publish)
+
+
+def _kural_adim(request: Request, rule_id: str, csrf: str, idem: str, fn):
+    principal = _principal(request)
+    if principal is None or principal.csrf != csrf:
+        return RedirectResponse("/giris", status_code=303)
+    path = f"/kurallar/{rule_id}"
+    try:
+        with _session(request) as session:
+            if _form_seen(session, principal, idem):
+                return RedirectResponse(path, status_code=303)
+            try:
+                fn(session, principal, rule_id, utcnow())
+            except MdormError as exc:
+                session.rollback()
+                _form_store(session, principal, idem, path, exc.status, exc.govde())
+                session.commit()
+                return RedirectResponse(f"{path}?hata={exc.mesaj}", status_code=303)
+            _form_store(session, principal, idem, path, 200, {"rule_id": rule_id})
+            session.commit()
+    except MdormError as exc:
+        return RedirectResponse(f"{path}?hata={exc.mesaj}", status_code=303)
+    return RedirectResponse(path, status_code=303)
+
+
+@router.get("/karar", response_class=HTMLResponse)
+def karar_form(request: Request):
+    if _principal(request) is None:
+        return RedirectResponse("/giris", status_code=303)
+    return templates.TemplateResponse(request, "karar.html", _ctx(request, sonuc=None))
+
+
+@router.post("/karar", response_class=HTMLResponse)
+def karar_calistir(
+    request: Request,
+    csrf: str = Form(...),
+    decision_key: str = Form(...),
+    transaction_ref: str = Form(...),
+    field: str = Form(...),
+    value: str = Form(...),
+    firma: str = Form(""),
+    sektor: str = Form(""),
+    idem: str = Form(...),
+):
+    principal = _principal(request)
+    if principal is None or principal.csrf != csrf:
+        return RedirectResponse("/giris", status_code=303)
+    fact: bool | None
+    if value == "true":
+        fact = True
+    elif value == "false":
+        fact = False
+    else:
+        fact = None
+    facts = {} if fact is None else {field: fact}
+    body = {
+        "decision_key": decision_key,
+        "transaction": {"system": "sentetik", "type": "diger", "ref": transaction_ref, "at": datetime.now(timezone.utc).isoformat()},
+        "context": {"firma": firma or None, "sektor": sektor or None},
+        "facts": facts,
+    }
+    try:
+        with _session(request) as session:
+            if _form_seen(session, principal, idem):
+                return RedirectResponse("/karar", status_code=303)
+            try:
+                result = decide_one(session, principal, body, utcnow(), request.state.correlation_id, request.app.state.settings.env)
+            except MdormError as exc:
+                session.rollback()
+                _form_store(session, principal, idem, "/karar", exc.status, exc.govde())
+                session.commit()
+                return templates.TemplateResponse(request, "karar.html", _ctx(request, sonuc=None, hata=exc.mesaj))
+            _form_store(session, principal, idem, "/karar", 200, {"outcome": result.get("outcome")})
+            session.commit()
+    except MdormError as exc:
+        return templates.TemplateResponse(request, "karar.html", _ctx(request, sonuc=None, hata=exc.mesaj))
+    return templates.TemplateResponse(request, "karar.html", _ctx(request, sonuc=result))
+
+
+@router.get("/bosluklar", response_class=HTMLResponse)
+def bosluklar(request: Request):
+    if _principal(request) is None:
+        return RedirectResponse("/giris", status_code=303)
+    return templates.TemplateResponse(request, "bosluklar.html", _ctx(request, ekler=ANNEXES, konular=UNNAMED_TOPICS))
+
+
+@router.get("/denetim", response_class=HTMLResponse)
+def denetim(request: Request):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    with _session(request) as session:
+        rapor = {"denetim": verify_audit(session), "karar": verify_trace(session)}
+    return templates.TemplateResponse(request, "denetim.html", _ctx(request, rapor=rapor))
+
+
+@router.get("/alanlar", response_class=HTMLResponse)
+def alanlar(request: Request):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    with _session(request) as session:
+        products = list_products(session, principal) if principal.can_read_business() else []
+        units = list_org_units(session, None, principal) if principal.can_read_business() else []
+        places = list_locations(session, "ONAYLI", principal) if principal.can_read_business() else []
+    return templates.TemplateResponse(request, "alanlar.html", _ctx(request, urunler=products, birimler=units, lokasyonlar=places))
+
+
+@router.post("/alanlar/sku")
+def alan_sku(
+    request: Request,
+    csrf: str = Form(...),
+    product_code: str = Form(...),
+    packaging_code: str = Form(...),
+    title: str = Form(...),
+    valid_from: str = Form(...),
+    firma: str = Form(...),
+    sektor: str = Form(...),
+    idem: str = Form(...),
+):
+    principal = _principal(request)
+    if principal is None or principal.csrf != csrf:
+        return RedirectResponse("/giris?hata=Oturum", status_code=303)
+    try:
+        with _session(request) as session:
+            if _form_seen(session, principal, idem):
+                return RedirectResponse("/alanlar", status_code=303)
+            try:
+                create_product_bundle(
+                session,
+                principal,
+                {
+                    "product_code": product_code,
+                    "packaging_code": packaging_code,
+                    "title": title,
+                    "valid_from": valid_from,
+                    "scope_firma": [firma],
+                    "scope_sektor": [sektor],
+                },
+                utcnow(),
+                request.state.correlation_id,
+            )
+            except MdormError as exc:
+                session.rollback()
+                _form_store(session, principal, idem, "/alanlar/sku", exc.status, exc.govde())
+                session.commit()
+                return RedirectResponse(f"/alanlar?hata={exc.mesaj}", status_code=303)
+            _form_store(session, principal, idem, "/alanlar/sku", 201, {"tamam": True})
+            session.commit()
+    except MdormError as exc:
+        return RedirectResponse(f"/alanlar?hata={exc.mesaj}", status_code=303)
+    return RedirectResponse("/alanlar", status_code=303)
+
+
+@router.get("/yasam", response_class=HTMLResponse)
+def yasam(request: Request):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    return templates.TemplateResponse(request, "yasam.html", _ctx(request, sonuc=None, saklama_idem=_new_form_key(), dogrula_idem=_new_form_key()))
+
+
+@router.post("/yasam/saklama")
+def yasam_saklama(request: Request, csrf: str = Form(...), data_class: str = Form(...), period_days: str = Form(...), note: str = Form(...), idem: str = Form(...)):
+    principal = _principal(request)
+    if principal is None or principal.csrf != csrf:
+        return RedirectResponse("/giris", status_code=303)
+    try:
+        days = int(period_days)
+    except ValueError:
+        return RedirectResponse("/yasam?hata=Süre gün sayısı olmalıdır", status_code=303)
+    try:
+        with _session(request) as session:
+            if _form_seen(session, principal, idem):
+                return RedirectResponse("/yasam", status_code=303)
+            try:
+                result = set_retention(session, principal, data_class, days, note)
+            except MdormError as exc:
+                session.rollback()
+                _form_store(session, principal, idem, "/yasam/saklama", exc.status, exc.govde())
+                session.commit()
+                return RedirectResponse(f"/yasam?hata={exc.mesaj}", status_code=303)
+            _form_store(session, principal, idem, "/yasam/saklama", 201, {"data_class": data_class})
+            session.commit()
+    except MdormError as exc:
+        return RedirectResponse(f"/yasam?hata={exc.mesaj}", status_code=303)
+    return RedirectResponse(f"/yasam?hata=Saklama önerisi yazıldı: {result.get('status', 'TASLAK')}", status_code=303)
+
+
+@router.post("/yasam/dogrula")
+def yasam_dogrula(request: Request, csrf: str = Form(...), source: str = Form(...), id_type: str = Form(...), id_value: str = Form(...), idem: str = Form(...)):
+    principal = _principal(request)
+    if principal is None or principal.csrf != csrf:
+        return RedirectResponse("/giris", status_code=303)
+    try:
+        with _session(request) as session:
+            if _form_seen(session, principal, idem):
+                return RedirectResponse("/yasam", status_code=303)
+            try:
+                result = verify_external(session, request.app.state.settings, source, id_type, id_value)
+            except MdormError as exc:
+                session.rollback()
+                _form_store(session, principal, idem, "/yasam/dogrula", exc.status, exc.govde())
+                session.commit()
+                return RedirectResponse(f"/yasam?hata={exc.mesaj}", status_code=303)
+            _form_store(session, principal, idem, "/yasam/dogrula", 200, {"sonuc": result.get("sonuc")})
+            session.commit()
+    except MdormError as exc:
+        return RedirectResponse(f"/yasam?hata={exc.mesaj}", status_code=303)
+    return templates.TemplateResponse(request, "yasam.html", _ctx(request, sonuc=result, saklama_idem=_new_form_key(), dogrula_idem=_new_form_key()))
+
+
+@router.get("/islevler", response_class=HTMLResponse)
+def islevler(request: Request):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    return templates.TemplateResponse(request, "islevler.html", _ctx(request, sonuc=None, gtin_idem=_new_form_key(), basvuru_idem=_new_form_key(), logo_idem=_new_form_key()))
+
+
+@router.post("/islevler/gtin")
+def islev_gtin(request: Request, csrf: str = Form(...), gtin: str = Form(...), idem: str = Form(...)):
+    principal = _principal(request)
+    if principal is None or principal.csrf != csrf:
+        return RedirectResponse("/giris", status_code=303)
+    if not principal.can_read_business():
+        return RedirectResponse("/islevler?hata=Bu pozisyon iş verisini görmez", status_code=303)
+    try:
+        with _session(request) as session:
+            if _form_seen(session, principal, idem):
+                return RedirectResponse("/islevler", status_code=303)
+            try:
+                result = validate_gtin(gtin)
+            except MdormError as exc:
+                _form_store(session, principal, idem, "/islevler/gtin", exc.status, exc.govde())
+                session.commit()
+                return RedirectResponse(f"/islevler?hata={exc.mesaj}", status_code=303)
+            _form_store(session, principal, idem, "/islevler/gtin", 200, {"gtin": "gizli"})
+            session.commit()
+    except MdormError as exc:
+        return RedirectResponse(f"/islevler?hata={exc.mesaj}", status_code=303)
+    return templates.TemplateResponse(request, "islevler.html", _ctx(request, sonuc=f"GTIN geçerli {result['gtin']}", gtin_idem=_new_form_key(), basvuru_idem=_new_form_key(), logo_idem=_new_form_key()))
+
+
+@router.post("/islevler/basvuru")
+def islev_basvuru(request: Request, csrf: str = Form(...), party_id: str = Form(""), proof: str = Form(""), idem: str = Form(...)):
+    principal = _principal(request)
+    if principal is None or principal.csrf != csrf:
+        return RedirectResponse("/giris", status_code=303)
+    try:
+        with _session(request) as session:
+            if _form_seen(session, principal, idem):
+                return RedirectResponse("/islevler", status_code=303)
+            try:
+                result = open_request(session, principal, party_id or None, proof or None, utcnow())
+            except MdormError as exc:
+                session.rollback()
+                _form_store(session, principal, idem, "/islevler/basvuru", exc.status, exc.govde())
+                session.commit()
+                return RedirectResponse(f"/islevler?hata={exc.mesaj}", status_code=303)
+            _form_store(session, principal, idem, "/islevler/basvuru", 201, {"id": result.get("id")})
+            session.commit()
+    except MdormError as exc:
+        return RedirectResponse(f"/islevler?hata={exc.mesaj}", status_code=303)
+    return RedirectResponse(f"/islevler?hata=Başvuru {result['durum']}. Süre {result['gun']} gün.", status_code=303)
+
+
+@router.post("/islevler/logo")
+def islev_logo(request: Request, csrf: str = Form(...), source_object: str = Form(...), statement: str = Form(...), fixture: str = Form(...), idem: str = Form(...)):
+    principal = _principal(request)
+    if principal is None or principal.csrf != csrf:
+        return RedirectResponse("/giris", status_code=303)
+    try:
+        with _session(request) as session:
+            if _form_seen(session, principal, idem):
+                return RedirectResponse("/islevler", status_code=303)
+            try:
+                result = read_sql(session, source_object, statement, fixture)
+            except MdormError as exc:
+                session.rollback()
+                _form_store(session, principal, idem, "/islevler/logo", exc.status, exc.govde())
+                session.commit()
+                return RedirectResponse(f"/islevler?hata={exc.mesaj}", status_code=303)
+            _form_store(session, principal, idem, "/islevler/logo", 200, {"canli": False})
+            session.commit()
+    except MdormError as exc:
+        return RedirectResponse(f"/islevler?hata={exc.mesaj}", status_code=303)
+    return templates.TemplateResponse(request, "islevler.html", _ctx(request, sonuc=f"Satır okundu. Canlı={result['canli']}", gtin_idem=_new_form_key(), basvuru_idem=_new_form_key(), logo_idem=_new_form_key()))
+
+
+@router.get("/ara", response_class=HTMLResponse)
+def ara(request: Request, q: str = "", benzerlik: str = ""):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    esik = None
+    note = "Eşik boş. Eşitlik ve içerme araması. pg_trgm varsayılanı uygulanmadı."
+    if benzerlik.strip():
+        try:
+            esik = float(benzerlik.replace(",", "."))
+        except ValueError:
+            return templates.TemplateResponse(request, "ara.html", _ctx(request, q=q, benzerlik=benzerlik, kayitlar=[], esik_not="Eşik sayı olmalıdır."))
+        note = f"pg_trgm eşiği çağrıdan: {esik}. Varsayılan 0,3 değildir."
+    items = []
+    hata = None
+    if principal.can_read_business():
+        try:
+            with _session(request) as session:
+                items = search_parties(session, principal, q or None, None, None, esik)
+        except MdormError as exc:
+            hata = exc.mesaj
+            items = []
+    return templates.TemplateResponse(request, "ara.html", _ctx(request, q=q, benzerlik=benzerlik, kayitlar=items, esik_not=hata or note))
+
+
+from mdorm.ui.anaveri_sayfa import kaydet as _anaveri_kaydet
+
+_anaveri_kaydet(router)

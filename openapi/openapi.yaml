@@ -1,0 +1,6369 @@
+openapi: 3.1.0
+info:
+  title: MDORM
+  description: Anayeri ve kural motoru, sentetik DEV dilimi. 40a kabul matrisi ekte
+    olmadığı için bu belge kabul tutanağı değildir. Canlı Logo ve Nexus yazımı kapalıdır.
+  version: 0.1.144.dev0
+paths:
+  /v1/health:
+    get:
+      summary: Health
+      operationId: health_v1_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/gaps:
+    get:
+      summary: Gaps
+      operationId: gaps_v1_gaps_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/parameters:
+    get:
+      summary: Parameters
+      operationId: parameters_v1_parameters_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/parties:
+    get:
+      summary: Parties
+      operationId: parties_v1_parties_get
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Q
+      - name: vkn
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Vkn
+      - name: firma
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Firma
+      - name: benzerlik
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Benzerlik
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/parties/{party_id}:
+    get:
+      summary: Party Detail
+      operationId: party_detail_v1_parties__party_id__get
+      parameters:
+      - name: party_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Party Id
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: As Of
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/change-requests:
+    post:
+      summary: Post Change
+      description: |
+        Taraf talebinin payload alanları segment ve kredi_esik isteğe bağlıdır.
+        segment en çok 40 karakterdir. kredi_esik sıfır ya da pozitif bir ondalıktır.
+        NaN ve sayı olmayan değer 422 döner. Alan gövdede yoksa kayıtlı değer değişmez.
+      operationId: post_change_v1_change_requests_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/change-requests/{request_id}/submit:
+    post:
+      summary: Post Submit
+      operationId: post_submit_v1_change_requests__request_id__submit_post
+      parameters:
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Request Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/approvals/{task_id}/decision:
+    post:
+      summary: Post Decision
+      operationId: post_decision_v1_approvals__task_id__decision_post
+      parameters:
+      - name: task_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Task Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/parties/{party_id}/deactivate:
+    post:
+      summary: Post Deactivate
+      operationId: post_deactivate_v1_parties__party_id__deactivate_post
+      parameters:
+      - name: party_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Party Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/controls/payment-window:
+    post:
+      summary: Post Payment
+      operationId: post_payment_v1_controls_payment_window_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/controls/migrated-bank:
+    post:
+      summary: Post Migrated
+      operationId: post_migrated_v1_controls_migrated_bank_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/validate:
+    post:
+      summary: Post Validate
+      operationId: post_validate_v1_validate_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/refdata/sectors:
+    get:
+      summary: Sectors
+      operationId: sectors_v1_refdata_sectors_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/refdata/firms:
+    get:
+      summary: Firms
+      operationId: firms_v1_refdata_firms_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/refdata/account-codes/parse:
+    get:
+      summary: Parse Code
+      operationId: parse_code_v1_refdata_account_codes_parse_get
+      parameters:
+      - name: code
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Code
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/products:
+    get:
+      summary: Products
+      operationId: products_v1_products_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/org-units:
+    get:
+      summary: Org Units
+      operationId: org_units_v1_org_units_get
+      parameters:
+      - name: as_of
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: As Of
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      summary: Post Org
+      operationId: post_org_v1_org_units_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/locations:
+    get:
+      summary: Locations
+      operationId: locations_v1_locations_get
+      parameters:
+      - name: durum
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ONAYLI
+          title: Durum
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      summary: Post Location
+      operationId: post_location_v1_locations_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/refdata/{list_code}:
+    get:
+      summary: Refdata
+      operationId: refdata_v1_refdata__list_code__get
+      parameters:
+      - name: list_code
+        in: path
+        required: true
+        schema:
+          type: string
+          title: List Code
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/quality/trust:
+    get:
+      summary: Trust
+      operationId: trust_v1_quality_trust_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/matches:
+    get:
+      summary: Matches
+      operationId: matches_v1_matches_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/integration-catalog:
+    get:
+      summary: Catalog
+      operationId: catalog_v1_integration_catalog_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/rule-requests:
+    post:
+      summary: Nexus rule suggestion
+      description: svc-nexus yalnız öneri açar. Kaynak NEXUS_ONERI. Yayın 403 NEXUS_YAZMA. Idempotency-Key zorunludur.
+      operationId: post_rule_request_v1_rule_requests_post
+      responses:
+        '201':
+          description: Öneri onay bekler
+        '403':
+          description: Yetki veya NEXUS_YAZMA
+        '409':
+          description: BRM18_002 veya Idempotency çatışması
+        '422':
+          description: Karar kimliği veya kkdm biçimi
+  /v1/rules:
+    post:
+      summary: Post Rule
+      operationId: post_rule_v1_rules_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/rules/{rule_id}/tests:
+    post:
+      summary: Post Tests
+      operationId: post_tests_v1_rules__rule_id__tests_post
+      parameters:
+      - name: rule_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Rule Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/rules/{rule_id}/simulate:
+    post:
+      summary: Post Sim
+      operationId: post_sim_v1_rules__rule_id__simulate_post
+      parameters:
+      - name: rule_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Rule Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/rules/{rule_id}/submit:
+    post:
+      summary: Post Rule Submit
+      operationId: post_rule_submit_v1_rules__rule_id__submit_post
+      parameters:
+      - name: rule_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Rule Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/rules/{rule_id}/publish:
+    post:
+      summary: Post Publish
+      operationId: post_publish_v1_rules__rule_id__publish_post
+      parameters:
+      - name: rule_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Rule Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/rules/{rule_id}/versions:
+    post:
+      summary: Post Version
+      operationId: post_version_v1_rules__rule_id__versions_post
+      parameters:
+      - name: rule_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Rule Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/rules/{rule_id}/rollback:
+    post:
+      summary: Post Rollback
+      operationId: post_rollback_v1_rules__rule_id__rollback_post
+      parameters:
+      - name: rule_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Rule Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/rules/{rule_id}/retire:
+    post:
+      summary: Post Retire
+      operationId: post_retire_v1_rules__rule_id__retire_post
+      parameters:
+      - name: rule_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Rule Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/decide:
+    post:
+      summary: Post Decide
+      operationId: post_decide_v1_decide_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/decide:batch:
+    post:
+      summary: Post Batch
+      operationId: post_batch_v1_decide_batch_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/decision-traces:
+    get:
+      summary: Traces
+      operationId: traces_v1_decision_traces_get
+      parameters:
+      - name: transaction_ref
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Transaction Ref
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/audit/verify:
+    get:
+      summary: Audit Verify
+      operationId: audit_verify_v1_audit_verify_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/rulesets/current:
+    get:
+      summary: Current Ruleset
+      operationId: current_ruleset_v1_rulesets_current_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/giris:
+    post:
+      summary: Giris
+      operationId: giris_v1_giris_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/cikis:
+    post:
+      summary: Cikis
+      operationId: cikis_v1_cikis_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/hesap/sifre:
+    post:
+      summary: Sifre
+      operationId: sifre_v1_hesap_sifre_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/kullanicilar:
+    get:
+      summary: Kullanicilar
+      operationId: kullanicilar_v1_kullanicilar_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      summary: Kullanici Ekle
+      operationId: kullanici_ekle_v1_kullanicilar_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/kullanicilar/{user_id}/rol:
+    post:
+      summary: Kullanici Rol
+      operationId: kullanici_rol_v1_kullanicilar__user_id__rol_post
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: User Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/kullanicilar/{user_id}/durum:
+    post:
+      summary: Kullanici Durum
+      operationId: kullanici_durum_v1_kullanicilar__user_id__durum_post
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: User Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/kullanicilar/{user_id}/kapsam:
+    post:
+      summary: Kullanici Kapsam
+      operationId: kullanici_kapsam_v1_kullanicilar__user_id__kapsam_post
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: User Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/kullanicilar/{user_id}/kapsam/{scope_id}/kapat:
+    post:
+      summary: Kullanici Kapsam Kapat
+      operationId: kullanici_kapsam_kapat_v1_kullanicilar__user_id__kapsam__scope_id__kapat_post
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: User Id
+      - name: scope_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Scope Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/kullanicilar/{user_id}/sifre-sifirla:
+    post:
+      summary: Kullanici Sifre
+      operationId: kullanici_sifre_v1_kullanicilar__user_id__sifre_sifirla_post
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: User Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/kullanicilar/gecici/{ticket}:
+    get:
+      summary: Kullanici Gecici
+      operationId: kullanici_gecici_v1_kullanicilar_gecici__ticket__get
+      parameters:
+      - name: ticket
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Ticket
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri:
+    get:
+      tags:
+      - anaveri
+      summary: Catalog
+      description: Ana veri yollarının dizini. Kabul tutanağı değildir.
+      operationId: catalog_v1_anaveri_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/anaveri/finans-araclari:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Finance Instrument
+      operationId: liste_finance_instrument_v1_anaveri_finans_araclari_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Finance Instrument
+      operationId: olustur_finance_instrument_v1_anaveri_finans_araclari_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/finans-araclari/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Finance Instrument
+      operationId: onay_finance_instrument_v1_anaveri_finans_araclari__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/yukumlulukler:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Contract Obligation
+      operationId: liste_contract_obligation_v1_anaveri_yukumlulukler_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Contract Obligation
+      operationId: olustur_contract_obligation_v1_anaveri_yukumlulukler_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/yukumlulukler/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Contract Obligation
+      operationId: onay_contract_obligation_v1_anaveri_yukumlulukler__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/teminat-baglari:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Contract Collateral Link
+      operationId: liste_contract_collateral_link_v1_anaveri_teminat_baglari_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Contract Collateral Link
+      operationId: olustur_contract_collateral_link_v1_anaveri_teminat_baglari_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/teminat-baglari/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Contract Collateral Link
+      operationId: onay_contract_collateral_link_v1_anaveri_teminat_baglari__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/kritik-tarihler:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Contract Critical Date
+      operationId: liste_contract_critical_date_v1_anaveri_kritik_tarihler_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Contract Critical Date
+      operationId: olustur_contract_critical_date_v1_anaveri_kritik_tarihler_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/kritik-tarihler/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Contract Critical Date
+      operationId: onay_contract_critical_date_v1_anaveri_kritik_tarihler__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/lisanslar:
+    get:
+      tags:
+      - anaveri
+      summary: Liste License Permit
+      operationId: liste_license_permit_v1_anaveri_lisanslar_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur License Permit
+      operationId: olustur_license_permit_v1_anaveri_lisanslar_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/lisanslar/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay License Permit
+      operationId: onay_license_permit_v1_anaveri_lisanslar__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/yetki-belgeleri:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Authority Document
+      operationId: liste_authority_document_v1_anaveri_yetki_belgeleri_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Authority Document
+      operationId: olustur_authority_document_v1_anaveri_yetki_belgeleri_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/yetki-belgeleri/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Authority Document
+      operationId: onay_authority_document_v1_anaveri_yetki_belgeleri__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/kvkk-verbis:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Kvkk Verbis
+      operationId: liste_kvkk_verbis_v1_anaveri_kvkk_verbis_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Kvkk Verbis
+      operationId: olustur_kvkk_verbis_v1_anaveri_kvkk_verbis_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/kvkk-verbis/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Kvkk Verbis
+      operationId: onay_kvkk_verbis_v1_anaveri_kvkk_verbis__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/kvkk-sozlesmeler:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Kvkk Processor Agreement
+      operationId: liste_kvkk_processor_agreement_v1_anaveri_kvkk_sozlesmeler_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Kvkk Processor Agreement
+      operationId: olustur_kvkk_processor_agreement_v1_anaveri_kvkk_sozlesmeler_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/kvkk-sozlesmeler/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Kvkk Processor Agreement
+      operationId: onay_kvkk_processor_agreement_v1_anaveri_kvkk_sozlesmeler__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/uyusmazliklar:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Legal Dispute
+      operationId: liste_legal_dispute_v1_anaveri_uyusmazliklar_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Legal Dispute
+      operationId: olustur_legal_dispute_v1_anaveri_uyusmazliklar_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/uyusmazliklar/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Legal Dispute
+      operationId: onay_legal_dispute_v1_anaveri_uyusmazliklar__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/fikri-mulkiyet:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Intellectual Property
+      operationId: liste_intellectual_property_v1_anaveri_fikri_mulkiyet_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Intellectual Property
+      operationId: olustur_intellectual_property_v1_anaveri_fikri_mulkiyet_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/fikri-mulkiyet/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Intellectual Property
+      operationId: onay_intellectual_property_v1_anaveri_fikri_mulkiyet__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/sablonlar:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Contract Template
+      operationId: liste_contract_template_v1_anaveri_sablonlar_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Contract Template
+      operationId: olustur_contract_template_v1_anaveri_sablonlar_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/sablonlar/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Contract Template
+      operationId: onay_contract_template_v1_anaveri_sablonlar__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/bankalar:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Bank Master
+      operationId: liste_bank_master_v1_anaveri_bankalar_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Bank Master
+      operationId: olustur_bank_master_v1_anaveri_bankalar_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/bankalar/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Bank Master
+      operationId: onay_bank_master_v1_anaveri_bankalar__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/tahsilat-kanallari:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Collection Channel
+      operationId: liste_collection_channel_v1_anaveri_tahsilat_kanallari_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Collection Channel
+      operationId: olustur_collection_channel_v1_anaveri_tahsilat_kanallari_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/tahsilat-kanallari/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Collection Channel
+      operationId: onay_collection_channel_v1_anaveri_tahsilat_kanallari__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/nakit:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Cash Position
+      operationId: liste_cash_position_v1_anaveri_nakit_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Cash Position
+      operationId: olustur_cash_position_v1_anaveri_nakit_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/nakit/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Cash Position
+      operationId: onay_cash_position_v1_anaveri_nakit__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/canli-maliyet:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Cost Snapshot
+      operationId: liste_cost_snapshot_v1_anaveri_canli_maliyet_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Cost Snapshot
+      operationId: olustur_cost_snapshot_v1_anaveri_canli_maliyet_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/canli-maliyet/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Cost Snapshot
+      operationId: onay_cost_snapshot_v1_anaveri_canli_maliyet__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/fiyatlama-agaci:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Price Node
+      operationId: liste_price_node_v1_anaveri_fiyatlama_agaci_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Price Node
+      operationId: olustur_price_node_v1_anaveri_fiyatlama_agaci_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/fiyatlama-agaci/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Price Node
+      operationId: onay_price_node_v1_anaveri_fiyatlama_agaci__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/marka-baglari:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Brand Link
+      operationId: liste_brand_link_v1_anaveri_marka_baglari_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Brand Link
+      operationId: olustur_brand_link_v1_anaveri_marka_baglari_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/marka-baglari/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Brand Link
+      operationId: onay_brand_link_v1_anaveri_marka_baglari__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/lojistik:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Logistics Service
+      operationId: liste_logistics_service_v1_anaveri_lojistik_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Logistics Service
+      operationId: olustur_logistics_service_v1_anaveri_lojistik_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/lojistik/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Logistics Service
+      operationId: onay_logistics_service_v1_anaveri_lojistik__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/gumruk:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Customs File
+      operationId: liste_customs_file_v1_anaveri_gumruk_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Customs File
+      operationId: olustur_customs_file_v1_anaveri_gumruk_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/gumruk/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Customs File
+      operationId: onay_customs_file_v1_anaveri_gumruk__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/markalar:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Brand
+      operationId: liste_brand_v1_anaveri_markalar_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Brand
+      operationId: olustur_brand_v1_anaveri_markalar_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/markalar/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Brand
+      operationId: onay_brand_v1_anaveri_markalar__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/kalite-standartlari:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Quality Standard
+      operationId: liste_quality_standard_v1_anaveri_kalite_standartlari_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Quality Standard
+      operationId: olustur_quality_standard_v1_anaveri_kalite_standartlari_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/kalite-standartlari/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Quality Standard
+      operationId: onay_quality_standard_v1_anaveri_kalite_standartlari__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/urun-agaci:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Bom Header
+      operationId: liste_bom_header_v1_anaveri_urun_agaci_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Bom Header
+      operationId: olustur_bom_header_v1_anaveri_urun_agaci_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/urun-agaci/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Bom Header
+      operationId: onay_bom_header_v1_anaveri_urun_agaci__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/urun-agaci-satirlari:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Bom Line
+      operationId: liste_bom_line_v1_anaveri_urun_agaci_satirlari_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Bom Line
+      operationId: olustur_bom_line_v1_anaveri_urun_agaci_satirlari_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/urun-agaci-satirlari/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Bom Line
+      operationId: onay_bom_line_v1_anaveri_urun_agaci_satirlari__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/rota:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Routing Header
+      operationId: liste_routing_header_v1_anaveri_rota_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Routing Header
+      operationId: olustur_routing_header_v1_anaveri_rota_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/rota/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Routing Header
+      operationId: onay_routing_header_v1_anaveri_rota__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/rota-adimlari:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Routing Operation
+      operationId: liste_routing_operation_v1_anaveri_rota_adimlari_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Routing Operation
+      operationId: olustur_routing_operation_v1_anaveri_rota_adimlari_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/rota-adimlari/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Routing Operation
+      operationId: onay_routing_operation_v1_anaveri_rota_adimlari__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/yasam-dongusu:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Product Lifecycle
+      operationId: liste_product_lifecycle_v1_anaveri_yasam_dongusu_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Product Lifecycle
+      operationId: olustur_product_lifecycle_v1_anaveri_yasam_dongusu_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/yasam-dongusu/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Product Lifecycle
+      operationId: onay_product_lifecycle_v1_anaveri_yasam_dongusu__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/duran-varliklar:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Fixed Asset
+      operationId: liste_fixed_asset_v1_anaveri_duran_varliklar_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Fixed Asset
+      operationId: olustur_fixed_asset_v1_anaveri_duran_varliklar_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/duran-varliklar/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Fixed Asset
+      operationId: onay_fixed_asset_v1_anaveri_duran_varliklar__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/ik-pozisyon:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Hr Position
+      operationId: liste_hr_position_v1_anaveri_ik_pozisyon_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Hr Position
+      operationId: olustur_hr_position_v1_anaveri_ik_pozisyon_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/ik-pozisyon/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Hr Position
+      operationId: onay_hr_position_v1_anaveri_ik_pozisyon__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/ik:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Hr Employee
+      operationId: liste_hr_employee_v1_anaveri_ik_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Hr Employee
+      operationId: olustur_hr_employee_v1_anaveri_ik_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/ik/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Hr Employee
+      operationId: onay_hr_employee_v1_anaveri_ik__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/egitim-katalogu:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Training Catalog
+      operationId: liste_training_catalog_v1_anaveri_egitim_katalogu_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Training Catalog
+      operationId: olustur_training_catalog_v1_anaveri_egitim_katalogu_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/egitim-katalogu/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Training Catalog
+      operationId: onay_training_catalog_v1_anaveri_egitim_katalogu__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/egitim-kayitlari:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Training Record
+      operationId: liste_training_record_v1_anaveri_egitim_kayitlari_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Training Record
+      operationId: olustur_training_record_v1_anaveri_egitim_kayitlari_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/egitim-kayitlari/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Training Record
+      operationId: onay_training_record_v1_anaveri_egitim_kayitlari__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/rotasyon:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Rotation Record
+      operationId: liste_rotation_record_v1_anaveri_rotasyon_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Rotation Record
+      operationId: olustur_rotation_record_v1_anaveri_rotasyon_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/rotasyon/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Rotation Record
+      operationId: onay_rotation_record_v1_anaveri_rotasyon__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/bordro-referans:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Payroll Reference
+      operationId: liste_payroll_reference_v1_anaveri_bordro_referans_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Payroll Reference
+      operationId: olustur_payroll_reference_v1_anaveri_bordro_referans_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/bordro-referans/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Payroll Reference
+      operationId: onay_payroll_reference_v1_anaveri_bordro_referans__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/ortak-hizmetler:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Shared Service
+      operationId: liste_shared_service_v1_anaveri_ortak_hizmetler_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Shared Service
+      operationId: olustur_shared_service_v1_anaveri_ortak_hizmetler_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/ortak-hizmetler/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Shared Service
+      operationId: onay_shared_service_v1_anaveri_ortak_hizmetler__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/raporlama-hiyerarsi:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Reporting Node
+      operationId: liste_reporting_node_v1_anaveri_raporlama_hiyerarsi_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Reporting Node
+      operationId: olustur_reporting_node_v1_anaveri_raporlama_hiyerarsi_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/raporlama-hiyerarsi/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Reporting Node
+      operationId: onay_reporting_node_v1_anaveri_raporlama_hiyerarsi__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/lokasyonlar:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Location
+      operationId: liste_location_v1_anaveri_lokasyonlar_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Location
+      operationId: olustur_location_v1_anaveri_lokasyonlar_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/lokasyonlar/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Location
+      operationId: onay_location_v1_anaveri_lokasyonlar__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/taraf-rolleri:
+    get:
+      tags:
+      - anaveri
+      summary: Liste Party Role
+      operationId: liste_party_role_v1_anaveri_taraf_rolleri_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - anaveri
+      summary: Olustur Party Role
+      operationId: olustur_party_role_v1_anaveri_taraf_rolleri_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/taraf-rolleri/{row_id}/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Onay Party Role
+      operationId: onay_party_role_v1_anaveri_taraf_rolleri__row_id__onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/yasam-dongusu/{row_id}/gecis:
+    post:
+      tags:
+      - anaveri
+      summary: Life Transition
+      operationId: life_transition_v1_anaveri_yasam_dongusu__row_id__gecis_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/yasam-dongusu/{row_id}/gecis/onayla:
+    post:
+      tags:
+      - anaveri
+      summary: Life Approve
+      operationId: life_approve_v1_anaveri_yasam_dongusu__row_id__gecis_onayla_post
+      parameters:
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/anaveri/malzeme:
+    get:
+      tags:
+      - anaveri
+      summary: Materials
+      operationId: materials_v1_anaveri_malzeme_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /api/v1/taraf/sirketler:
+    get:
+      tags:
+      - clm-taraf
+      summary: Companies
+      description: Şirket araması. Yazma yoktur. Boş kapsam reddedilir.
+      operationId: companies_api_v1_taraf_sirketler_get
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Q
+      - name: vkn
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Vkn
+      - name: mersis
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Mersis
+      - name: sayfa
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 1
+          title: Sayfa
+      - name: boyut
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 20
+          title: Boyut
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/taraf/{party_id}/dogrulama:
+    post:
+      tags:
+      - clm-taraf
+      summary: Verify party
+      description: CLM_DOGRULAYICI doğrulama ister. Okuyucu 403 alır. Altın kart değişmez.
+      operationId: clm_dogrulama_api_v1_taraf__party_id__dogrulama_post
+      parameters:
+      - name: party_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Party Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClmDogrulamaIstegi'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClmDogrulamaYanit'
+        '403':
+          description: Yetki
+        '422':
+          description: BICIM veya CELISKI
+        '429':
+          description: Butce hiz veya kota
+  /api/v1/taraf/{party_id}/dogrulama/son:
+    get:
+      tags:
+      - clm-taraf
+      summary: Last verification
+      description: CLM_OKUYUCU veya CLM_DOGRULAYICI son sözleşmeyi okur.
+      operationId: clm_dogrulama_son_api_v1_taraf__party_id__dogrulama_son_get
+      parameters:
+      - name: party_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Party Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClmDogrulamaYanit'
+        '404':
+          description: Yok
+  /api/v1/taraf/kisiler:
+    get:
+      tags:
+      - clm-taraf
+      summary: Persons
+      description: Gerçek kişi araması. Yazma yoktur. TCKN yanıtta maskelenir. MERNİS
+        eşleşmesi yetki değildir.
+      operationId: persons_api_v1_taraf_kisiler_get
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Q
+      - name: tckn
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Tckn
+      - name: sayfa
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 1
+          title: Sayfa
+      - name: boyut
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 20
+          title: Boyut
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/taraf/sirketler/{party_id}/yetkililer:
+    get:
+      tags:
+      - clm-taraf
+      summary: Officers
+      description: Temsil kaydındaki kişiler. Kimlik MATCH yetki üretmez. TCKN maskelidir.
+      operationId: officers_api_v1_taraf_sirketler__party_id__yetkililer_get
+      parameters:
+      - name: party_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Party Id
+      - name: sayfa
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 1
+          title: Sayfa
+      - name: boyut
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 20
+          title: Boyut
+      - name: tutar
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Tutar
+      - name: para_birimi
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Para Birimi
+      - name: sozlesme_turu
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Sozlesme Turu
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClmYetkiliSayfa'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/taraf/taksonomi:
+    get:
+      tags:
+      - clm-taraf
+      summary: Taxonomy
+      description: Sözleşme türü kataloğu ve kaynak özeti. Yazma yoktur.
+      operationId: taxonomy_api_v1_taraf_taksonomi_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClmTaksonomi'
+  /api/v1/taraf/malzeme:
+    get:
+      tags:
+      - clm-taraf
+      summary: Materials
+      description: Mal ve hizmet kodu araması. Yazma yoktur.
+      operationId: materials_api_v1_taraf_malzeme_get
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Q
+      - name: sayfa
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 1
+          title: Sayfa
+      - name: boyut
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 20
+          title: Boyut
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/taraf/sablonlar:
+    get:
+      tags:
+      - clm-taraf
+      summary: Clm Templates
+      description: Şablon listesi. Kiracı sütunu yoktur. Boş kapsam 403. Okuma hız sınırı 429 HIZ.
+      operationId: clm_templates_api_v1_taraf_sablonlar_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /api/v1/taraf/sozlesmeler/{contract_id}/yukumlulukler:
+    get:
+      tags:
+      - clm-taraf
+      summary: Clm Obligations
+      description: Sözleşme tarafları kiracı kapsamıyla kesişmezse 404 YOK. Okuma hız sınırı 429 HIZ.
+      operationId: clm_obligations_api_v1_taraf_sozlesmeler__contract_id__yukumlulukler_get
+      parameters:
+      - name: contract_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Contract Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/taraf/sozlesmeler/{contract_id}/kritik-tarihler:
+    get:
+      tags:
+      - clm-taraf
+      summary: Clm Dates
+      description: Sözleşme tarafları kiracı kapsamıyla kesişmezse 404 YOK. Okuma hız sınırı 429 HIZ.
+      operationId: clm_dates_api_v1_taraf_sozlesmeler__contract_id__kritik_tarihler_get
+      parameters:
+      - name: contract_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Contract Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/catalog-values:
+    post:
+      summary: Post Catalog
+      operationId: post_catalog_v1_catalog_values_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/products/sku:
+    post:
+      summary: Post Sku
+      operationId: post_sku_v1_products_sku_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/products/sku/{sku_id}/onayla:
+    post:
+      summary: Post Sku Approval
+      operationId: post_sku_approval_v1_products_sku__sku_id__onayla_post
+      parameters:
+      - name: sku_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Sku Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/org-units/{unit_id}/onayla:
+    post:
+      summary: Post Org Approval
+      operationId: post_org_approval_v1_org_units__unit_id__onayla_post
+      parameters:
+      - name: unit_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Unit Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/contracts:
+    post:
+      summary: Post Contract
+      operationId: post_contract_v1_contracts_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/contracts/{contract_id}/onayla:
+    post:
+      summary: Post Contract Approval
+      operationId: post_contract_approval_v1_contracts__contract_id__onayla_post
+      parameters:
+      - name: contract_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Contract Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/contracts/{contract_id}/gates/{gate}:
+    post:
+      summary: Post Gate
+      operationId: post_gate_v1_contracts__contract_id__gates__gate__post
+      parameters:
+      - name: contract_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Contract Id
+      - name: gate
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Gate
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/contracts/{contract_id}/clauses:
+    post:
+      summary: Post Clause
+      operationId: post_clause_v1_contracts__contract_id__clauses_post
+      parameters:
+      - name: contract_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Contract Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/categories:
+    post:
+      summary: Post Category
+      operationId: post_category_v1_categories_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/org-units/{org_id}/logo-map:
+    post:
+      summary: Post Logo Map
+      operationId: post_logo_map_v1_org_units__org_id__logo_map_post
+      parameters:
+      - name: org_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Org Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/merges:
+    post:
+      summary: Post Merge
+      operationId: post_merge_v1_merges_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/merges/{merge_id}/unmerge:
+    post:
+      summary: Post Unmerge
+      operationId: post_unmerge_v1_merges__merge_id__unmerge_post
+      parameters:
+      - name: merge_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Merge Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/rules/dmn:
+    post:
+      summary: Post Dmn
+      operationId: post_dmn_v1_rules_dmn_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/quality/score:
+    post:
+      summary: Post Quality
+      operationId: post_quality_v1_quality_score_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/matches/decide:
+    post:
+      summary: Post Match
+      operationId: post_match_v1_matches_decide_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/products/{product_id}/categories:
+    post:
+      summary: Post Product Category
+      operationId: post_product_category_v1_products__product_id__categories_post
+      parameters:
+      - name: product_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Product Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/customer-packs:
+    get:
+      summary: Get Packs
+      operationId: get_packs_v1_customer_packs_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      summary: Post Pack
+      operationId: post_pack_v1_customer_packs_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/customer-packs/{pack_id}/onayla:
+    post:
+      summary: Post Pack Approval
+      operationId: post_pack_approval_v1_customer_packs__pack_id__onayla_post
+      parameters:
+      - name: pack_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Pack Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/bos-kapsam/{tur}/{row_id}:
+    post:
+      summary: Post Bos Kapsam
+      operationId: post_bos_kapsam_v1_bos_kapsam__tur___row_id__post
+      parameters:
+      - name: tur
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Tur
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Row Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/products/{product_id}/hazards:
+    post:
+      summary: Post Hazard
+      operationId: post_hazard_v1_products__product_id__hazards_post
+      parameters:
+      - name: product_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Product Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/org-units/succession:
+    post:
+      summary: Post Succession
+      operationId: post_succession_v1_org_units_succession_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/org-units/{unit_id}/succession:
+    get:
+      summary: Get Succession
+      operationId: get_succession_v1_org_units__unit_id__succession_get
+      parameters:
+      - name: unit_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Unit Id
+      - name: as_of
+        in: query
+        required: true
+        schema:
+          type: string
+          title: As Of
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/field-cards:
+    post:
+      summary: Post Field Card
+      operationId: post_field_card_v1_field_cards_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/retention-rules:
+    post:
+      summary: Post Retention
+      operationId: post_retention_v1_retention_rules_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/retention-rules/{data_class}/approve:
+    post:
+      summary: Post Retention Approve
+      operationId: post_retention_approve_v1_retention_rules__data_class__approve_post
+      parameters:
+      - name: data_class
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Data Class
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/legal-holds:
+    post:
+      summary: Post Hold
+      operationId: post_hold_v1_legal_holds_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/parties/{party_id}/destroy:
+    post:
+      summary: Post Destroy
+      operationId: post_destroy_v1_parties__party_id__destroy_post
+      parameters:
+      - name: party_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Party Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/quality/scores:
+    post:
+      summary: Post Score
+      operationId: post_score_v1_quality_scores_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/quality/issues/{issue_id}/status:
+    post:
+      summary: Post Issue
+      operationId: post_issue_v1_quality_issues__issue_id__status_post
+      parameters:
+      - name: issue_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Issue Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/external/fixtures:
+    post:
+      summary: Post Fixture
+      operationId: post_fixture_v1_external_fixtures_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/external/verify:
+    post:
+      summary: Post Verify
+      operationId: post_verify_v1_external_verify_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/approval-chains:
+    post:
+      summary: Post Chain
+      operationId: post_chain_v1_approval_chains_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/approval-chains/{table_id}/publish:
+    post:
+      summary: Post Chain Publish
+      operationId: post_chain_publish_v1_approval_chains__table_id__publish_post
+      parameters:
+      - name: table_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Table Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/approval-chains/{code}/evaluate:
+    post:
+      summary: Post Chain Eval
+      operationId: post_chain_eval_v1_approval_chains__code__evaluate_post
+      parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/gtin/validate:
+    post:
+      summary: Post Gtin
+      operationId: post_gtin_v1_gtin_validate_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/gtin/prefixes:
+    post:
+      summary: Post Prefix
+      operationId: post_prefix_v1_gtin_prefixes_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/products/{product_id}/gtin:
+    post:
+      summary: Post Assign
+      operationId: post_assign_v1_products__product_id__gtin_post
+      parameters:
+      - name: product_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Product Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/dsar:
+    post:
+      summary: Post Dsar
+      operationId: post_dsar_v1_dsar_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/dsar/{request_id}/proof:
+    post:
+      summary: Post Proof
+      operationId: post_proof_v1_dsar__request_id__proof_post
+      parameters:
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Request Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/dsar/{request_id}/review:
+    post:
+      summary: Post Review
+      operationId: post_review_v1_dsar__request_id__review_post
+      parameters:
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Request Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/dsar/{request_id}/action:
+    post:
+      summary: Post Action
+      operationId: post_action_v1_dsar__request_id__action_post
+      parameters:
+      - name: request_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Request Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/dsar/overdue:
+    get:
+      summary: Get Overdue
+      operationId: get_overdue_v1_dsar_overdue_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/rules/dmn/evaluate:
+    post:
+      summary: Post Dmn Eval
+      operationId: post_dmn_eval_v1_rules_dmn_evaluate_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/siem/export:
+    get:
+      summary: Get Siem
+      operationId: get_siem_v1_siem_export_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/siem/deliver:
+    post:
+      summary: Post Siem
+      operationId: post_siem_v1_siem_deliver_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/logo/mappings:
+    post:
+      summary: Post Logo Map
+      operationId: post_logo_map_v1_logo_mappings_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/logo/fixtures:
+    post:
+      summary: Post Logo Fixture
+      operationId: post_logo_fixture_v1_logo_fixtures_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/logo/read-sql:
+    post:
+      summary: Post Logo Sql
+      operationId: post_logo_sql_v1_logo_read_sql_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/logo/read-rest/{name}:
+    get:
+      summary: Get Logo Rest
+      operationId: get_logo_rest_v1_logo_read_rest__name__get
+      parameters:
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Name
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/example-parameters:
+    post:
+      summary: Post Example
+      operationId: post_example_v1_example_parameters_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/example-parameters/{code}/approve:
+    post:
+      summary: Post Example Approve
+      operationId: post_example_approve_v1_example_parameters__code__approve_post
+      parameters:
+      - name: code
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Code
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/identity/provider:
+    get:
+      summary: Get Identity
+      operationId: get_identity_v1_identity_provider_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/outbox/consume-sim:
+    post:
+      summary: Post Consume
+      operationId: post_consume_v1_outbox_consume_sim_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/taslak/sozlesme-entegrasyon/dogrula/sirket:
+    post:
+      tags:
+      - taslak
+      summary: Post Company
+      operationId: post_company_v1_taslak_sozlesme_entegrasyon_dogrula_sirket_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/taslak/sozlesme-entegrasyon/dogrula/kisi:
+    post:
+      tags:
+      - taslak
+      summary: Post Person
+      operationId: post_person_v1_taslak_sozlesme_entegrasyon_dogrula_kisi_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/taslak/sozlesme-entegrasyon/temsil:
+    post:
+      tags:
+      - taslak
+      summary: Post Representation
+      operationId: post_representation_v1_taslak_sozlesme_entegrasyon_temsil_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/taslak/sozlesme-entegrasyon/malzeme:
+    post:
+      tags:
+      - taslak
+      summary: Post Material
+      operationId: post_material_v1_taslak_sozlesme_entegrasyon_malzeme_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/taslak/sozlesme-entegrasyon/olay:
+    post:
+      tags:
+      - taslak
+      summary: Post Event
+      operationId: post_event_v1_taslak_sozlesme_entegrasyon_olay_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/taslak/sozlesme-entegrasyon/olay-esleme:
+    get:
+      tags:
+      - taslak
+      summary: Get Map
+      operationId: get_map_v1_taslak_sozlesme_entegrasyon_olay_esleme_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/taslak/sozlesme-entegrasyon/nexus/oneri:
+    post:
+      tags:
+      - taslak
+      summary: Post Nexus
+      operationId: post_nexus_v1_taslak_sozlesme_entegrasyon_nexus_oneri_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/taslak/sozlesme-entegrasyon/clm/olay:
+    post:
+      tags:
+      - taslak
+      summary: Post Clm
+      operationId: post_clm_v1_taslak_sozlesme_entegrasyon_clm_olay_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              additionalProperties: true
+              type: object
+              title: Body
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/sozlesmeler/alan-esleme:
+    get:
+      tags:
+      - sozlesme-belge
+      summary: Get Map
+      operationId: get_map_v1_sozlesmeler_alan_esleme_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/sozlesmeler/hukuk-kuyrugu:
+    get:
+      tags:
+      - sozlesme-belge
+      summary: Get Queue
+      operationId: get_queue_v1_sozlesmeler_hukuk_kuyrugu_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/sozlesmeler/{contract_id}/belgeler:
+    post:
+      tags:
+      - sozlesme-belge
+      summary: Post Pdf
+      operationId: post_pdf_v1_sozlesmeler__contract_id__belgeler_post
+      parameters:
+      - name: contract_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Contract Id
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_post_pdf_v1_sozlesmeler__contract_id__belgeler_post'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/sozlesmeler/{contract_id}/oneriler:
+    get:
+      tags:
+      - sozlesme-belge
+      summary: Get Proposals
+      operationId: get_proposals_v1_sozlesmeler__contract_id__oneriler_get
+      parameters:
+      - name: contract_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Contract Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/sozlesmeler/belgeler/{document_id}/ayristir:
+    post:
+      tags:
+      - sozlesme-belge
+      summary: Post Analyse
+      operationId: post_analyse_v1_sozlesmeler_belgeler__document_id__ayristir_post
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Document Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/sozlesmeler/belgeler/{document_id}/maddeler:
+    get:
+      tags:
+      - sozlesme-belge
+      summary: Get Extracts
+      operationId: get_extracts_v1_sozlesmeler_belgeler__document_id__maddeler_get
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Document Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/sozlesmeler/belgeler/{document_id}/pdf:
+    get:
+      tags:
+      - sozlesme-belge
+      summary: Get Pdf
+      operationId: get_pdf_v1_sozlesmeler_belgeler__document_id__pdf_get
+      parameters:
+      - name: document_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Document Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/sozlesmeler/oneriler/{proposal_id}:
+    post:
+      tags:
+      - sozlesme-belge
+      summary: Post Decision
+      operationId: post_decision_v1_sozlesmeler_oneriler__proposal_id__post
+      parameters:
+      - name: proposal_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Proposal Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/sozlesmeler/maddeler/{extract_id}/kabul:
+    post:
+      tags:
+      - sozlesme-belge
+      summary: Post Clause
+      operationId: post_clause_v1_sozlesmeler_maddeler__extract_id__kabul_post
+      parameters:
+      - name: extract_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Extract Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/sozlesmeler:
+    get:
+      tags:
+      - sozlesme-belge
+      summary: List Cards
+      operationId: list_cards_v1_sozlesmeler_get
+      parameters:
+      - name: durum
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Durum
+      - name: tur
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Tur
+      - name: taraf
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Taraf
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Q
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - sozlesme-belge
+      summary: Post Card
+      operationId: post_card_v1_sozlesmeler_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Body
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/sozlesmeler/{contract_id}:
+    get:
+      tags:
+      - sozlesme-belge
+      summary: Get Card
+      operationId: get_card_v1_sozlesmeler__contract_id__get
+      parameters:
+      - name: contract_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Contract Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1/sozlesmeler/{contract_id}/onayla:
+    post:
+      tags:
+      - sozlesme-belge
+      summary: Approve Card
+      operationId: approve_card_v1_sozlesmeler__contract_id__onayla_post
+      parameters:
+      - name: contract_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Contract Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /dev-oidc/.well-known/openid-configuration:
+    get:
+      summary: Discovery
+      operationId: discovery_dev_oidc__well_known_openid_configuration_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /dev-oidc/jwks:
+    get:
+      summary: Jwks
+      operationId: jwks_dev_oidc_jwks_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1/katalog:
+    get:
+      summary: Katalog özeti
+      operationId: get_katalog
+      responses:
+        '200':
+          description: Successful Response
+  /v1/alan-kartlari:
+    get:
+      summary: Alan kartları
+      operationId: get_alan_kartlari
+      responses:
+        '200':
+          description: Successful Response
+  /v1/oznitelikler:
+    get:
+      summary: Öznitelik tanımları
+      operationId: get_oznitelikler
+      parameters:
+        - name: alan_ad
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful Response
+    post:
+      summary: Öznitelik talebi
+      operationId: post_oznitelik
+      responses:
+        '202':
+          description: Successful Response
+  /v1/oznitelikler/{oznitelik_id}/yayin:
+    post:
+      summary: Öznitelik yayını
+      operationId: post_oznitelik_yayin
+      responses:
+        '200':
+          description: Successful Response
+  /v1/oznitelik-degerleri:
+    get:
+      summary: Öznitelik değeri okuma
+      operationId: get_oznitelik_deger
+      parameters:
+        - name: varlik_turu
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: varlik_id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful Response
+    post:
+      summary: Öznitelik değeri
+      operationId: post_oznitelik_deger
+      responses:
+        '201':
+          description: Successful Response
+  /v1/kural-aileleri:
+    get:
+      summary: R1–R10 kural aileleri
+      operationId: get_kural_aileleri
+      responses:
+        '200':
+          description: Successful Response
+  /v1/olay-katalogu:
+    get:
+      summary: Olay kataloğu
+      operationId: get_olay_katalogu
+      responses:
+        '200':
+          description: Successful Response
+  /v1/kci-kimlikleri:
+    get:
+      summary: KCI kimlikleri
+      operationId: get_kci_kimlikleri
+      responses:
+        '200':
+          description: Successful Response
+  /api/v1/taraf/altin-aday:
+    post:
+      summary: Altın aday kuyruğu
+      operationId: post_aday
+      description: CLM_ADAY_GONDEREN gönderir. Boş kapsam 403. Idempotency-Key sözleşme ve organizasyondur. Altın kayıt açılmaz.
+      responses:
+        '202':
+          description: Kuyruğa alındı
+        '409':
+          description: Aynı anahtar farklı gövde
+    get:
+      summary: Altın aday listesi
+      operationId: get_adaylar
+      parameters:
+        - name: durum
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Maskeli liste
+  /api/v1/taraf/altin-aday/sonuclar:
+    get:
+      summary: Altın aday sonuçları
+      operationId: get_sonuclar
+      parameters:
+        - name: guncellenme_sonrasi
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: mdorm_id, tur, resmi_unvan, maskeli vkn ve mersis, yontem, guven, sonuc, contract_id, karar_zamani
+  /api/v1/taraf/altin-aday/{aday_id}:
+    get:
+      summary: Altın aday inceleme
+      operationId: get_aday
+      parameters:
+        - name: aday_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Maskeli aday, tam eşleşme ve eşiksiz unvan skoru
+  /api/v1/taraf/altin-aday/{aday_id}/oneri:
+    post:
+      summary: Altın aday önerisi
+      operationId: post_oneri
+      responses:
+        '200':
+          description: YENI, BAGLA veya RED önerisi
+  /api/v1/taraf/altin-aday/{aday_id}/onay:
+    post:
+      summary: Altın aday onayı
+      operationId: post_onay
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AltinAdayOnay'
+      responses:
+        '200':
+          description: İkinci kişi kararı
+        '403':
+          description: Öneren onaylayamaz
+        '409':
+          description: Eşzamanlı karar çakışması
+        '422':
+          description: karar zorunlu ve yalnız ONAY veya RED
+  /api/v1/taraf/aday:
+    post:
+      summary: İlerleyen altın aday
+      operationId: post_ilerleme_aday
+      responses:
+        '200':
+          description: Aday açıldı. Aktif değildir.
+  /api/v1/taraf/{party_id}/yasam:
+    get:
+      summary: Yaşam durumu
+      operationId: get_ilerleme_yasam
+      responses:
+        '200':
+          description: Yaşam satırı. Satır yoksa durum boştur.
+        '403':
+          description: Kapsam yok
+        '404':
+          description: Taraf yok
+    post:
+      summary: Yaşam geçişi
+      operationId: post_ilerleme_yasam
+      responses:
+        '200':
+          description: Geçiş yazıldı
+        '403':
+          description: Aktiflik bu uçtan yazılmaz
+        '409':
+          description: Geçiş kapalı
+  /api/v1/taraf/{party_id}/islem-kapi:
+    post:
+      summary: Teklif ve ERP kapısı
+      operationId: post_ilerleme_islem_kapi
+      responses:
+        '200':
+          description: Kapı kararı. Eksik yaşam aktif sayılmaz.
+        '404':
+          description: Taraf yok
+  /api/v1/taraf/istisna:
+    post:
+      summary: İstisna önerisi
+      operationId: post_ilerleme_istisna
+      responses:
+        '200':
+          description: Onay bekler. Eşik zorunludur.
+  /api/v1/taraf/istisna/{kural_id}/onay:
+    post:
+      summary: İstisna onayı
+      operationId: post_ilerleme_istisna_onay
+      responses:
+        '200':
+          description: Yayın
+        '403':
+          description: Öneren onaylayamaz
+  /api/v1/taraf/{party_id}/sirket-kodu:
+    get:
+      summary: Şirket kodu görünümü
+      operationId: get_ilerleme_sirket
+      responses:
+        '200':
+          description: IBAN maskeli. Yabancı şirket kodu dönmez.
+    post:
+      summary: Şirket kodu yazımı
+      operationId: post_ilerleme_sirket
+      responses:
+        '200':
+          description: Alt kayıt
+  /api/v1/taraf/kimlik-bagla:
+    post:
+      summary: Global kimlik bağlama
+      operationId: post_ilerleme_kimlik
+      responses:
+        '200':
+          description: Numara dönmez
+  /api/v1/taraf/steward:
+    post:
+      summary: Veri Yönetimi kuyruğu
+      operationId: post_ilerleme_steward
+      responses:
+        '200':
+          description: Belirsiz eşleşme
+        '422':
+          description: Kendisiyle birleştirilmez
+  /api/v1/taraf/steward/{kayit_id}/sahiplen:
+    post:
+      summary: Kuyruk sahiplenme
+      operationId: post_ilerleme_sahiplen
+      responses:
+        '200':
+          description: Sahip
+  /api/v1/taraf/steward/{kayit_id}/birlestir:
+    post:
+      summary: Birleştirme önerisi
+      operationId: post_ilerleme_birlestir
+      responses:
+        '200':
+          description: Onay bekler
+  /api/v1/taraf/steward/{kayit_id}/birlestir-onay:
+    post:
+      summary: Birleştirme onayı
+      operationId: post_ilerleme_birlestir_onay
+      responses:
+        '200':
+          description: Eski taraf kalır
+        '403':
+          description: Öneren onaylayamaz
+  /api/v1/taraf/steward/{kayit_id}/red:
+    post:
+      summary: Kuyruk reddi
+      operationId: post_ilerleme_steward_red
+      responses:
+        '200':
+          description: Red
+  /api/v1/taraf/steward/{kayit_id}/bol:
+    post:
+      summary: Kuyruk bölme
+      operationId: post_ilerleme_bol
+      responses:
+        '200':
+          description: Kaynak kapsamı kopyalanır
+  /api/v1/taraf/{party_id}/dogrulama-kuyruk:
+    post:
+      summary: Doğrulama kuyruğu
+      operationId: post_ilerleme_dogrulama_kuyruk
+      responses:
+        '200':
+          description: Sağlayıcı kapalıysa dogrulanmamis_aday
+  /api/v1/taraf/olay/dagit:
+    post:
+      summary: Olay dağıtımı
+      operationId: post_ilerleme_olay_dagit
+      responses:
+        '200':
+          description: Bayrak veya izin listesi boşsa gönderim yoktur
+        '403':
+          description: İşletim rolü yok veya imza dosyası açık
+  /api/v1/taraf/izleme/dayanak:
+    post:
+      summary: KVKK yasal dayanak önerisi
+      operationId: post_ilerleme_dayanak
+      responses:
+        '200':
+          description: Onay bekler
+        '403':
+          description: KVKK rolü yok
+  /api/v1/taraf/izleme/dayanak/{dayanak_id}/onay:
+    post:
+      summary: KVKK yasal dayanak onayı
+      operationId: post_ilerleme_dayanak_onay
+      responses:
+        '200':
+          description: İkinci kişi yayını
+        '403':
+          description: Öneren onaylayamaz
+  /api/v1/taraf/izleme/kos:
+    post:
+      summary: Sürekli izleme
+      operationId: post_ilerleme_izleme
+      responses:
+        '200':
+          description: Kapalıysa çalışmaz. TCKN yasal dayanak kaydı ister.
+        '403':
+          description: İşletim rolü yok
+components:
+  schemas:
+    AltinAdayOnay:
+      type: object
+      additionalProperties: false
+      required:
+      - karar
+      properties:
+        karar:
+          type: string
+          enum:
+          - ONAY
+          - RED
+    Body_post_pdf_v1_sozlesmeler__contract_id__belgeler_post:
+      properties:
+        dosya:
+          type: string
+          contentMediaType: application/octet-stream
+          title: Dosya
+        veri_sinifi:
+          type: string
+          title: Veri Sinifi
+          default: TICARI
+      type: object
+      required:
+      - dosya
+      title: Body_post_pdf_v1_sozlesmeler__contract_id__belgeler_post
+    ClmTaksonomi:
+      properties:
+        catalog_version:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Catalog Version
+        source_sha256:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Source Sha256
+        turler:
+          items:
+            $ref: '#/components/schemas/_Tur'
+          type: array
+          title: Turler
+        maddeler:
+          items:
+            $ref: '#/components/schemas/_Madde'
+          type: array
+          title: Maddeler
+        matris:
+          items:
+            $ref: '#/components/schemas/_Matris'
+          type: array
+          title: Matris
+      type: object
+      required:
+      - turler
+      - maddeler
+      - matris
+      title: ClmTaksonomi
+    ClmYetki:
+      properties:
+        id:
+          type: string
+          title: Id
+        imza_turu:
+          type: string
+          title: Imza Turu
+        kapsam_notu:
+          type: string
+          title: Kapsam Notu
+        tutar_limiti:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Tutar Limiti
+        limitsiz:
+          type: boolean
+          title: Limitsiz
+        para_birimi:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Para Birimi
+        sozlesme_turu:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Sozlesme Turu
+        gecerlilik_baslangic:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Gecerlilik Baslangic
+        gecerlilik_bitis:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Gecerlilik Bitis
+        iptal:
+          type: boolean
+          title: Iptal
+        gecerli:
+          type: boolean
+          title: Gecerli
+        gecersizlik_nedeni:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Gecersizlik Nedeni
+        kiraci:
+          $ref: '#/components/schemas/_Kiraci'
+      type: object
+      required:
+      - id
+      - imza_turu
+      - kapsam_notu
+      - limitsiz
+      - iptal
+      - gecerli
+      - kiraci
+      title: ClmYetki
+    ClmYetkiliSayfa:
+      properties:
+        kayitlar:
+          items:
+            $ref: '#/components/schemas/_Yetkili'
+          type: array
+          title: Kayitlar
+        sayfa:
+          type: integer
+          title: Sayfa
+        boyut:
+          type: integer
+          title: Boyut
+        toplam:
+          type: integer
+          title: Toplam
+      type: object
+      required:
+      - kayitlar
+      - sayfa
+      - boyut
+      - toplam
+      title: ClmYetkiliSayfa
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    _Durum:
+      properties:
+        durum:
+          type: string
+          title: Durum
+        checked_at:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Checked At
+      type: object
+      required:
+      - durum
+      title: _Durum
+    _Kiraci:
+      properties:
+        firma:
+          items:
+            type: string
+          type: array
+          title: Firma
+        sektor:
+          items:
+            type: string
+          type: array
+          title: Sektor
+      type: object
+      required:
+      - firma
+      - sektor
+      title: _Kiraci
+    _Madde:
+      properties:
+        code:
+          type: string
+          title: Code
+        title_tr:
+          type: string
+          title: Title Tr
+        title_en:
+          type: string
+          title: Title En
+        catalog_version:
+          type: string
+          title: Catalog Version
+        source_sha256:
+          type: string
+          title: Source Sha256
+      type: object
+      required:
+      - code
+      - title_tr
+      - title_en
+      - catalog_version
+      - source_sha256
+      title: _Madde
+    _Matris:
+      properties:
+        type_code:
+          type: string
+          title: Type Code
+        clause_code:
+          type: string
+          title: Clause Code
+        software_control:
+          type: string
+          title: Software Control
+        catalog_version:
+          type: string
+          title: Catalog Version
+      type: object
+      required:
+      - type_code
+      - clause_code
+      - software_control
+      - catalog_version
+      title: _Matris
+    _Tur:
+      properties:
+        code:
+          type: string
+          title: Code
+        name_tr:
+          type: string
+          title: Name Tr
+        name_en:
+          type: string
+          title: Name En
+        catalog_version:
+          type: string
+          title: Catalog Version
+        source_sha256:
+          type: string
+          title: Source Sha256
+      type: object
+      required:
+      - code
+      - name_tr
+      - name_en
+      - catalog_version
+      - source_sha256
+      title: _Tur
+    _Yetkili:
+      properties:
+        mdorm_id:
+          type: string
+          title: Mdorm Id
+        unvan:
+          type: string
+          title: Unvan
+        tckn:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Tckn
+        yetki:
+          $ref: '#/components/schemas/ClmYetki'
+        mernis:
+          $ref: '#/components/schemas/_Durum'
+        kimlik_eslesmesi_yetki_degildir:
+          type: boolean
+          title: Kimlik Eslesmesi Yetki Degildir
+      type: object
+      required:
+      - mdorm_id
+      - unvan
+      - yetki
+      - mernis
+      - kimlik_eslesmesi_yetki_degildir
+      title: _Yetkili
+    ClmDogrulamaIstegi:
+      additionalProperties: false
+      properties:
+        kart:
+          enum:
+          - SirketKarti01
+          - SirketKarti02
+          - SirketKarti03
+          - SirketKarti04
+          - SubeKarti01
+        gerekce:
+          enum:
+          - ONBOARDING
+          - IMZA_ONCESI
+          - YENILEME
+          - RISK
+        force:
+          type: boolean
+          default: false
+        force_neden:
+          type: string
+          default: ''
+          description: Kanonik force gerekçesi. force_gerekce aynı değerin takma adıdır.
+        force_gerekce:
+          type: string
+          description: force_neden takma adı. İkisi farklıysa 422 ve CELISKI.
+      type: object
+      required:
+      - kart
+      - gerekce
+      title: ClmDogrulamaIstegi
+    ClmDogrulamaYanit:
+      additionalProperties: false
+      properties:
+        party_id:
+          type: string
+          minLength: 1
+        vkn_maskeli:
+          type: string
+        mersis_no:
+          type:
+          - string
+          - 'null'
+        unvan:
+          type:
+          - string
+          - 'null'
+        firma_nevi:
+          type:
+          - string
+          - 'null'
+        durum:
+          type:
+          - string
+          - 'null'
+        iflas_konkordato:
+          type:
+          - boolean
+          - 'null'
+        kart:
+          enum:
+          - SirketKarti01
+          - SirketKarti02
+          - SirketKarti03
+          - SirketKarti04
+          - SubeKarti01
+        kaynak:
+          const: APIVOM_ATLAS/MERSIS
+        sorgu_zamani:
+          type: string
+          pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+        kanit_hash:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+        kanit_id:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+        onbellekten:
+          type: boolean
+        resmi_belge:
+          const: false
+        dogrulama:
+          enum:
+          - DOGRULANDI
+          - INCELEME
+          - BULUNAMADI
+          - KAPSAM_DISI
+          - SAGLAYICI_KAPALI
+          - HATA
+        inceleme_nedenleri:
+          type: array
+          items:
+            type: string
+        manuel_kyc_gerekli:
+          type: boolean
+      type: object
+      required:
+      - party_id
+      - vkn_maskeli
+      - mersis_no
+      - unvan
+      - firma_nevi
+      - durum
+      - iflas_konkordato
+      - kart
+      - kaynak
+      - sorgu_zamani
+      - kanit_hash
+      - kanit_id
+      - onbellekten
+      - resmi_belge
+      - dogrulama
+      - inceleme_nedenleri
+      - manuel_kyc_gerekli
+      title: ClmDogrulamaYanit

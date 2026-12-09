@@ -1,0 +1,18 @@
+.venv/
+var/
+__pycache__/
+.pytest_cache/
+*.pyc
+.coverage
+dist/
+*.tar.gz
+!tests/fixtures/eski/*.tar.gz
+uploads/
+.env
+lab/camel/lib/
+lab/camel/*.class
+lab/rabbitmq/
+
+# Üçüncü taraf ikili tekerlekler depoya girmez; requirements.lock ile kurulur
+deploy/wheelhouse/*.whl
+deploy/wheelhouse-linux/*.whl

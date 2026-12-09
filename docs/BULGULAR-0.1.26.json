@@ -1,0 +1,45 @@
+{
+  "surum": "0.1.26.dev0",
+  "kabul_iddiasi": false,
+  "dagitim": "KAPALI",
+  "neden": "0.1.25 PS 5.1 skaler köprü geçti. Invoke-MdrmPinned boru bağlaması InputObjectNotBound verdi. Pinned Python ve durdurma seçimine ulaşılmadı. Aday açık kaldı.",
+  "pytest_bu_konak": {"gecti": 143, "kaldi": 0, "atlandi": 0, "powershell": "7.5.4"},
+  "windows_powershell_51_bu_oturumda": false,
+  "hedef_erisildi": false,
+  "aday_18717_kapatildi": false,
+  "canli_yukseltme": false,
+  "runtime_overlay": false,
+  "bulgular": [
+    {
+      "id": "WIN023-APPSTARTED-PSOBJECT-JSON",
+      "durum": "WINDOWS_PS51_SKALER_GECTI",
+      "kanit": "Windows PowerShell 5.1.20348.5756 gerçek app.started Get-Content Select-Object Get-MdrmScalarText ConvertTo-Json stdin. scalar_string, plain_file_equal, no_object_properties. JSON 51 bayt. Tam durdurma bu kanıtın parçası değildir.",
+      "bu_oturum": "5.1 çalıştırılmadı. Önceki prova raporu esas alındı."
+    },
+    {
+      "id": "WIN025-PINNED-PIPELINE-PS51",
+      "durum": "KAPANDI_KOD",
+      "kok_neden": "Invoke-MdrmPinned Parameter öznitelikleriyle gelişmiş işlevdir. Boru kabul eden parametre yoktur. $input bağlama sözleşmesi kurmaz. $payload | Invoke-MdrmPinned, ParameterBindingException InputObjectNotBound ile gövdeden önce durur. py ve tool_pin çalışmaz.",
+      "yama": "Payload parametresi ValueFromPipeline alır. ToolRoot, RuntimeRoot, Module ve Argument borudan ve özellik adından bağlanmaz. $input ve $args kullanılmaz. Girdi bir kez UTF-8 olarak py -3.12 -P tool_pin.py stdin'ine yazılır. Çıktı yalnız çocuk stdout'udur. LASTEXITCODE çocuk çıkış kodudur. py yoksa veya runtime python.exe'ye çözülürse başlatılmaz. PYTHONPATH ve VIRTUAL_ENV çocuk ortamından silinir.",
+      "regresyon": "tests/test_pinned_pipeline.py::test_powershell_durdur_boru_tool_pin_zinciri",
+      "konak": "PowerShell 7.5.4 aynı InputObjectNotBound hatasını verdi, düzeltmeden sonra authored Durdur zinciri geçti. Windows PowerShell 5.1 bağlama doğrulaması bu oturumda koşulmadı.",
+      "kalan_kapi": "Aday hâlâ açık. Taze kimlikle API-only kapanış, 5.1 salt okunur bağlama kontrolü ve tam Durdur koşulmadı."
+    }
+  ],
+  "son_windows_olcum": {
+    "runtime_dosya": 6457,
+    "runtime_hash_ayni": true,
+    "pgroot_dosya": 90,
+    "pgroot_hash_ayni": true,
+    "sir_bayt_ayni": true,
+    "canli_acl_sha256": "7afdf08793819fa89a2484223381e05fd144e038d73ab2432449659f6ba2a8f1",
+    "canli_0_1_3": true,
+    "port_8000": 3884,
+    "port_8741": 2672,
+    "port_55432": 7612
+  },
+  "aday_gozlem": {
+    "port": 18717,
+    "not": "7812 ve 964 yeniden ölçülmüş tarihsel gözlemdir. Durdurma parametresi değildir."
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "surum": "0.1.13.dev0",
+  "kabul_iddiasi": false,
+  "dagitim": "KAPALI",
+  "neden": "0.1.12 incelemesi 124 testi geçirdi ve dört orta kusur bıraktı. Windows yeni akış provası yoktur.",
+  "pytest": {"gecti": 126, "kaldi": 0},
+  "hedef_erisildi": false,
+  "windows_yeni_akis_provasi": false,
+  "bulgular": [
+    {
+      "id": "O01",
+      "durum": "KAPANDI_KOD",
+      "yama": "Göç kipi zorunlu. İlk kurulum -OnayIlkKurulum ister. Alembic, URL, host, port, pgdata ve current_database() göçten önce plan_migration_connection ile aynı olmalıdır.",
+      "regresyon": "tests/test_cutover.py::test_goc_oncesi_oturum_ve_url_ayni_olmali",
+      "kalan_kapi": "Canlı klon göçü yapılmadı."
+    },
+    {
+      "id": "O02",
+      "durum": "KAPANDI_KOD",
+      "yama": "Goc ve Yedek sır yüklemesi try içindedir. Clear-MdrmTransitionSecrets her çıkışta çalışır.",
+      "regresyon": "tests/test_cutover.py::test_betikler_api_ve_klon_metnini_tasir",
+      "kalan_kapi": "Betik Windows'ta çalıştırılmadı."
+    },
+    {
+      "id": "O03",
+      "durum": "KAPANDI_KOD",
+      "yama": "Baslat pgdata, kök, pg_ctl ve yorumlayıcı için ata zinciriyle yeniden ayrıştırma kontrolü yapar. plan_path_guard kardeş ve kısa adı da kapatır.",
+      "regresyon": "tests/test_cutover.py::test_yol_reparse_kardes_ve_kisa_ad",
+      "kalan_kapi": "Gerçek junction bu oturumda yok."
+    },
+    {
+      "id": "O04",
+      "durum": "KAPANDI_KOD",
+      "yama": "Geri alma kök, yedek ve her dosyada yeniden ayrıştırma varsa durur.",
+      "regresyon": "tests/test_cutover.py::test_yol_reparse_kardes_ve_kisa_ad",
+      "kalan_kapi": "Windows geri alma provası yok."
+    }
+  ],
+  "korunan": ["A09_ACIK", "0008 row_hash", "port 8000", "PID 3884"]
+}

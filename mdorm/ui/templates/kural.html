@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ kural.rule_id }}{% endblock %}
+{% block body %}
+<h1>{{ kural.title }}</h1>
+<p><span class="chip">{{ kural.status }}</span> <span class="chip">{{ kural.mode }}</span> {{ kural.rule_id }} sürüm {{ kural.version }}</p>
+<p>{{ kural.sentence }}</p>
+<p class="muted">Yazan pozisyon {{ kural.author_position_code }}. Onay ayrı pozisyondadır.</p>
+<table>
+  <tr><th>Vaka</th><th>Beklenen</th><th>Test</th></tr>
+  {% for t in testler %}
+  <tr><td>{{ t.kind }}</td><td>{{ t.expect_outcome }}</td><td>{% if t.last_passed is none %}çalışmadı{% elif t.last_passed %}geçti{% else %}kaldı{% endif %}</td></tr>
+  {% endfor %}
+</table>
+<div class="row">
+  <form method="post" action="/kurallar/{{ kural.rule_id }}/test"><input type="hidden" name="csrf" value="{{ principal.csrf }}"><input type="hidden" name="idem" value="{{ test_idem }}"><button type="submit">Testleri çalıştır</button></form>
+  <form method="post" action="/kurallar/{{ kural.rule_id }}/simule"><input type="hidden" name="csrf" value="{{ principal.csrf }}"><input type="hidden" name="idem" value="{{ sim_idem }}"><button class="ghost" type="submit">Sentetik simülasyon</button></form>
+  <form method="post" action="/kurallar/{{ kural.rule_id }}/gonder"><input type="hidden" name="csrf" value="{{ principal.csrf }}"><input type="hidden" name="idem" value="{{ gonder_idem }}"><button class="ghost" type="submit">Onaya gönder</button></form>
+  <form method="post" action="/kurallar/{{ kural.rule_id }}/yayinla"><input type="hidden" name="csrf" value="{{ principal.csrf }}"><input type="hidden" name="idem" value="{{ yayin_idem }}"><button type="submit">Yayınla</button></form>
+</div>
+<p class="muted">Simülasyon 12 aylık Logo replikası değildir.</p>
+{% endblock %}

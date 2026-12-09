@@ -1,0 +1,9 @@
+DROP TABLE IF EXISTS apivom_budget_day;
+DROP TABLE IF EXISTS apivom_representation_proposal;
+DROP TABLE IF EXISTS apivom_gazette;
+DROP TABLE IF EXISTS apivom_bankruptcy;
+DROP TABLE IF EXISTS apivom_branch;
+DROP TABLE IF EXISTS apivom_capital;
+DROP TABLE IF EXISTS apivom_address;
+DROP TABLE IF EXISTS apivom_nace;
+DROP TABLE IF EXISTS apivom_evidence;

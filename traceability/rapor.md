@@ -1,0 +1,61 @@
+# İzlenebilirlik
+
+40a madde metinleri yoktur. Hiçbir satır kabul edildi demez.
+
+İzlenen kimlik: 53. Davranışı test edilen: 15.
+
+| Kimlik | Sınıf | Kod | Test |
+| --- | --- | --- | --- |
+| MDM-F-001 | kismi | hayır | hayır |
+| MDM-F-002 | davranis_test_edildi | evet | evet |
+| MDM-F-003 | kismi | evet | hayır |
+| MDM-F-004 | kismi | evet | hayır |
+| MDM-F-005 | kismi | evet | evet |
+| MDM-F-006 | kismi | evet | evet |
+| MDM-F-007 | kismi | evet | evet |
+| MDM-F-008 | kismi | evet | evet |
+| MDM-F-009 | kismi | evet | evet |
+| MDM-F-010 | davranis_test_edildi | evet | evet |
+| MDM-F-011 | kismi | evet | evet |
+| MDM-F-012 | fail_closed | evet | evet |
+| MDM-F-013 | davranis_test_edildi | evet | evet |
+| MDM-F-014 | kismi | evet | evet |
+| MDM-F-015 | kismi | evet | evet |
+| MDM-F-016 | davranis_test_edildi | evet | evet |
+| MDM-F-017 | davranis_test_edildi | evet | evet |
+| MDM-F-018 | kismi | hayır | hayır |
+| MDM-F-019 | kismi | evet | evet |
+| MDM-F-020 | davranis_test_edildi | evet | evet |
+| MDM-F-021 | davranis_test_edildi | evet | evet |
+| MDM-F-022 | kismi | evet | evet |
+| MDM-F-023 | kismi | evet | hayır |
+| MDM-F-024 | davranis_test_edildi | evet | evet |
+| MDM-F-027 | fail_closed | hayır | hayır |
+| MDM-F-028 | kismi | evet | evet |
+| MDM-F-029 | kismi | evet | evet |
+| MDM-F-030 | davranis_test_edildi | evet | evet |
+| MDM-F-031 | davranis_test_edildi | evet | evet |
+| MDM-F-032 | davranis_test_edildi | evet | evet |
+| MDM-F-033 | kismi | evet | evet |
+| MDM-F-034 | davranis_test_edildi | evet | evet |
+| MDM-F-035 | davranis_test_edildi | evet | evet |
+| MDM-F-036 | yapilmadi | hayır | hayır |
+| MDM-I-001 | kismi | evet | evet |
+| MDM-I-003 | kismi | evet | hayır |
+| MDM-I-004 | yapilmadi | hayır | hayır |
+| MDM-I-008 | yapilmadi | hayır | hayır |
+| MDM-I-012 | yapilmadi | hayır | hayır |
+| MDM-I-014 | kismi | evet | evet |
+| MDM-I-015 | fail_closed | hayır | hayır |
+| MDM-I-017 | bilincli_ret | hayır | hayır |
+| MDM-I-018 | kismi | evet | hayır |
+| MDM-N-004 | kismi | hayır | hayır |
+| MDM-N-005 | metin_yok | hayır | hayır |
+| MDM-N-006 | davranis_test_edildi | evet | evet |
+| MDM-N-007 | yapilmadi | hayır | hayır |
+| MDM-N-008 | yapilmadi | hayır | hayır |
+| MDM-N-010 | davranis_test_edildi | evet | evet |
+| MDM-N-012 | metin_yok | hayır | hayır |
+| MDM-N-013 | kismi | evet | hayır |
+| MDM-N-014 | kismi | hayır | hayır |
+| MDM-N-020 | yapilmadi | hayır | hayır |

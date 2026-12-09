@@ -1,0 +1,17 @@
+{
+  "$id": "mdorm://events/envelope/1",
+  "type": "object",
+  "required": ["specversion", "id", "source", "type", "data"],
+  "properties": {
+    "specversion": {"const": "1.0"},
+    "id": {"type": "string"},
+    "source": {"const": "mdorm"},
+    "type": {"type": "string"},
+    "subject": {"type": "string"},
+    "time": {"type": "string"},
+    "correlationid": {"type": ["string", "null"]},
+    "schema_version": {"type": "string"},
+    "data": {"type": "object"}
+  },
+  "additionalProperties": true
+}

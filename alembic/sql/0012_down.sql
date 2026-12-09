@@ -1,0 +1,12 @@
+DROP TABLE IF EXISTS contract_template_clause;
+DROP TABLE IF EXISTS contract_template;
+DROP TABLE IF EXISTS intellectual_property;
+DROP TABLE IF EXISTS legal_dispute;
+DROP TABLE IF EXISTS kvkk_processor_agreement;
+DROP TABLE IF EXISTS kvkk_verbis;
+DROP TABLE IF EXISTS authority_document;
+DROP TABLE IF EXISTS license_permit;
+DROP TABLE IF EXISTS contract_critical_date;
+DROP TABLE IF EXISTS contract_collateral_link;
+DROP TABLE IF EXISTS contract_obligation;
+DROP TABLE IF EXISTS finance_instrument;

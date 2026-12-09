@@ -1,0 +1,34 @@
+{
+  "surum": "0.1.17.dev0",
+  "kabul_iddiasi": false,
+  "dagitim": "KAPALI",
+  "neden": "0.1.16 O05 kapandı. Windows prova hazırlığı tek kök yüzünden hedefe yazılmadan durdu. Bu paketin Windows adımları koşulmadı.",
+  "pytest": {"gecti": 133, "kaldi": 0},
+  "hedef_erisildi": false,
+  "windows_yeni_akis_provasi": false,
+  "onceki_0111_prova_bu_akis_degil": true,
+  "onceki_0116_windows_adimlari_kosulmadi": true,
+  "bulgular": [
+    {
+      "id": "WIN016-SPLIT-ROOT",
+      "durum": "KAPANDI_KOD",
+      "kok_neden": "Baslat ve Goc tek InstallRoot içinde kod, venv, metadata, pgsql ve pgdata arıyordu. Canlı kök seçilince eski kod ve canlı metadata yazılır. Ayrı sandbox seçilince beklenen data_directory sandbox pgdata olur; gerçek 55432 kümesiyle eşleşmez. Canlı kökte yeni cutover ve tanık SQL yoktur.",
+      "yama": "RuntimeRoot ve PgRoot birlikte zorunlu. Aynı, iç içe veya ortamla çelişen kök reddedilir. Runtime içinde pgdata veya pgsql varsa yazılmaz. PG kökünde ikisi yoksa küme uydurulmaz. Kod, venv, manifest, app.pid ve yedek yalnız runtime köküne gider. pg_ctl, psql ve sır dosyası yalnız PG kökünden okunur. data_directory yalnız o pgdata ile doğrulanır. Uygulama sürecine admin sırı verilmez. Betik runtime paketinden çalışmazsa canlı kod yüklenmez.",
+      "regresyon": "tests/test_split_root.py::test_sandbox_mevcut_kume_yanlis_kok_yazmaz",
+      "kalan_kapi": "Windows stage, venv, yedek, klon, API, legacy, yol ve geri alma adımları bu sürüm için koşulmadı."
+    }
+  ],
+  "korunan": [
+    "O05 tanık kimliği",
+    "A09_ACIK",
+    "0008 row_hash",
+    "domain.py",
+    "jdmsec.py",
+    "scope.py",
+    "URI sorgu reddi",
+    "yeniden ayrıştırma ve 8.3",
+    "API-only ve legacy FILETIME",
+    "klon yetkisi",
+    "kaplama geri alma"
+  ]
+}

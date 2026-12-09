@@ -1,0 +1,14 @@
+DROP TABLE IF EXISTS reporting_node;
+DROP TABLE IF EXISTS shared_service;
+DROP TABLE IF EXISTS payroll_reference;
+DROP TABLE IF EXISTS rotation_record;
+DROP TABLE IF EXISTS training_record;
+DROP TABLE IF EXISTS training_catalog;
+DROP TABLE IF EXISTS hr_employee;
+DROP TABLE IF EXISTS hr_position;
+DROP TABLE IF EXISTS fixed_asset;
+DROP TABLE IF EXISTS product_lifecycle;
+DROP TABLE IF EXISTS routing_operation;
+DROP TABLE IF EXISTS routing_header;
+DROP TABLE IF EXISTS bom_line;
+DROP TABLE IF EXISTS bom_header;

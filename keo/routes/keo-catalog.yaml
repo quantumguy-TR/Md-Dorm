@@ -1,0 +1,37 @@
+# Camel rota taslağı. Bu dosya dağıtılmaz ve canlı aracısı yoktur.
+# Yazma rotaları kapalıdır (G-08).
+routes:
+  - id: KEO-01
+    enabled: false
+    direction: read
+    live_write: false
+  - id: KEO-02
+    enabled: false
+    direction: write
+    live_write: false
+    note: Logo yazma ERP Komitesi kararı olmadan kapalı
+  - id: KEO-03
+    enabled: false
+    direction: read
+    live_write: false
+  - id: KEO-04
+    enabled: false
+    direction: request
+    live_write: false
+    note: MERSİS GİB KPS sahte servis bile bu pakette ağa çıkmaz
+  - id: KEO-05
+    enabled: false
+    direction: event
+    live_write: false
+  - id: KEO-06
+    enabled: false
+    direction: event
+    live_write: false
+  - id: KEO-07
+    enabled: false
+    direction: read
+    live_write: false
+  - id: KEO-08
+    enabled: false
+    direction: read
+    live_write: false

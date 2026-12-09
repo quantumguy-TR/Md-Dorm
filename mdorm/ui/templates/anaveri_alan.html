@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ alan }} · MDORM{% endblock %}
+{% block body %}
+<p><a href="/anaveri">Ana veri</a></p>
+<h1>{{ alan }}</h1>
+{% if bos %}
+<p class="error">Bu rol ana veri kaydı görmez.</p>
+{% elif not ogeler %}
+<p>Bu alanda öğe yok.</p>
+{% else %}
+<table>
+  <thead><tr><th>Öğe</th><th>Sentetik kayıt</th></tr></thead>
+  <tbody>
+  {% for oge in ogeler %}
+    <tr>
+      <td><a href="/anaveri/{{ sira }}/{{ oge.indeks }}">{{ oge.oge }}</a></td>
+      <td>{{ oge.kayit }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

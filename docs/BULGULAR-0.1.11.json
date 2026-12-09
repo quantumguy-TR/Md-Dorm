@@ -1,0 +1,33 @@
+{
+  "surum": "0.1.11.dev0",
+  "kabul_iddiasi": false,
+  "dagitim": "KAPALI",
+  "neden": "0.1.10 incelemesi kod kapısında engel görmedi. Üç orta operasyon kusuru 0.1.11'de kapatıldı. Windows prova ve hedef yükseltmesi yoktur.",
+  "pytest": {"gecti": 117, "kaldi": 0},
+  "hedef_erisildi": false,
+  "windows_kopya_provasi": false,
+  "bulgular": [
+    {
+      "id": "W-02",
+      "durum": "KAPANDI_KOD",
+      "yama": "Sır yüklemesi try içindedir. finally Clear-MdrmRestoreSecrets her çıkışta PGPASSWORD, bootstrap, yedek ve sahip parolasını siler.",
+      "regresyon": "tests/test_restore_copy.py::test_sir_yuklendikten_sonra_her_throw_finally_icinde",
+      "kalan_kapi": "Windows betiği bu ortamda çalıştırılmadı."
+    },
+    {
+      "id": "W-03",
+      "durum": "KAPANDI_KOD",
+      "yama": "DROP çıkış kodu kontrol edilir. Out-Null yok. Yalnız bu kopyanın oturumları kapanır. Düşmezse kopya duruyor diye yazılır.",
+      "regresyon": "tests/test_restore_copy.py::test_temizlik_yalniz_yeni_kopya_ve_basarisiz_drop_kalir ve tests/test_restore_pg_lab.py",
+      "kalan_kapi": "Windows üzerinde şifreli yedek provası yok."
+    },
+    {
+      "id": "W-04",
+      "durum": "KAPANDI_KOD",
+      "yama": "OWNER ataması süper kullanıcı veya mevcut üyelik ister. CREATEDB tek başına planı açmaz. GRANT ve ALTER ROLE yok.",
+      "regresyon": "tests/test_restore_copy.py::test_yalniz_createdb_owner_atayamaz ve tests/test_restore_pg_lab.py",
+      "kalan_kapi": "Hedef initdb bootstrap süper kullanıcısıdır. Bu paket onu yükseltmez."
+    }
+  ],
+  "korunan": ["A09_ACIK", "0008 row_hash", "domain.py", "jdmsec.py", "scope.py"]
+}

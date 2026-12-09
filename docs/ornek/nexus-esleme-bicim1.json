@@ -1,0 +1,3343 @@
+{
+ "bicim_surumu": [
+  "1.0",
+  "1.1"
+ ],
+ "dosyalar": {
+  "party_aday.csv": {
+   "tur": "party_aday",
+   "ayirac": ";",
+   "model": "aday",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "party_type": {
+     "hedef": "party_type",
+     "rol": "enum",
+     "degerler": [
+      "GERCEK",
+      "TUZEL",
+      "BELIRSIZ"
+     ]
+    },
+    "title_raw": {
+     "hedef": "title_raw",
+     "rol": "belirtec",
+     "alan": "unvan"
+    },
+    "title_norm": {
+     "hedef": "title_norm",
+     "rol": "belirtec",
+     "alan": "unvan"
+    },
+    "country": {
+     "hedef": "country",
+     "rol": "metin"
+    },
+    "grup_ici": {
+     "hedef": "grup_ici",
+     "rol": "mantik"
+    },
+    "id_type": {
+     "hedef": "id_type",
+     "rol": "enum",
+     "degerler": [
+      "VKN"
+     ]
+    },
+    "id_value": {
+     "hedef": "vkn",
+     "rol": "belirtec",
+     "alan": "vkn"
+    },
+    "kimlik_gecerli": {
+     "hedef": "kimlik_gecerli",
+     "rol": "mantik"
+    },
+    "roller": {
+     "hedef": "roller",
+     "rol": "liste",
+     "ayrac": "|"
+    },
+    "kart_sayisi": {
+     "hedef": "kart_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "ana_kart": {
+     "hedef": "ana_kart_kod",
+     "rol": "kod"
+    },
+    "status_onerisi": {
+     "hedef": "status_onerisi",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "kume_nedeni": {
+     "hedef": "kume_nedeni",
+     "rol": "enum",
+     "degerler": [
+      "kimlik",
+      "unvan",
+      "tekil",
+      "ortak_numara"
+     ]
+    },
+    "bakiyeli": {
+     "hedef": "bakiyeli",
+     "rol": "mantik"
+    },
+    "son_hareket": {
+     "hedef": "son_hareket",
+     "rol": "tarih"
+    },
+    "il": {
+     "hedef": "il",
+     "rol": "metin"
+    },
+    "vergi_dairesi": {
+     "hedef": "vergi_dairesi",
+     "rol": "metin"
+    },
+    "kimlik_guveni": {
+     "hedef": "kimlik_guveni",
+     "rol": "enum",
+     "degerler": [
+      "YUKSEK",
+      "INCELE",
+      "DUSUK"
+     ]
+    },
+    "tasima_dalgasi": {
+     "hedef": "tasima_dalgasi",
+     "rol": "enum",
+     "degerler": [
+      "CANLI",
+      "DURGUN",
+      "ARSIV"
+     ]
+    }
+   }
+  },
+  "party_ortak_numaralar.csv": {
+   "tur": "party_ortak_numaralar",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "vkn"
+   ],
+   "kolonlar": {
+    "id_value": {
+     "hedef": "vkn",
+     "rol": "belirtec",
+     "alan": "vkn"
+    },
+    "farkli_ad_sayisi": {
+     "hedef": "farkli_ad_sayisi",
+     "rol": "tamsayi"
+    },
+    "kart_sayisi": {
+     "hedef": "kart_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kimlik_gecerli": {
+     "hedef": "kimlik_gecerli",
+     "rol": "mantik"
+    },
+    "ornek_adlar": {
+     "hedef": "ornek_adlar",
+     "rol": "belirtec",
+     "alan": "unvan"
+    }
+   }
+  },
+  "party_company_link.csv": {
+   "tur": "party_company_link",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "logo_clcard_code": {
+     "hedef": "logo_clcard_code",
+     "rol": "kod"
+    },
+    "title_raw": {
+     "hedef": "title_raw",
+     "rol": "belirtec",
+     "alan": "unvan"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ana_kart": {
+     "hedef": "ana_kart",
+     "rol": "mantik"
+    },
+    "gercek_kisi": {
+     "hedef": "gercek_kisi",
+     "rol": "mantik"
+    },
+    "grup_ici": {
+     "hedef": "grup_ici",
+     "rol": "mantik"
+    },
+    "rol": {
+     "hedef": "rol",
+     "rol": "enum",
+     "degerler": [
+      "musteri",
+      "satici",
+      "ikisi"
+     ]
+    },
+    "son_hareket": {
+     "hedef": "son_hareket",
+     "rol": "tarih"
+    },
+    "hareket": {
+     "hedef": "hareket",
+     "rol": "tamsayi"
+    },
+    "bakiyeli": {
+     "hedef": "bakiyeli",
+     "rol": "mantik"
+    },
+    "efatura": {
+     "hedef": "efatura",
+     "rol": "mantik"
+    }
+   }
+  },
+  "party_inceleme_adaylari.csv": {
+   "tur": "party_inceleme_adaylari",
+   "ayirac": ";",
+   "model": "inceleme",
+   "opsiyonel": true,
+   "anahtar": [
+    "neden_kodu"
+   ],
+   "kolonlar": {
+    "neden_kodu": {
+     "hedef": "neden_kodu",
+     "rol": "enum",
+     "degerler": [
+      "ayni_ad_farkli_kimlik",
+      "ayni_ad_kimliksiz_kart",
+      "ayni_kimlik_farkli_unvan",
+      "ayni_iban_farkli_taraf",
+      "benzer_unvan",
+      "ayni_kod_farkli_ad",
+      "ayni_ad_farkli_kod",
+      "benzer_ad",
+      "ayni_uretici_kodu",
+      "ayni_barkod"
+     ]
+    },
+    "neden": {
+     "hedef": "neden",
+     "rol": "metin"
+    },
+    "skor": {
+     "hedef": "skor",
+     "rol": "ondalik"
+    },
+    "aday_a": {
+     "hedef": "aday_ref_a",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "unvan_a": {
+     "hedef": "unvan_a",
+     "rol": "belirtec",
+     "alan": "unvan"
+    },
+    "ana_kart_a": {
+     "hedef": "ana_kart_a",
+     "rol": "metin"
+    },
+    "kart_a": {
+     "hedef": "kart_a",
+     "rol": "tamsayi"
+    },
+    "aday_b": {
+     "hedef": "aday_ref_b",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "unvan_b": {
+     "hedef": "unvan_b",
+     "rol": "belirtec",
+     "alan": "unvan"
+    },
+    "ana_kart_b": {
+     "hedef": "ana_kart_b",
+     "rol": "metin"
+    },
+    "kart_b": {
+     "hedef": "kart_b",
+     "rol": "tamsayi"
+    }
+   }
+  },
+  "party_kalite_sorunlari.csv": {
+   "tur": "party_kalite_sorunlari",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "sorun_kodu",
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "sorun_kodu": {
+     "hedef": "sorun_kodu",
+     "rol": "enum",
+     "degerler": [
+      "KIMLIK_DENETIM",
+      "KIMLIK_YOK",
+      "IBAN_DENETIM",
+      "HESAP_YOK",
+      "HESAP_SINIFI_FARKLI",
+      "HESAP_PASIF",
+      "BAGLANTISIZ_BAKIYELI"
+     ]
+    },
+    "sorun": {
+     "hedef": "sorun",
+     "rol": "metin"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_clcard_code": {
+     "hedef": "logo_clcard_code",
+     "rol": "kod"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "unvan": {
+     "hedef": "unvan",
+     "rol": "belirtec",
+     "alan": "unvan"
+    }
+   }
+  },
+  "party_hesap_baglantisi.csv": {
+   "tur": "party_hesap_baglantisi",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "logo_clcard_code": {
+     "hedef": "logo_clcard_code",
+     "rol": "kod"
+    },
+    "gercek_kisi": {
+     "hedef": "gercek_kisi",
+     "rol": "mantik"
+    },
+    "kart_status": {
+     "hedef": "kart_status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "bakiyeli": {
+     "hedef": "bakiyeli",
+     "rol": "mantik"
+    },
+    "hesap_logicalref": {
+     "hedef": "hesap_logicalref",
+     "rol": "tamsayi"
+    },
+    "hesap_kodu": {
+     "hedef": "hesap_kodu",
+     "rol": "kod"
+    },
+    "hesap_adi": {
+     "hedef": "hesap_adi",
+     "rol": "metin"
+    },
+    "hesap_status": {
+     "hedef": "hesap_status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "kart_sinifi": {
+     "hedef": "kart_sinifi",
+     "rol": "kod"
+    },
+    "hesap_sinifi": {
+     "hedef": "hesap_sinifi",
+     "rol": "kod"
+    },
+    "durum": {
+     "hedef": "durum",
+     "rol": "enum",
+     "degerler": [
+      "AYNA",
+      "AYNI_SINIF",
+      "FARKLI_SINIF",
+      "HESAP_YOK",
+      "BAGLANTI_YOK",
+      "KOD_YAZILMADI"
+     ]
+    },
+    "karta_ozel_hesap": {
+     "hedef": "karta_ozel_hesap",
+     "rol": "mantik"
+    }
+   }
+  },
+  "recete_satir.csv": {
+   "tur": "recete_satir",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "recete_logicalref": {
+     "hedef": "recete_logicalref",
+     "rol": "tamsayi"
+    },
+    "revizyon_logicalref": {
+     "hedef": "revizyon_logicalref",
+     "rol": "tamsayi"
+    },
+    "gecerli_revizyon": {
+     "hedef": "gecerli_revizyon",
+     "rol": "mantik"
+    },
+    "satir_no": {
+     "hedef": "satir_no",
+     "rol": "tamsayi"
+    },
+    "satir_tipi": {
+     "hedef": "satir_tipi",
+     "rol": "tamsayi"
+    },
+    "malzeme_logicalref": {
+     "hedef": "malzeme_logicalref",
+     "rol": "tamsayi"
+    },
+    "malzeme_bulundu": {
+     "hedef": "malzeme_bulundu",
+     "rol": "mantik"
+    },
+    "ana_urun_satiri": {
+     "hedef": "ana_urun_satiri",
+     "rol": "mantik"
+    }
+   }
+  },
+  "logo_xref.csv": {
+   "tur": "logo_xref",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "tablo",
+    "logicalref"
+   ],
+   "kolonlar": {
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "tablo": {
+     "hedef": "tablo",
+     "rol": "metin"
+    },
+    "logicalref": {
+     "hedef": "logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "entity_type": {
+     "hedef": "entity_type",
+     "rol": "metin"
+    },
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    }
+   }
+  },
+  "envanter.csv": {
+   "tur": "envanter",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "tablo"
+   ],
+   "kolonlar": {
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "tablo": {
+     "hedef": "tablo",
+     "rol": "metin"
+    },
+    "satir": {
+     "hedef": "satir",
+     "rol": "tamsayi"
+    },
+    "okunan_alan": {
+     "hedef": "okunan_alan",
+     "rol": "metin"
+    },
+    "elle_alinmis_yedek": {
+     "hedef": "elle_alinmis_yedek",
+     "rol": "mantik"
+    }
+   }
+  },
+  "malzeme_aday.csv": {
+   "tur": "malzeme_aday",
+   "ayirac": ";",
+   "model": "aday",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kodlar": {
+     "hedef": "kodlar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "hepsi_pasif": {
+     "hedef": "hepsi_pasif",
+     "rol": "mantik"
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "malzeme_inceleme_adaylari.csv": {
+   "tur": "malzeme_inceleme_adaylari",
+   "ayirac": ";",
+   "model": "inceleme",
+   "opsiyonel": true,
+   "anahtar": [
+    "neden_kodu"
+   ],
+   "kolonlar": {
+    "neden_kodu": {
+     "hedef": "neden_kodu",
+     "rol": "enum",
+     "degerler": [
+      "ayni_ad_farkli_kimlik",
+      "ayni_ad_kimliksiz_kart",
+      "ayni_kimlik_farkli_unvan",
+      "ayni_iban_farkli_taraf",
+      "benzer_unvan",
+      "ayni_kod_farkli_ad",
+      "ayni_ad_farkli_kod",
+      "benzer_ad",
+      "ayni_uretici_kodu",
+      "ayni_barkod"
+     ]
+    },
+    "neden": {
+     "hedef": "neden",
+     "rol": "metin"
+    },
+    "deger": {
+     "hedef": "deger",
+     "rol": "metin"
+    },
+    "deger_2": {
+     "hedef": "deger_2",
+     "rol": "metin"
+    },
+    "benzerlik": {
+     "hedef": "benzerlik",
+     "rol": "ondalik"
+    },
+    "farkli_sayisi": {
+     "hedef": "farkli_sayisi",
+     "rol": "tamsayi"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "ornekler": {
+     "hedef": "ornekler",
+     "rol": "metin"
+    },
+    "kod_bolum_sayisi": {
+     "hedef": "kod_bolum_sayisi",
+     "rol": "tamsayi"
+    }
+   }
+  },
+  "malzeme_kayit.csv": {
+   "tur": "malzeme_kayit",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    },
+    "cardtype": {
+     "hedef": "cardtype",
+     "rol": "tamsayi"
+    },
+    "stgrpcode": {
+     "hedef": "stgrpcode",
+     "rol": "kod"
+    },
+    "specode": {
+     "hedef": "specode",
+     "rol": "kod"
+    },
+    "unitsetref": {
+     "hedef": "unitsetref",
+     "rol": "tamsayi"
+    },
+    "gtipcode": {
+     "hedef": "gtipcode",
+     "rol": "kod"
+    },
+    "vat": {
+     "hedef": "vat",
+     "rol": "ondalik"
+    },
+    "markref": {
+     "hedef": "markref",
+     "rol": "tamsayi"
+    }
+   }
+  },
+  "hizmet_aday.csv": {
+   "tur": "hizmet_aday",
+   "ayirac": ";",
+   "model": "yoksay",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kodlar": {
+     "hedef": "kodlar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "hepsi_pasif": {
+     "hedef": "hepsi_pasif",
+     "rol": "mantik"
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "hizmet_inceleme_adaylari.csv": {
+   "tur": "hizmet_inceleme_adaylari",
+   "ayirac": ";",
+   "model": "yoksay",
+   "opsiyonel": true,
+   "anahtar": [
+    "neden_kodu"
+   ],
+   "kolonlar": {
+    "neden_kodu": {
+     "hedef": "neden_kodu",
+     "rol": "enum",
+     "degerler": [
+      "ayni_ad_farkli_kimlik",
+      "ayni_ad_kimliksiz_kart",
+      "ayni_kimlik_farkli_unvan",
+      "ayni_iban_farkli_taraf",
+      "benzer_unvan",
+      "ayni_kod_farkli_ad",
+      "ayni_ad_farkli_kod",
+      "benzer_ad",
+      "ayni_uretici_kodu",
+      "ayni_barkod"
+     ]
+    },
+    "neden": {
+     "hedef": "neden",
+     "rol": "metin"
+    },
+    "deger": {
+     "hedef": "deger",
+     "rol": "metin"
+    },
+    "deger_2": {
+     "hedef": "deger_2",
+     "rol": "metin"
+    },
+    "benzerlik": {
+     "hedef": "benzerlik",
+     "rol": "ondalik"
+    },
+    "farkli_sayisi": {
+     "hedef": "farkli_sayisi",
+     "rol": "tamsayi"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "ornekler": {
+     "hedef": "ornekler",
+     "rol": "metin"
+    },
+    "kod_bolum_sayisi": {
+     "hedef": "kod_bolum_sayisi",
+     "rol": "tamsayi"
+    }
+   }
+  },
+  "hizmet_kayit.csv": {
+   "tur": "hizmet_kayit",
+   "ayirac": ";",
+   "model": "yoksay",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    },
+    "cardtype": {
+     "hedef": "cardtype",
+     "rol": "tamsayi"
+    },
+    "specode": {
+     "hedef": "specode",
+     "rol": "kod"
+    },
+    "vat": {
+     "hedef": "vat",
+     "rol": "ondalik"
+    }
+   }
+  },
+  "hesap_plani_aday.csv": {
+   "tur": "hesap_plani_aday",
+   "ayirac": ";",
+   "model": "yoksay",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kodlar": {
+     "hedef": "kodlar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "hepsi_pasif": {
+     "hedef": "hepsi_pasif",
+     "rol": "mantik"
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    },
+    "karta_ozel_kayit": {
+     "hedef": "karta_ozel_kayit",
+     "rol": "tamsayi"
+    }
+   }
+  },
+  "hesap_plani_inceleme_adaylari.csv": {
+   "tur": "hesap_plani_inceleme_adaylari",
+   "ayirac": ";",
+   "model": "yoksay",
+   "opsiyonel": true,
+   "anahtar": [
+    "neden_kodu"
+   ],
+   "kolonlar": {
+    "neden_kodu": {
+     "hedef": "neden_kodu",
+     "rol": "enum",
+     "degerler": [
+      "ayni_ad_farkli_kimlik",
+      "ayni_ad_kimliksiz_kart",
+      "ayni_kimlik_farkli_unvan",
+      "ayni_iban_farkli_taraf",
+      "benzer_unvan",
+      "ayni_kod_farkli_ad",
+      "ayni_ad_farkli_kod",
+      "benzer_ad",
+      "ayni_uretici_kodu",
+      "ayni_barkod"
+     ]
+    },
+    "neden": {
+     "hedef": "neden",
+     "rol": "metin"
+    },
+    "deger": {
+     "hedef": "deger",
+     "rol": "metin"
+    },
+    "deger_2": {
+     "hedef": "deger_2",
+     "rol": "metin"
+    },
+    "benzerlik": {
+     "hedef": "benzerlik",
+     "rol": "ondalik"
+    },
+    "farkli_sayisi": {
+     "hedef": "farkli_sayisi",
+     "rol": "tamsayi"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "ornekler": {
+     "hedef": "ornekler",
+     "rol": "metin"
+    },
+    "kod_bolum_sayisi": {
+     "hedef": "kod_bolum_sayisi",
+     "rol": "tamsayi"
+    },
+    "karta_ozel": {
+     "hedef": "karta_ozel",
+     "rol": "mantik"
+    }
+   }
+  },
+  "hesap_plani_kayit.csv": {
+   "tur": "hesap_plani_kayit",
+   "ayirac": ";",
+   "model": "yoksay",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    },
+    "subaccounts": {
+     "hedef": "subaccounts",
+     "rol": "tamsayi"
+    },
+    "karta_ozel": {
+     "hedef": "karta_ozel",
+     "rol": "mantik"
+    }
+   }
+  },
+  "masraf_merkezi_aday.csv": {
+   "tur": "masraf_merkezi_aday",
+   "ayirac": ";",
+   "model": "aday",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kodlar": {
+     "hedef": "kodlar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "hepsi_pasif": {
+     "hedef": "hepsi_pasif",
+     "rol": "mantik"
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "masraf_merkezi_inceleme_adaylari.csv": {
+   "tur": "masraf_merkezi_inceleme_adaylari",
+   "ayirac": ";",
+   "model": "inceleme",
+   "opsiyonel": true,
+   "anahtar": [
+    "neden_kodu"
+   ],
+   "kolonlar": {
+    "neden_kodu": {
+     "hedef": "neden_kodu",
+     "rol": "enum",
+     "degerler": [
+      "ayni_ad_farkli_kimlik",
+      "ayni_ad_kimliksiz_kart",
+      "ayni_kimlik_farkli_unvan",
+      "ayni_iban_farkli_taraf",
+      "benzer_unvan",
+      "ayni_kod_farkli_ad",
+      "ayni_ad_farkli_kod",
+      "benzer_ad",
+      "ayni_uretici_kodu",
+      "ayni_barkod"
+     ]
+    },
+    "neden": {
+     "hedef": "neden",
+     "rol": "metin"
+    },
+    "deger": {
+     "hedef": "deger",
+     "rol": "metin"
+    },
+    "deger_2": {
+     "hedef": "deger_2",
+     "rol": "metin"
+    },
+    "benzerlik": {
+     "hedef": "benzerlik",
+     "rol": "ondalik"
+    },
+    "farkli_sayisi": {
+     "hedef": "farkli_sayisi",
+     "rol": "tamsayi"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "ornekler": {
+     "hedef": "ornekler",
+     "rol": "metin"
+    },
+    "kod_bolum_sayisi": {
+     "hedef": "kod_bolum_sayisi",
+     "rol": "tamsayi"
+    }
+   }
+  },
+  "masraf_merkezi_kayit.csv": {
+   "tur": "masraf_merkezi_kayit",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    },
+    "specode": {
+     "hedef": "specode",
+     "rol": "kod"
+    }
+   }
+  },
+  "proje_aday.csv": {
+   "tur": "proje_aday",
+   "ayirac": ";",
+   "model": "yoksay",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kodlar": {
+     "hedef": "kodlar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "hepsi_pasif": {
+     "hedef": "hepsi_pasif",
+     "rol": "mantik"
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "proje_inceleme_adaylari.csv": {
+   "tur": "proje_inceleme_adaylari",
+   "ayirac": ";",
+   "model": "yoksay",
+   "opsiyonel": true,
+   "anahtar": [
+    "neden_kodu"
+   ],
+   "kolonlar": {
+    "neden_kodu": {
+     "hedef": "neden_kodu",
+     "rol": "enum",
+     "degerler": [
+      "ayni_ad_farkli_kimlik",
+      "ayni_ad_kimliksiz_kart",
+      "ayni_kimlik_farkli_unvan",
+      "ayni_iban_farkli_taraf",
+      "benzer_unvan",
+      "ayni_kod_farkli_ad",
+      "ayni_ad_farkli_kod",
+      "benzer_ad",
+      "ayni_uretici_kodu",
+      "ayni_barkod"
+     ]
+    },
+    "neden": {
+     "hedef": "neden",
+     "rol": "metin"
+    },
+    "deger": {
+     "hedef": "deger",
+     "rol": "metin"
+    },
+    "deger_2": {
+     "hedef": "deger_2",
+     "rol": "metin"
+    },
+    "benzerlik": {
+     "hedef": "benzerlik",
+     "rol": "ondalik"
+    },
+    "farkli_sayisi": {
+     "hedef": "farkli_sayisi",
+     "rol": "tamsayi"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "ornekler": {
+     "hedef": "ornekler",
+     "rol": "metin"
+    },
+    "kod_bolum_sayisi": {
+     "hedef": "kod_bolum_sayisi",
+     "rol": "tamsayi"
+    }
+   }
+  },
+  "proje_kayit.csv": {
+   "tur": "proje_kayit",
+   "ayirac": ";",
+   "model": "yoksay",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    },
+    "specode": {
+     "hedef": "specode",
+     "rol": "kod"
+    }
+   }
+  },
+  "banka_aday.csv": {
+   "tur": "banka_aday",
+   "ayirac": ";",
+   "model": "aday",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kodlar": {
+     "hedef": "kodlar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "hepsi_pasif": {
+     "hedef": "hepsi_pasif",
+     "rol": "mantik"
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "banka_inceleme_adaylari.csv": {
+   "tur": "banka_inceleme_adaylari",
+   "ayirac": ";",
+   "model": "inceleme",
+   "opsiyonel": true,
+   "anahtar": [
+    "neden_kodu"
+   ],
+   "kolonlar": {
+    "neden_kodu": {
+     "hedef": "neden_kodu",
+     "rol": "enum",
+     "degerler": [
+      "ayni_ad_farkli_kimlik",
+      "ayni_ad_kimliksiz_kart",
+      "ayni_kimlik_farkli_unvan",
+      "ayni_iban_farkli_taraf",
+      "benzer_unvan",
+      "ayni_kod_farkli_ad",
+      "ayni_ad_farkli_kod",
+      "benzer_ad",
+      "ayni_uretici_kodu",
+      "ayni_barkod"
+     ]
+    },
+    "neden": {
+     "hedef": "neden",
+     "rol": "metin"
+    },
+    "deger": {
+     "hedef": "deger",
+     "rol": "metin"
+    },
+    "deger_2": {
+     "hedef": "deger_2",
+     "rol": "metin"
+    },
+    "benzerlik": {
+     "hedef": "benzerlik",
+     "rol": "ondalik"
+    },
+    "farkli_sayisi": {
+     "hedef": "farkli_sayisi",
+     "rol": "tamsayi"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "ornekler": {
+     "hedef": "ornekler",
+     "rol": "metin"
+    },
+    "kod_bolum_sayisi": {
+     "hedef": "kod_bolum_sayisi",
+     "rol": "tamsayi"
+    }
+   }
+  },
+  "banka_kayit.csv": {
+   "tur": "banka_kayit",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    },
+    "branch": {
+     "hedef": "branch",
+     "rol": "kod"
+    },
+    "branchno": {
+     "hedef": "branchno",
+     "rol": "kod"
+    },
+    "city": {
+     "hedef": "city",
+     "rol": "metin"
+    }
+   }
+  },
+  "banka_hesabi_aday.csv": {
+   "tur": "banka_hesabi_aday",
+   "ayirac": ";",
+   "model": "aday",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kodlar": {
+     "hedef": "kodlar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "hepsi_pasif": {
+     "hedef": "hepsi_pasif",
+     "rol": "mantik"
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "banka_hesabi_kayit.csv": {
+   "tur": "banka_hesabi_kayit",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    },
+    "cardtype": {
+     "hedef": "cardtype",
+     "rol": "tamsayi"
+    },
+    "currency": {
+     "hedef": "currency",
+     "rol": "tamsayi"
+    },
+    "bankref": {
+     "hedef": "bankref",
+     "rol": "tamsayi"
+    },
+    "iban_gecerli": {
+     "hedef": "iban_gecerli",
+     "rol": "mantik"
+    }
+   }
+  },
+  "kasa_aday.csv": {
+   "tur": "kasa_aday",
+   "ayirac": ";",
+   "model": "aday",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kodlar": {
+     "hedef": "kodlar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "hepsi_pasif": {
+     "hedef": "hepsi_pasif",
+     "rol": "mantik"
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "kasa_kayit.csv": {
+   "tur": "kasa_kayit",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    },
+    "branch": {
+     "hedef": "branch",
+     "rol": "kod"
+    },
+    "ccurrency": {
+     "hedef": "ccurrency",
+     "rol": "tamsayi"
+    }
+   }
+  },
+  "odeme_plani_aday.csv": {
+   "tur": "odeme_plani_aday",
+   "ayirac": ";",
+   "model": "yoksay",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kodlar": {
+     "hedef": "kodlar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "hepsi_pasif": {
+     "hedef": "hepsi_pasif",
+     "rol": "mantik"
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "odeme_plani_inceleme_adaylari.csv": {
+   "tur": "odeme_plani_inceleme_adaylari",
+   "ayirac": ";",
+   "model": "yoksay",
+   "opsiyonel": true,
+   "anahtar": [
+    "neden_kodu"
+   ],
+   "kolonlar": {
+    "neden_kodu": {
+     "hedef": "neden_kodu",
+     "rol": "enum",
+     "degerler": [
+      "ayni_ad_farkli_kimlik",
+      "ayni_ad_kimliksiz_kart",
+      "ayni_kimlik_farkli_unvan",
+      "ayni_iban_farkli_taraf",
+      "benzer_unvan",
+      "ayni_kod_farkli_ad",
+      "ayni_ad_farkli_kod",
+      "benzer_ad",
+      "ayni_uretici_kodu",
+      "ayni_barkod"
+     ]
+    },
+    "neden": {
+     "hedef": "neden",
+     "rol": "metin"
+    },
+    "deger": {
+     "hedef": "deger",
+     "rol": "metin"
+    },
+    "deger_2": {
+     "hedef": "deger_2",
+     "rol": "metin"
+    },
+    "benzerlik": {
+     "hedef": "benzerlik",
+     "rol": "ondalik"
+    },
+    "farkli_sayisi": {
+     "hedef": "farkli_sayisi",
+     "rol": "tamsayi"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "ornekler": {
+     "hedef": "ornekler",
+     "rol": "metin"
+    },
+    "kod_bolum_sayisi": {
+     "hedef": "kod_bolum_sayisi",
+     "rol": "tamsayi"
+    }
+   }
+  },
+  "odeme_plani_kayit.csv": {
+   "tur": "odeme_plani_kayit",
+   "ayirac": ";",
+   "model": "yoksay",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "birim_seti_aday.csv": {
+   "tur": "birim_seti_aday",
+   "ayirac": ";",
+   "model": "aday",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kodlar": {
+     "hedef": "kodlar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "hepsi_pasif": {
+     "hedef": "hepsi_pasif",
+     "rol": "mantik"
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "birim_seti_inceleme_adaylari.csv": {
+   "tur": "birim_seti_inceleme_adaylari",
+   "ayirac": ";",
+   "model": "inceleme",
+   "opsiyonel": true,
+   "anahtar": [
+    "neden_kodu"
+   ],
+   "kolonlar": {
+    "neden_kodu": {
+     "hedef": "neden_kodu",
+     "rol": "enum",
+     "degerler": [
+      "ayni_ad_farkli_kimlik",
+      "ayni_ad_kimliksiz_kart",
+      "ayni_kimlik_farkli_unvan",
+      "ayni_iban_farkli_taraf",
+      "benzer_unvan",
+      "ayni_kod_farkli_ad",
+      "ayni_ad_farkli_kod",
+      "benzer_ad",
+      "ayni_uretici_kodu",
+      "ayni_barkod"
+     ]
+    },
+    "neden": {
+     "hedef": "neden",
+     "rol": "metin"
+    },
+    "deger": {
+     "hedef": "deger",
+     "rol": "metin"
+    },
+    "deger_2": {
+     "hedef": "deger_2",
+     "rol": "metin"
+    },
+    "benzerlik": {
+     "hedef": "benzerlik",
+     "rol": "ondalik"
+    },
+    "farkli_sayisi": {
+     "hedef": "farkli_sayisi",
+     "rol": "tamsayi"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "ornekler": {
+     "hedef": "ornekler",
+     "rol": "metin"
+    },
+    "kod_bolum_sayisi": {
+     "hedef": "kod_bolum_sayisi",
+     "rol": "tamsayi"
+    }
+   }
+  },
+  "birim_seti_kayit.csv": {
+   "tur": "birim_seti_kayit",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    },
+    "cardtype": {
+     "hedef": "cardtype",
+     "rol": "tamsayi"
+    }
+   }
+  },
+  "ozel_kod_aday.csv": {
+   "tur": "ozel_kod_aday",
+   "ayirac": ";",
+   "model": "aday",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kodlar": {
+     "hedef": "kodlar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "hepsi_pasif": {
+     "hedef": "hepsi_pasif",
+     "rol": "mantik"
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "ozel_kod_kayit.csv": {
+   "tur": "ozel_kod_kayit",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    },
+    "codetype": {
+     "hedef": "codetype",
+     "rol": "tamsayi"
+    },
+    "specodetype": {
+     "hedef": "specodetype",
+     "rol": "tamsayi"
+    }
+   }
+  },
+  "marka_aday.csv": {
+   "tur": "marka_aday",
+   "ayirac": ";",
+   "model": "aday",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kodlar": {
+     "hedef": "kodlar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "hepsi_pasif": {
+     "hedef": "hepsi_pasif",
+     "rol": "mantik"
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "marka_inceleme_adaylari.csv": {
+   "tur": "marka_inceleme_adaylari",
+   "ayirac": ";",
+   "model": "inceleme",
+   "opsiyonel": true,
+   "anahtar": [
+    "neden_kodu"
+   ],
+   "kolonlar": {
+    "neden_kodu": {
+     "hedef": "neden_kodu",
+     "rol": "enum",
+     "degerler": [
+      "ayni_ad_farkli_kimlik",
+      "ayni_ad_kimliksiz_kart",
+      "ayni_kimlik_farkli_unvan",
+      "ayni_iban_farkli_taraf",
+      "benzer_unvan",
+      "ayni_kod_farkli_ad",
+      "ayni_ad_farkli_kod",
+      "benzer_ad",
+      "ayni_uretici_kodu",
+      "ayni_barkod"
+     ]
+    },
+    "neden": {
+     "hedef": "neden",
+     "rol": "metin"
+    },
+    "deger": {
+     "hedef": "deger",
+     "rol": "metin"
+    },
+    "deger_2": {
+     "hedef": "deger_2",
+     "rol": "metin"
+    },
+    "benzerlik": {
+     "hedef": "benzerlik",
+     "rol": "ondalik"
+    },
+    "farkli_sayisi": {
+     "hedef": "farkli_sayisi",
+     "rol": "tamsayi"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "ornekler": {
+     "hedef": "ornekler",
+     "rol": "metin"
+    },
+    "kod_bolum_sayisi": {
+     "hedef": "kod_bolum_sayisi",
+     "rol": "tamsayi"
+    }
+   }
+  },
+  "marka_kayit.csv": {
+   "tur": "marka_kayit",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "sabit_kiymet_aday.csv": {
+   "tur": "sabit_kiymet_aday",
+   "ayirac": ";",
+   "model": "aday",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kodlar": {
+     "hedef": "kodlar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "hepsi_pasif": {
+     "hedef": "hepsi_pasif",
+     "rol": "mantik"
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "sabit_kiymet_kayit.csv": {
+   "tur": "sabit_kiymet_kayit",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    },
+    "crdref": {
+     "hedef": "crdref",
+     "rol": "tamsayi"
+    },
+    "datein": {
+     "hedef": "datein",
+     "rol": "tarih"
+    },
+    "dateactive": {
+     "hedef": "dateactive",
+     "rol": "tarih"
+    },
+    "deprtype": {
+     "hedef": "deprtype",
+     "rol": "tamsayi"
+    },
+    "deprrate": {
+     "hedef": "deprrate",
+     "rol": "ondalik"
+    },
+    "deprdur": {
+     "hedef": "deprdur",
+     "rol": "ondalik"
+    },
+    "centerref": {
+     "hedef": "centerref",
+     "rol": "tamsayi"
+    },
+    "projectref": {
+     "hedef": "projectref",
+     "rol": "tamsayi"
+    },
+    "branch": {
+     "hedef": "branch",
+     "rol": "kod"
+    },
+    "department": {
+     "hedef": "department",
+     "rol": "tamsayi"
+    },
+    "quantity": {
+     "hedef": "quantity",
+     "rol": "ondalik"
+    },
+    "specode": {
+     "hedef": "specode",
+     "rol": "kod"
+    },
+    "regtypcod": {
+     "hedef": "regtypcod",
+     "rol": "kod"
+    }
+   }
+  },
+  "recete_aday.csv": {
+   "tur": "recete_aday",
+   "ayirac": ";",
+   "model": "aday",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kodlar": {
+     "hedef": "kodlar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "hepsi_pasif": {
+     "hedef": "hepsi_pasif",
+     "rol": "mantik"
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "recete_kayit.csv": {
+   "tur": "recete_kayit",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    },
+    "bomtype": {
+     "hedef": "bomtype",
+     "rol": "tamsayi"
+    },
+    "mainprodref": {
+     "hedef": "mainprodref",
+     "rol": "tamsayi"
+    },
+    "validrevref": {
+     "hedef": "validrevref",
+     "rol": "tamsayi"
+    },
+    "approved": {
+     "hedef": "approved",
+     "rol": "tamsayi"
+    },
+    "specode": {
+     "hedef": "specode",
+     "rol": "kod"
+    },
+    "routingref": {
+     "hedef": "routingref",
+     "rol": "tamsayi"
+    }
+   }
+  },
+  "satis_elemani_aday.csv": {
+   "tur": "satis_elemani_aday",
+   "ayirac": ";",
+   "model": "yoksay",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kodlar": {
+     "hedef": "kodlar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "hepsi_pasif": {
+     "hedef": "hepsi_pasif",
+     "rol": "mantik"
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "satis_elemani_kayit.csv": {
+   "tur": "satis_elemani_kayit",
+   "ayirac": ";",
+   "model": "yoksay",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "isyeri_aday.csv": {
+   "tur": "isyeri_aday",
+   "ayirac": ";",
+   "model": "aday",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kodlar": {
+     "hedef": "kodlar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "hepsi_pasif": {
+     "hedef": "hepsi_pasif",
+     "rol": "mantik"
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "isyeri_kayit.csv": {
+   "tur": "isyeri_kayit",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    },
+    "city": {
+     "hedef": "city",
+     "rol": "metin"
+    },
+    "country": {
+     "hedef": "country",
+     "rol": "metin"
+    }
+   }
+  },
+  "bolum_aday.csv": {
+   "tur": "bolum_aday",
+   "ayirac": ";",
+   "model": "aday",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kodlar": {
+     "hedef": "kodlar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "hepsi_pasif": {
+     "hedef": "hepsi_pasif",
+     "rol": "mantik"
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "bolum_kayit.csv": {
+   "tur": "bolum_kayit",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "fabrika_aday.csv": {
+   "tur": "fabrika_aday",
+   "ayirac": ";",
+   "model": "aday",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kodlar": {
+     "hedef": "kodlar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "hepsi_pasif": {
+     "hedef": "hepsi_pasif",
+     "rol": "mantik"
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "fabrika_kayit.csv": {
+   "tur": "fabrika_kayit",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    },
+    "divisnr": {
+     "hedef": "divisnr",
+     "rol": "tamsayi"
+    }
+   }
+  },
+  "ambar_aday.csv": {
+   "tur": "ambar_aday",
+   "ayirac": ";",
+   "model": "aday",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kodlar": {
+     "hedef": "kodlar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "hepsi_pasif": {
+     "hedef": "hepsi_pasif",
+     "rol": "mantik"
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "ambar_kayit.csv": {
+   "tur": "ambar_kayit",
+   "ayirac": ";",
+   "model": "kayit",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    },
+    "divisnr": {
+     "hedef": "divisnr",
+     "rol": "tamsayi"
+    },
+    "factnr": {
+     "hedef": "factnr",
+     "rol": "tamsayi"
+    }
+   }
+  },
+  "doviz_aday.csv": {
+   "tur": "doviz_aday",
+   "ayirac": ";",
+   "model": "yoksay",
+   "opsiyonel": true,
+   "anahtar": [
+    "aday_ref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firma_sayisi": {
+     "hedef": "firma_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "kodlar": {
+     "hedef": "kodlar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "hepsi_pasif": {
+     "hedef": "hepsi_pasif",
+     "rol": "mantik"
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    }
+   }
+  },
+  "doviz_inceleme_adaylari.csv": {
+   "tur": "doviz_inceleme_adaylari",
+   "ayirac": ";",
+   "model": "yoksay",
+   "opsiyonel": true,
+   "anahtar": [
+    "neden_kodu"
+   ],
+   "kolonlar": {
+    "neden_kodu": {
+     "hedef": "neden_kodu",
+     "rol": "enum",
+     "degerler": [
+      "ayni_ad_farkli_kimlik",
+      "ayni_ad_kimliksiz_kart",
+      "ayni_kimlik_farkli_unvan",
+      "ayni_iban_farkli_taraf",
+      "benzer_unvan",
+      "ayni_kod_farkli_ad",
+      "ayni_ad_farkli_kod",
+      "benzer_ad",
+      "ayni_uretici_kodu",
+      "ayni_barkod"
+     ]
+    },
+    "neden": {
+     "hedef": "neden",
+     "rol": "metin"
+    },
+    "deger": {
+     "hedef": "deger",
+     "rol": "metin"
+    },
+    "deger_2": {
+     "hedef": "deger_2",
+     "rol": "metin"
+    },
+    "benzerlik": {
+     "hedef": "benzerlik",
+     "rol": "ondalik"
+    },
+    "farkli_sayisi": {
+     "hedef": "farkli_sayisi",
+     "rol": "tamsayi"
+    },
+    "kayit_sayisi": {
+     "hedef": "kayit_sayisi",
+     "rol": "tamsayi"
+    },
+    "firmalar": {
+     "hedef": "firmalar",
+     "rol": "liste",
+     "ayrac": ","
+    },
+    "ornekler": {
+     "hedef": "ornekler",
+     "rol": "metin"
+    },
+    "kod_bolum_sayisi": {
+     "hedef": "kod_bolum_sayisi",
+     "rol": "tamsayi"
+    }
+   }
+  },
+  "doviz_kayit.csv": {
+   "tur": "doviz_kayit",
+   "ayirac": ";",
+   "model": "yoksay",
+   "opsiyonel": true,
+   "anahtar": [
+    "firma_no",
+    "logo_logicalref"
+   ],
+   "kolonlar": {
+    "aday_anahtari": {
+     "hedef": "aday_ref",
+     "rol": "belirtec",
+     "alan": "aday_ref"
+    },
+    "firma_no": {
+     "hedef": "firma_no",
+     "rol": "metin"
+    },
+    "logo_logicalref": {
+     "hedef": "logo_logicalref",
+     "rol": "tamsayi"
+    },
+    "kod": {
+     "hedef": "kod",
+     "rol": "kod"
+    },
+    "ad": {
+     "hedef": "ad",
+     "rol": "metin"
+    },
+    "status": {
+     "hedef": "status",
+     "rol": "enum",
+     "degerler": [
+      "AKTIF",
+      "PASIF"
+     ]
+    },
+    "ikincil_kod": {
+     "hedef": "ikincil_kod",
+     "rol": "kod"
+    },
+    "curtype": {
+     "hedef": "curtype",
+     "rol": "tamsayi"
+    }
+   }
+  }
+ }
+}

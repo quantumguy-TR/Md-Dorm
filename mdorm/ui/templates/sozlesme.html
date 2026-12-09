@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Sözleşme {{ contract_id }}{% endblock %}
+{% block body %}
+<section class="card">
+  <h1>Sözleşme belgesi</h1>
+  <p>Öneriler <strong>ONERI</strong> durumundadır. Kabul, düzeltme veya ret denetim izine yazılır. Hukuki görüş değildir.</p>
+  <form method="post" action="/sozlesmeler/{{ contract_id }}/belge" enctype="multipart/form-data">
+    <label>PDF <input type="file" name="dosya" accept="application/pdf" required></label>
+    <label>Sınıf
+      <select name="veri_sinifi">
+        <option>TICARI</option>
+        <option>KISISEL</option>
+      </select>
+    </label>
+    <button type="submit">Yükle</button>
+  </form>
+  {% for belge in belgeler %}
+  <form method="post" action="/sozlesmeler/{{ contract_id }}/ayristir">
+    <input type="hidden" name="belge" value="{{ belge.id }}">
+    <button type="submit">Ayrıştır · {{ belge.sha256[:12] }} · {{ belge.ocr_status }}</button>
+  </form>
+  {% endfor %}
+</section>
+<div class="split">
+  <section class="card">
+    {% if belgeler %}
+    <iframe id="pdf" title="Sözleşme PDF" data-src="/v1/sozlesmeler/belgeler/{{ belgeler[0].id }}/pdf" src="/v1/sozlesmeler/belgeler/{{ belgeler[0].id }}/pdf"></iframe>
+    {% else %}
+    <p>PDF yok.</p>
+    {% endif %}
+    <h2>Maddeler</h2>
+    <ul>
+      {% for madde in maddeler %}
+      <li>
+        <button type="button" data-sayfa="{{ madde.page_no }}">{{ madde.label }}</button>
+        <span>{% if madde.library_code %}{{ madde.library_code }} · {% endif %}{{ madde.confidence }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  <aside class="card">
+    <h2>Alan önerileri</h2>
+    {% for oneri in oneriler %}
+    <article>
+      <h3>{{ oneri.screen_label or oneri.field_code }}</h3>
+      <p>{{ oneri.masked_value }} · güven {{ oneri.confidence }} · sayfa {{ oneri.page_no }} · {{ oneri.durum }}</p>
+      <p>{{ oneri.dogrulama }} · {{ oneri.clm_product or "SECILMEDI" }}</p>
+      {% if oneri.durum == "ONERI" %}
+      <form method="post" action="/sozlesmeler/oneri/{{ oneri.id }}">
+        <input type="hidden" name="contract_id" value="{{ contract_id }}">
+        <select name="karar_deger">
+          <option>KABUL</option>
+          <option>DUZELTME</option>
+          <option>RED</option>
+        </select>
+        <input name="deger" placeholder="Düzeltme değeri">
+        <button type="submit">İşle</button>
+      </form>
+      {% endif %}
+    </article>
+    {% else %}
+    <p>Öneri yok. Önce ayrıştırın.</p>
+    {% endfor %}
+  </aside>
+</div>
+<script>
+  const frame = document.getElementById("pdf");
+  document.querySelectorAll("[data-sayfa]").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (!frame) return;
+      frame.src = frame.dataset.src + "#page=" + button.dataset.sayfa;
+    });
+  });
+</script>
+{% endblock %}

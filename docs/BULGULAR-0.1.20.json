@@ -1,0 +1,30 @@
+{
+  "surum": "0.1.20.dev0",
+  "kabul_iddiasi": false,
+  "dagitim": "KAPALI",
+  "neden": "0.1.19 incelemesi 136 testi geçirdi. O06 açık kaldı. Windows provası ilerletilmedi. Bu oturum Windows PowerShell çalıştırmadı.",
+  "pytest": {"gecti": 136, "kaldi": 0},
+  "hedef_erisildi": false,
+  "windows_yeni_akis_provasi": false,
+  "windows_powershell_bu_oturumda": false,
+  "onceki_0111_prova_bu_akis_degil": true,
+  "bulgular": [
+    {
+      "id": "O06",
+      "durum": "KAPANDI_KOD",
+      "kok_neden": "02_grant_app.sql kopya adı tutmayınca RETURN yalnız DO bloğundan çıkıyordu. Dosyanın sonraki GRANT satırları mdorm_dev tablolarında çalışıyor, party ACL değişiyor ve mdorm_app INSERT alıyordu. Goc ön kontrolü dosyayı tek başına fail-closed yapmıyordu. ON_ERROR_STOP kapalıysa hata sonrası satırlar da sürüyordu.",
+      "yama": "Dosya önce \\set ON_ERROR_STOP on çalıştırır. Yetkinin tamamı tek DO deyimindedir ve açık mdorm_grant_database değeri current_database() ile tam mdorm_restore_ adına eşit değilse RAISE ile biter. Yanlış hedefte CONNECT, şema, tablo veya varsayılan ACL yazılmaz. Goc ayrı CONNECT cümlesi çalıştırmaz; dosyayı yalnız planın seçtiği kopyada açar.",
+      "regresyon": "tests/test_migration_session.py::test_secilen_kopyada_app_connect_kaynak_acl_ayni",
+      "kalan_kapi": "Windows API, yaşam döngüsü, yol negatifleri ve geri alma duruyor."
+    }
+  ],
+  "korunan": [
+    "WIN017 kaynak URI retarget",
+    "aynı Alembic oturumu ve O05 tanık",
+    "ayrı runtime ve PG kökü",
+    "dar rol ve sırlar",
+    "API-only durdurma",
+    "A09_ACIK",
+    "0008 row_hash"
+  ]
+}

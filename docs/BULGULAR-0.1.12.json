@@ -1,0 +1,40 @@
+{
+  "surum": "0.1.12.dev0",
+  "kabul_iddiasi": false,
+  "dagitim": "KAPALI",
+  "neden": "0.1.11 kopya provası geçti. Canlı geçiş planı dört operasyon engeli gösterdi. 0.1.12 onları kodda kapatır. Yeni akışın Windows provası ve canlı yükseltme onayı yoktur.",
+  "pytest": {"gecti": 124, "kaldi": 0},
+  "hedef_erisildi": false,
+  "windows_yeni_akis_provasi": false,
+  "bulgular": [
+    {
+      "id": "U01",
+      "durum": "KAPANDI_KOD",
+      "yama": "Baslat-MDORM çalışan proje kümesinde pg_ctl start çağırmaz. Kapalı kümede yalnız o pgdata başlar.",
+      "regresyon": "tests/test_cutover.py::test_calisan_kume_yeniden_baslamaz",
+      "kalan_kapi": "Çalışan 0.1.3 kümesi bu oturumda başlatılmadı."
+    },
+    {
+      "id": "U02",
+      "durum": "KAPANDI_KOD",
+      "yama": "Venv başlatıcısının taban Python çocuğu komut, ebeveyn ve daha yeni FILETIME ile seçilir. Başka Program Files süreçleri, cmd ve PostgreSQL seçilmez.",
+      "regresyon": "tests/test_cutover.py::test_venv_taban_yorumlayici_legacy_gecis",
+      "kalan_kapi": "Normal venv ile gerçek Windows start-stop provası yok. 10676 ve 2672 sabit istisna değildir."
+    },
+    {
+      "id": "U03",
+      "durum": "KAPANDI_KOD",
+      "yama": "PostgreSQL durdurma -IncludePostgres ister. app.started yoksa otomatik durdurma kapalıdır. -LegacyTransition kanıt ve ikinci FILETIME okuması olmadan kimseyi durdurmaz. app.started üretilmez.",
+      "regresyon": "tests/test_cutover.py::test_filetime_ikinci_okuma ve legacy plan",
+      "kalan_kapi": "Canlı API durdurulmadı."
+    },
+    {
+      "id": "U04",
+      "durum": "KAPANDI_KOD",
+      "yama": "Klon grant yalnız mdorm_restore_ adına gider. Kaplama eklenen ve değişen dosyaları envantere yazar. Yazım sonrası geri dönüş kayıpsız sayılmaz.",
+      "regresyon": "tests/test_cutover.py::test_klon_grant_canli_ada_yazmaz",
+      "kalan_kapi": "Canlı klon ve kaplama bu oturumda yapılmadı."
+    }
+  ],
+  "korunan": ["A09_ACIK", "0008 row_hash", "port 8000", "PID 3884"]
+}

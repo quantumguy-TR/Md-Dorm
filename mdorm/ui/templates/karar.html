@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Karar{% endblock %}
+{% block body %}
+<h1>Karar dene</h1>
+<form class="card" method="post" action="/karar">
+  <input type="hidden" name="csrf" value="{{ principal.csrf }}">
+  <input type="hidden" name="idem" value="{{ idem }}">
+  <label>Karar anahtarı</label>
+  <input name="decision_key" value="PARTY_GIRIS">
+  <label>İşlem referansı</label>
+  <input name="transaction_ref" value="SENTETIK-001">
+  <label>Girdi alanı</label>
+  <input name="field" value="mukerrer_resmi_kimlik">
+  <label>Değer</label>
+  <select name="value"><option value="true">doğru</option><option value="false">yanlış</option><option value="">eksik</option></select>
+  <label>Firma</label>
+  <input name="firma" value="">
+  <label>Sektör</label>
+  <input name="sektor" value="">
+  <div class="row"><button type="submit">Karar ver ve izle</button></div>
+</form>
+{% if sonuc %}
+<section class="panel">
+  <h2><span class="chip">{{ sonuc.outcome }}</span> kip {{ sonuc.effective_mode }}</h2>
+  <p>{{ sonuc.uygulama_notu }}</p>
+  <p>Kural seti {{ sonuc.ruleset_version }} · iz {{ sonuc.decision_id }}</p>
+  <p>{{ sonuc.data_trust.mesaj }}</p>
+  {% for f in sonuc.fired %}
+  <p>{{ f.rule_id }} v{{ f.version }} · {{ f.outcome }} · {{ f.reason }}</p>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

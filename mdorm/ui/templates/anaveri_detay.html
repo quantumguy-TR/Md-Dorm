@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ oge }} · MDORM{% endblock %}
+{% block body %}
+<p><a href="/anaveri/{{ sira }}/{{ indeks }}">Listeye dön</a></p>
+<h1>{{ oge }} <span class="chip warn">SENTETİK</span></h1>
+<table>
+  <tbody>
+  {% for anahtar, deger in govde.items() %}
+    {% if anahtar != 'kimlikler' %}
+    <tr><th>{{ anahtar }}</th><td>{{ deger }}</td></tr>
+    {% endif %}
+  {% endfor %}
+  </tbody>
+</table>
+{% if govde.kimlikler %}
+<h2>Kimlik</h2>
+<table>
+  <thead><tr><th>Tür</th><th>Değer</th></tr></thead>
+  <tbody>
+  {% for kimlik in govde.kimlikler %}
+    <tr><td>{{ kimlik.id_type }}</td><td>{{ kimlik.id_value }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

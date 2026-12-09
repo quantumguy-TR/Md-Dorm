@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Sözleşmeler{% endblock %}
+{% block body %}
+<section class="card">
+  <h1>Sözleşme kartları</h1>
+  <p>PDF alımı ve madde önerisi taslaktır. Alanlar kendiliğinden kesinleşmez. CLM ürünü seçilmedi.</p>
+  {% if kartlar %}
+  <ul>
+    {% for kart in kartlar %}
+    <li><a href="/sozlesmeler/{{ kart.id }}">{{ kart.code }}</a> · {{ kart.type_code }} · {{ kart.status }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Gösterilecek kart yok.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Alanlar · MDORM{% endblock %}
+{% block body %}
+<h1>Ürün, organizasyon ve lokasyon</h1>
+<p>SKU, temel ürün kodu ile ambalaj kodunun ayırıcısız birleşimidir. 67b temizlik listesi ve 12b JVO şablonu olmadığı için katalog yüklenmez. Boş Logo kodu yazılmaz.</p>
+{% if principal and principal.can_read_business() %}
+<form method="post" action="/alanlar/sku">
+  <input type="hidden" name="csrf" value="{{ principal.csrf }}">
+  <input type="hidden" name="idem" value="{{ idem }}">
+  <label>Temel ürün kodu <input name="product_code" required></label>
+  <label>Ambalaj kodu <input name="packaging_code" required></label>
+  <label>Başlık <input name="title" required></label>
+  <label>Firma <input name="firma" value="702" required></label>
+  <label>Sektör <input name="sektor" value="04" required></label>
+  <label>Geçerlilik <input name="valid_from" type="date" value="2026-01-01" required></label>
+  <button type="submit">SKU türet</button>
+</form>
+<table>
+  <caption>Türetilen SKU</caption>
+  <thead><tr><th>SKU</th><th>Ürün</th><th>Ambalaj</th><th>Başlık</th></tr></thead>
+  <tbody>
+  {% for item in urunler %}
+    <tr><td>{{ item.sku }}</td><td>{{ item.product_code }}</td><td>{{ item.packaging_code }}</td><td>{{ item.title }}</td></tr>
+  {% else %}
+    <tr><td colspan="4">Henüz SKU yok.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<table>
+  <caption>Organizasyon birimleri</caption>
+  <thead><tr><th>Kod</th><th>Başlık</th><th>Durum</th></tr></thead>
+  <tbody>
+  {% for item in birimler %}
+    <tr><td>{{ item.code }}</td><td>{{ item.title }}</td><td>{{ item.status }}</td></tr>
+  {% else %}
+    <tr><td colspan="3">Birim yok. JVO satırı üretilmedi.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<table>
+  <caption>Lokasyonlar</caption>
+  <thead><tr><th>Kod</th><th>İl</th><th>İlçe</th></tr></thead>
+  <tbody>
+  {% for item in lokasyonlar %}
+    <tr><td>{{ item.code }}</td><td>{{ item.city }}</td><td>{{ item.district }}</td></tr>
+  {% else %}
+    <tr><td colspan="3">Lokasyon yok.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Bu pozisyon iş verisini görmez.</p>
+{% endif %}
+{% endblock %}

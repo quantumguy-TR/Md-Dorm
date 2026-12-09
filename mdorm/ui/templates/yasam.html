@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Yaşam döngüsü · MDORM{% endblock %}
+{% block body %}
+<h1>Saklama, imha ve dış doğrulama</h1>
+<p>Yasal süre kodda yoktur. Gün sayısı bu formda açıkça yazılır. MERSİS, GİB ve KPS canlı kanalları kapalıdır. Eşleşmeyen kimlik doğrulanamadı döner.</p>
+<form method="post" action="/yasam/saklama">
+  <input type="hidden" name="csrf" value="{{ principal.csrf }}">
+  <input type="hidden" name="idem" value="{{ saklama_idem }}">
+  <label>Veri sınıfı
+    <select name="data_class"><option>IC</option><option>KISISEL</option><option>GIZLI</option><option>ACIK</option></select>
+  </label>
+  <label>Süre (gün) <input name="period_days" required></label>
+  <label>Not <input name="note" value="Operatörün yazdığı süre. Varsayılan değil." required></label>
+  <button type="submit">Saklama kuralını yaz</button>
+</form>
+<form method="post" action="/yasam/dogrula">
+  <input type="hidden" name="csrf" value="{{ principal.csrf }}">
+  <input type="hidden" name="idem" value="{{ dogrula_idem }}">
+  <label>Kaynak
+    <select name="source"><option>MERSIS</option><option>GIB</option><option>KPS</option></select>
+  </label>
+  <label>Kimlik türü <input name="id_type" value="VKN" required></label>
+  <label>Değer <input name="id_value" required></label>
+  <button type="submit">Örnek fixtürde ara</button>
+</form>
+{% if sonuc %}
+<p>Sonuç: {{ sonuc.sonuc }}. Canlı çağrı: {{ sonuc.canli }}. Örnek: {{ sonuc.ornek }}.</p>
+{% endif %}
+{% endblock %}

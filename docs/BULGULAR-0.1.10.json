@@ -1,0 +1,29 @@
+{
+  "surum": "0.1.10.dev0",
+  "kabul_iddiasi": false,
+  "dagitim": "KAPALI",
+  "neden": "0.1.9 kod kapısı engel bildirmemişti. Windows kopya ön kontrolü createdb yetkisinde durdu. 0.1.10 o adımı düzeltir. Windows prova ve bağımsız yeniden okuma yoktur.",
+  "pytest": {"gecti": 111, "kaldi": 0},
+  "hedef_erisildi": false,
+  "windows_kopya_provasi": false,
+  "windows_reparse_83_surec": false,
+  "degisiklik": [
+    {
+      "id": "W-01",
+      "kaynak": "Windows ön kontrol, GeriYukle-Kopya.ps1 createdb -U mdorm_owner",
+      "kok": "mdorm_owner kasıtlı olarak NOCREATEDB ve NOSUPERUSER. Kopya bu rolle açılamaz.",
+      "yama": "mdorm/restore_copy.py planı ve GeriYukle-Kopya.ps1. Yalnız 127.0.0.1 proje pgdata kümesinde mdorm_bootstrap CREATE DATABASE çalıştırır, uzantıyı açar, sonra pg_restore mdorm_owner ile kopyaya yapılır. ALTER ROLE yok.",
+      "regresyon": "tests/test_restore_copy.py",
+      "kalan_kapi": "Gerçek Windows geri yükleme bu pakette çalıştırılmadı."
+    },
+    {
+      "id": "T-01",
+      "kaynak": "0.1.9 incelemesi test_f09 mutlak /workspace yolu",
+      "kok": "Arşiv başka kökte açılınca test orada olmayan yolu okuyordu.",
+      "yama": "Yol test dosyasının üstündeki deploy/windows dizinidir. Dosya yoksa test kalır.",
+      "regresyon": "tests/test_review.py::test_f09_kardes_onek_gecmez",
+      "kalan_kapi": "Windows reparse ve 8.3 disk provası yok."
+    }
+  ],
+  "korunan": ["A09_ACIK imha kapalı", "0008 eski row_hash korunur", "onay kapsamı", "SIEM port reddi"]
+}

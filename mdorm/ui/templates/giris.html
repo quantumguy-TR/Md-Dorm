@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Giriş · MDORM{% endblock %}
+{% block body %}
+<h1>MDORM girişi</h1>
+<p class="muted">Şirket ağındaki tarayıcı yerel kullanıcı ve parola ile girer. Entra bağlantısı bu pakette yoktur.</p>
+<form class="card" method="post" action="/giris/parola">
+  <label for="username">Kullanıcı</label>
+  <input id="username" name="username" autocomplete="username" required>
+  <label for="password">Parola</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+  <div class="row"><button type="submit">Giriş</button></div>
+</form>
+{% if kapali %}
+<p class="muted">Sentetik pozisyon girişi kapalı.</p>
+{% else %}
+<h2>Pozisyonla girin</h2>
+<p class="muted">Bu ikinci yol yalnız açık sentetik DEV bayrağında ve geri döngü adresinde çalışır.</p>
+<form class="card" method="post" action="/giris">
+  <label for="position_code">Pozisyon</label>
+  <select id="position_code" name="position_code">
+    {% for p in pozisyonlar %}
+    <option value="{{ p.position_code }}">{{ p.position_title }} · {{ p.position_code }}</option>
+    {% endfor %}
+  </select>
+  <div class="row"><button type="submit">Bu pozisyonla devam et</button></div>
+</form>
+{% endif %}
+{% endblock %}

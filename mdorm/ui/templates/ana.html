@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Görevler · MDORM{% endblock %}
+{% block body %}
+<h1>Bugün duran iş</h1>
+<p class="muted">{{ principal.position_title }} · {{ principal.position_code }}</p>
+<div class="grid">
+  <section class="card">
+    <h2>Bekleyen onay</h2>
+    <p>{{ bekleyen }} görev</p>
+    <a class="button" href="/onay">Kuyruğu aç</a>
+  </section>
+  <section class="card">
+    <h2>Parametresiz konular</h2>
+    <ul>
+      {% for p in parametreler %}
+      <li>{{ p.code }} {% if p.bos %}<span class="chip bad">yapılandırılmadı</span>{% else %}<span class="chip ok">değer var</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="card">
+    <h2>Eksik ek</h2>
+    <p>{{ ek_sayisi }} girdi bu pakette yok. Değer uydurulmadı.</p>
+    <a class="button ghost" href="/bosluklar">Liste</a>
+  </section>
+</div>
+{% endblock %}

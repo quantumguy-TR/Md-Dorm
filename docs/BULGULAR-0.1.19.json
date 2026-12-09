@@ -1,0 +1,30 @@
+{
+  "surum": "0.1.19.dev0",
+  "kabul_iddiasi": false,
+  "dagitim": "KAPALI",
+  "neden": "0.1.18 klon head geçti. Gerçek mdorm_app seçilen kopyaya CONNECT alamadı. Bu oturum Windows PowerShell çalıştırmadı.",
+  "pytest": {"gecti": 136, "kaldi": 0},
+  "hedef_erisildi": false,
+  "windows_yeni_akis_provasi": false,
+  "windows_powershell_bu_oturumda": false,
+  "onceki_0111_prova_bu_akis_degil": true,
+  "bulgular": [
+    {
+      "id": "WIN018-CLONE-APP-CONNECT",
+      "durum": "KAPANDI_KOD",
+      "kok_neden": "GeriYukle PUBLIC CONNECT'i kaldırıp CONNECT ve TEMP'i yalnız mdorm_owner'a veriyor. 02_grant_app.sql şema ve tablo haklarını veriyor, veritabanı CONNECT vermiyordu. Goc bu dosyayı seçilen kopyada çalıştırınca mdorm_app FATAL permission denied aldı.",
+      "yama": "plan_clone_app_connect yalnız canlı oturumu eşleşen mdorm_restore_ adına GRANT CONNECT üretir. TEMP, PUBLIC, ALTER ROLE ve mdorm_dev yoktur. Goc bu ifadeyi sahip olarak seçilen kopyada çalıştırır, ardından tablo grant dosyasını gene yalnız o kopyada çalıştırır. Dosyanın ilk adımı da kopya adını doğrulamadan CONNECT yazmaz. Yanlış hedefte SQL yoktur.",
+      "regresyon": "tests/test_migration_session.py::test_secilen_kopyada_app_connect_kaynak_acl_ayni",
+      "kalan_kapi": "Windows'ta aday API, yaşam döngüsü, yol negatifleri ve geri alma bu sürüm için koşulmadı."
+    }
+  ],
+  "korunan": [
+    "O05 tanık kimliği",
+    "WIN017 kaynak URI retarget",
+    "ayrı runtime ve PG kökü",
+    "A09_ACIK",
+    "0008 row_hash",
+    "PUBLIC kapalı",
+    "dar rol bayrakları"
+  ]
+}

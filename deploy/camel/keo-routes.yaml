@@ -1,0 +1,25 @@
+# Sözleşme paketi. Camel çalıştırılmaz. Java, Erlang ve Docker bu paketle kurulmaz.
+# Windows hedef kapısı ayrıdır ve kapalıdır.
+routes:
+  - id: KEO-01
+    from: synthetic:logo.read
+    to: mdorm.inbox
+    readonly: true
+    dlq: mdorm.dlq
+    credentials: null
+    windowsHost: false
+    camelRuntime: false
+  - id: KEO-06
+    from: mdorm.outbox
+    to: synthetic:subscriber
+    readonly: true
+    dlq: mdorm.dlq
+    credentials: null
+    windowsHost: false
+    camelRuntime: false
+gates:
+  java: KURULMADI
+  erlang: KURULMADI
+  docker: KURULMADI
+  windowsHost: YAPILMADI
+  camelRuntime: CALISTIRILMADI

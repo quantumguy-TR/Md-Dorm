@@ -1,0 +1,30 @@
+{
+  "surum": "0.1.18.dev0",
+  "kabul_iddiasi": false,
+  "dagitim": "KAPALI",
+  "neden": "0.1.17 kod kapısı geçti. Windows klon göçü retarget sırası yüzünden tanık kurulmadan durdu. Bu oturum Windows PowerShell çalıştırmadı.",
+  "pytest": {"gecti": 134, "kaldi": 0},
+  "hedef_erisildi": false,
+  "windows_yeni_akis_provasi": false,
+  "windows_powershell_bu_oturumda": false,
+  "onceki_0111_prova_bu_akis_degil": true,
+  "bulgular": [
+    {
+      "id": "WIN017-RETARGET-ORDER",
+      "durum": "KAPANDI_KOD",
+      "kok_neden": "Goc değişmeyen PgRoot sırındaki mdorm_dev sahip URI'sini, psql ile açtığı mdorm_restore_ oturumuyla plan_migration_connection içinde karşılaştırıyordu. Retarget yalnız plan başarılıysa çalıştığı için geçerli klon göçü TOCTOU sanılıp tanık ve DDL'den önce kapanıyordu.",
+      "yama": "Ham kaynak URI önce sorgu, konak, port ve kimlik için doğrulanır. Klon kipinde yalnız veritabanı adı seçilen kopyaya çevrilir; konak, port, kullanıcı ve parola değişirse reddedilir. Eşitlik etkin kopya adresi ile canlı oturuma bakar. Kaynak dosya yazılmaz. Doğrudan owner_url hâlâ oturumla birebir olmalıdır. Aynı Alembic oturumunda veritabanı, adres, port ve tanık kimliği durur.",
+      "regresyon": "tests/test_migration_session.py::test_kaynak_mdorm_dev_yalniz_kopyayi_head_yapar",
+      "kalan_kapi": "Windows'ta head, tanık, API, durdurma, negatifler ve geri alma bu sürüm için koşulmadı. Kopya raporda 0003_etki olarak kaldı."
+    }
+  ],
+  "korunan": [
+    "O05 tanık kimliği",
+    "ayrı runtime ve PG kökü",
+    "A09_ACIK",
+    "0008 row_hash",
+    "URI sorgu reddi",
+    "FILETIME ve API-only durdurma",
+    "PgRoot sır dosyası"
+  ]
+}

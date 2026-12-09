@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Altın kayıt önerisi{% endblock %}
+{% block body %}
+<h1>Altın kayıt öner</h1>
+<p class="muted">Kayıt taslak talep olarak açılır ve ayrı pozisyon onaylar. Siz kendi talebinizi onaylayamazsınız.</p>
+<form class="card" method="post" action="/araclar/kimlik">
+  <input type="hidden" name="csrf" value="{{ principal.csrf }}">
+  <label>Sentetik kimlik üret</label>
+  <div class="row">
+    <select name="tur"><option>VKN</option><option>TCKN</option></select>
+    <button class="ghost" type="submit">Üret ve forma dön</button>
+  </div>
+</form>
+<form class="card" method="post" action="/partiler/yeni">
+  <input type="hidden" name="csrf" value="{{ principal.csrf }}">
+  <input type="hidden" name="idem" value="{{ idem }}">
+  <label for="title_raw">Unvan</label>
+  <input id="title_raw" name="title_raw" required value="Sentetik Tuz Sanayi ve Ticaret Limited Şirketi">
+  <label for="party_type">Tür</label>
+  <select id="party_type" name="party_type"><option value="TUZEL">Tüzel</option><option value="GERCEK">Gerçek</option></select>
+  <label for="id_type">Kimlik türü</label>
+  <select id="id_type" name="id_type"><option>VKN</option><option>TCKN</option><option>MERSIS</option><option>YABANCI_VERGI</option></select>
+  <label for="id_value">Kimlik değeri</label>
+  <input id="id_value" name="id_value" required value="{{ onerilen }}">
+  <label for="country">Ülke</label>
+  <input id="country" name="country" value="TR" maxlength="2">
+  <label for="data_class">Veri sınıfı</label>
+  <select id="data_class" name="data_class"><option>IC</option><option>ACIK</option><option>GIZLI</option><option>KISISEL</option></select>
+  <label for="firma">Firma</label>
+  <select id="firma" name="firma">{% for f in firmalar %}<option value="{{ f.firma_no }}">{{ f.firma_no }} · {{ f.title }}</option>{% endfor %}</select>
+  <label for="sektor">Sektör</label>
+  <select id="sektor" name="sektor">{% for s in sektorler %}<option value="{{ s.code }}" {% if s.code == '04' %}selected{% endif %}>{{ s.code }} · {{ s.name }}{% if s.confirmation != 'TASARIM_PAKETI' %} ({{ s.confirmation }}){% endif %}</option>{% endfor %}</select>
+  <label for="valid_from">Geçerlilik başlangıcı</label>
+  <input id="valid_from" name="valid_from" type="date" value="2026-11-08" required>
+  <label for="change_type">Değişiklik tipi</label>
+  <select id="change_type" name="change_type"><option value="2" selected>Tip 2 alan sahibi</option><option value="1">Tip 1 konsey, komite, icra</option><option value="3">Tip 3 rutin kart</option></select>
+  <label for="channel">Talep kanalı</label>
+  <select id="channel" name="channel"><option>UYGULAMA</option><option>YAZILI_TALEP</option><option>API</option></select>
+  <div class="row"><button type="submit">Onaya gönder</button></div>
+</form>
+{% endblock %}

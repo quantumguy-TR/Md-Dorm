@@ -1,0 +1,49 @@
+{
+  "surum": "0.1.28.dev0",
+  "kabul_iddiasi": false,
+  "uretim": false,
+  "uat": false,
+  "madde_86_kabul": false,
+  "dagitim": "KAPALI",
+  "taban": "0.1.27.dev0",
+  "goc": "0009_sozlesme_taslak",
+  "kaynak_taksonomi_sha256": "1da6f4ad53e3aa99937740440fbb0a8507a5c8ed6fc2ee26651c2dcb45773fcf",
+  "pytest_bu_konak": {
+    "gecti": 148,
+    "kaldi": 1,
+    "atlandi": 3,
+    "toplam": 152,
+    "kalan_neden": "tests/test_rabbit_lab.py rabbitmq-server yok, AMQPConnectionError",
+    "atlanan_neden": "PowerShell yok. test_launch_port, test_pinned_pipeline, test_stamp_bridge. Geçti sayılmaz."
+  },
+  "windows_powershell_51_bu_oturumda": false,
+  "windows_0_1_27_yeniden_kosuldu": false,
+  "hedef_erisildi": false,
+  "canli_yukseltme": false,
+  "kodda_var": [
+    "0009 eklemeli göç",
+    "company_party_id ve library_code",
+    "temsil, iptal ekleme kaydı, malzeme kodu",
+    "değişmez imza anı",
+    "yetki şirketi eşleşmesi",
+    "kimlik durumu gözlem kaydından",
+    "28 tür, 67 madde, 786 matris, kaynak SHA",
+    "REVIEW madde uyarısı ve taraf rolü kontrolü",
+    "kapalı sağlayıcı, sentetik MATCH resmi kanıt değil",
+    "Nexus yazmaz, CLM uygulanmaz"
+  ],
+  "kodda_yok": [
+    "resmi MERSİS MERNİS taşıması",
+    "seçilmiş CLM ürünü",
+    "malzeme kodu SKU bağı",
+    "e-imza geçerliliği",
+    "canlı Nexus okuması",
+    "olay haritasının etkinleştirilmesi",
+    "MERSİS biçim kontrolü"
+  ],
+  "oneri": [
+    "18726 kapatma Windows operatör adımıdır ve bu oturumda çalıştırılmaz",
+    "0.1.28 ayrı inceleme ve Windows provası olmadan kurulmuş sayılmaz",
+    "matris satırları hukuk onayı olmadan zorunlu madde hükmü değildir"
+  ]
+}

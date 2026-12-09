@@ -1,0 +1,274 @@
+{
+  "kabul_iddiasi": false,
+  "maddeler": [
+    {
+      "id": "MDM-F-001",
+      "sinif": "kismi",
+      "not": "Party çekirdeği var. Kod yazmadan öznitelik ekleme yok; alan kartı ekte yok."
+    },
+    {
+      "id": "MDM-F-002",
+      "sinif": "davranis_test_edildi",
+      "not": "Sentetik tüzel ve gerçek kişi altın kaydı, dört gözle AKTIF olur."
+    },
+    {
+      "id": "MDM-F-003",
+      "sinif": "kismi",
+      "not": "Şirket bağlantısı tablosu var; Logo LOGICALREF göçü yok."
+    },
+    {
+      "id": "MDM-F-004",
+      "sinif": "davranis_test_edildi",
+      "not": "Segment ve kredi eşiği API'den yazılır. NaN ve geçersiz sayı 422 döner. Alan yoksa kayıtlı değer durur.",
+      "test": "tests/test_ilerleme_127.py::test_kredi_esigi_api"
+    },
+    {
+      "id": "MDM-F-005",
+      "sinif": "kismi",
+      "not": "SKU, müşteri ambalajı ve GTIN sağlama hanesi test edildi. GS1 şirket öneki katalog_yok; önek verilmezse atama kapalı."
+    },
+    {
+      "id": "MDM-F-006",
+      "sinif": "kismi",
+      "not": "Seviye kuralı ve ürüne seviye 4 ataması test edildi. Hazır kategori ağacı katalog_yok."
+    },
+    {
+      "id": "MDM-F-007",
+      "sinif": "kismi",
+      "not": "UN biçimi ve katalogdaki sınıf kaydı test edildi. Sınıf listesi katalog_yok; uydurulmadı."
+    },
+    {
+      "id": "MDM-F-008",
+      "sinif": "kismi",
+      "not": "ORG dört eksen kaydı test edildi. 12b JVO yüklemesi yok."
+    },
+    {
+      "id": "MDM-F-009",
+      "sinif": "kismi",
+      "not": "Öncül/ardıl ve zaman noktası test edildi. JVO yüklemesi katalog_yok."
+    },
+    {
+      "id": "MDM-F-010",
+      "sinif": "davranis_test_edildi",
+      "not": "Hesap kodu çözümü ve sektör listesi. NACE ve diğer listeler yok."
+    },
+    {
+      "id": "MDM-F-011",
+      "sinif": "kismi",
+      "not": "UNIQUE birden fazla eşleşmede FIRST'e indirgenmez. PRIORITY reddedilir. Tam DMN değildir."
+    },
+    {
+      "id": "MDM-F-012",
+      "sinif": "fail_closed",
+      "not": "Saf fonksiyon ağırlık ve eşik ister. API varsayılan değer yazmaz. Katalog hâlâ boş."
+    },
+    {
+      "id": "MDM-F-013",
+      "sinif": "davranis_test_edildi",
+      "not": "Yazmadan doğrulama var. p95 ölçülmedi."
+    },
+    {
+      "id": "MDM-F-014",
+      "sinif": "kismi",
+      "not": "Skor ve sorun yaşam döngüsü saklanır. SLA süresi katalog_yok. Zamanlanmış görev yazılmaz."
+    },
+    {
+      "id": "MDM-F-015",
+      "sinif": "kismi",
+      "not": "Benzerlik hesaplanır. Eşik verilmezse karar üretilmez. PoC-1 e-fatura listesi yoktur."
+    },
+    {
+      "id": "MDM-F-016",
+      "sinif": "davranis_test_edildi",
+      "not": "Birleştirme dört göz ister. Açan ve onaylayan ayıramaz. Üçüncü ana veri pozisyonu kaynağı yeniden aktif eder."
+    },
+    {
+      "id": "MDM-F-017",
+      "sinif": "davranis_test_edildi",
+      "not": "Tek kapı change_request ve dört göz. Tip 1 ve Tip 3 kapalı."
+    },
+    {
+      "id": "MDM-F-018",
+      "sinif": "kismi",
+      "not": "Kritik bayrak olayı var. Alan kartı olmadığı için küme çıkarılmaz."
+    },
+    {
+      "id": "MDM-F-019",
+      "sinif": "kismi",
+      "not": "Yasak kanal reddedilir. Teyitli etkinleştirmenin ayrı sözleşme metni yok.",
+      "test": "tests/test_milestone.py::test_mdm_f029_iki_kapi_ve_metin_dusunce_onay_duser"
+    },
+    {
+      "id": "MDM-F-020",
+      "sinif": "davranis_test_edildi",
+      "not": "Sürüm anlık görüntüsü ve recorded_at öncesi as_of boş döner."
+    },
+    {
+      "id": "MDM-F-021",
+      "sinif": "davranis_test_edildi",
+      "not": "Durumlar ve silme yasağı."
+    },
+    {
+      "id": "MDM-F-022",
+      "sinif": "kismi",
+      "not": "Başvuru akışı §4.5 cümlesindeki 30 günü kullanır. Fiziksel imha A-09 açıkken fail-closed. Saklama günü katalog_yok."
+    },
+    {
+      "id": "MDM-F-023",
+      "sinif": "kismi",
+      "not": "Dört veri sınıfı saklanır. Maskeleme TCKN için testlidir. Ayrı sınıf maske kataloğu yok.",
+      "test": "tests/test_ilerleme_117.py::test_global_kimlik_sirket_ve_maske"
+    },
+    {
+      "id": "MDM-F-024",
+      "sinif": "davranis_test_edildi",
+      "not": "Unvan araması ve 360 görünüm. Süre ölçülmedi."
+    },
+    {
+      "id": "MDM-F-027",
+      "sinif": "fail_closed",
+      "not": "GET /v1/quality/trust parametre kataloğu yok diye durur."
+    },
+    {
+      "id": "MDM-F-028",
+      "sinif": "kismi",
+      "not": "Çağıranın verdiği Logo kodu saklanır. Boş kod uydurulmaz. 12b şablonu yoktur."
+    },
+    {
+      "id": "MDM-F-029",
+      "sinif": "kismi",
+      "not": "Sözleşme kartı iki kapı testlidir. 42c tür listesi ve 1.844 taslak yok.",
+      "test": "tests/test_milestone.py::test_mdm_f029_iki_kapi_ve_metin_dusunce_onay_duser"
+    },
+    {
+      "id": "MDM-F-030",
+      "sinif": "davranis_test_edildi",
+      "not": "İl, ilçe ve alt adres alanları ayrı saklanır. Koordinat ve UAVT zorunlu tutulmadı."
+    },
+    {
+      "id": "MDM-F-031",
+      "sinif": "davranis_test_edildi",
+      "not": "decide aynı sonucu verir. Yük ölçülmedi. KURAL_YOK, TEMİZ değildir."
+    },
+    {
+      "id": "MDM-F-032",
+      "sinif": "davranis_test_edildi",
+      "not": "Taslak, test, sentetik simülasyon, ayrı onay, yayın, geri alma. Logo 12 ay simülasyonu yoktur."
+    },
+    {
+      "id": "MDM-F-033",
+      "sinif": "kismi",
+      "not": "Hüküm alıntısının SHA-256'sı saklanır. Metin değişince Kapı 1 düşer. A/B/T kural derlemesi yoktur."
+    },
+    {
+      "id": "MDM-F-034",
+      "sinif": "davranis_test_edildi",
+      "not": "Aynı katman ve kapsamda farklı sonuç yayını engeller. Tam girdi uzayı analizi değildir."
+    },
+    {
+      "id": "MDM-F-035",
+      "sinif": "davranis_test_edildi",
+      "not": "Karar izi salt eklemeli ve doğrulanır."
+    },
+    {
+      "id": "MDM-F-036",
+      "sinif": "yapilmadi",
+      "not": "WP-06 listesinde geçer. Madde metni ve davranış yok."
+    },
+    {
+      "id": "MDM-I-001",
+      "sinif": "kismi",
+      "not": "Outbox ve sentetik tüketici gelen kutusu yinelemeyi yutar. Canlı RabbitMQ ve sıfır kayıp ölçümü yoktur."
+    },
+    {
+      "id": "MDM-I-003",
+      "sinif": "kismi",
+      "not": "SELECT sözleşmesi ve sentetik fixtür test edildi. 59b eşlemesi ve canlı Logo yok."
+    },
+    {
+      "id": "MDM-I-004",
+      "sinif": "yapilmadi",
+      "not": "CRM çakışma kuralı bağlanmadı."
+    },
+    {
+      "id": "MDM-I-008",
+      "sinif": "yapilmadi",
+      "not": "WP-08 listesinde geçer. Bağlayıcı yazılmadı."
+    },
+    {
+      "id": "MDM-I-012",
+      "sinif": "yapilmadi",
+      "not": "WP-08 listesinde geçer. Bağlayıcı yazılmadı."
+    },
+    {
+      "id": "MDM-I-014",
+      "sinif": "kismi",
+      "not": "Katalog yazması kapalı. Kimliksiz ileti ölü kutuya yazılır. Canlı DLQ derinliği ölçülmez."
+    },
+    {
+      "id": "MDM-I-015",
+      "sinif": "fail_closed",
+      "not": "Veri güveni skoru parametresiz olduğu için üretilmez."
+    },
+    {
+      "id": "MDM-I-017",
+      "sinif": "bilincli_ret",
+      "not": "CLM belge yaşam döngüsü kapsam dışıdır."
+    },
+    {
+      "id": "MDM-I-018",
+      "sinif": "kismi",
+      "not": "60 sn, 8 istemci, 3 satırlık sentetik kural: p95 40 ms PASS, 14437/dk PASS. Dolu kütüphane değil."
+    },
+    {
+      "id": "MDM-N-004",
+      "sinif": "kismi",
+      "not": "Rol ve sektör kapsamı sentetik belirteçten gelir. İK pozisyon senkronu yok."
+    },
+    {
+      "id": "MDM-N-005",
+      "sinif": "metin_yok",
+      "not": "WP-00 listesinde geçer. 40a cümlesi yoktur, kabul denmez."
+    },
+    {
+      "id": "MDM-N-006",
+      "sinif": "davranis_test_edildi",
+      "not": "Denetim, karar ve erişim zinciri seq ile doğrulanır. Eski imha satırı üretilmez. Resmi cümle 40a'da yoktur."
+    },
+    {
+      "id": "MDM-N-007",
+      "sinif": "yapilmadi",
+      "not": "Arama süresi ölçülmedi."
+    },
+    {
+      "id": "MDM-N-008",
+      "sinif": "yapilmadi",
+      "not": "Kapasite ölçümü yok."
+    },
+    {
+      "id": "MDM-N-010",
+      "sinif": "davranis_test_edildi",
+      "not": "Alembic upgrade/downgrade/upgrade mdorm_migrate üzerinde, yıkıcı bayrak açıkken geçti. Bayrak yokken 0001 party düşürmez. Resmi cümle yoktur."
+    },
+    {
+      "id": "MDM-N-012",
+      "sinif": "metin_yok",
+      "not": "WP-00 listesinde geçer. 40a cümlesi yoktur."
+    },
+    {
+      "id": "MDM-N-013",
+      "sinif": "kismi",
+      "not": "Sentetik SIEM aktarımı sır ve kimlik değerini maskeler. Canlı SIEM yok."
+    },
+    {
+      "id": "MDM-N-014",
+      "sinif": "kismi",
+      "not": "Olaylarda schema_version=1 vardır. 12 ay destek ölçülmedi."
+    },
+    {
+      "id": "MDM-N-020",
+      "sinif": "yapilmadi",
+      "not": "Ortamlar arası sürüm paketi promosyonu yok. Bu çalışma PROD'a kurulmadı."
+    }
+  ]
+}

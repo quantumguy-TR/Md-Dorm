@@ -1,0 +1,4650 @@
+{
+  "catalog_version": "2026-11-08",
+  "source_name": "4f7b05a48e7b842478cdb4086282ecc342b9c03d9e7f980b2b161b446b8037fa.xlsx",
+  "source_sha256": "1da6f4ad53e3aa99937740440fbb0a8507a5c8ed6fc2ee26651c2dcb45773fcf",
+  "code_note": "CT ve CL kodları sayfa sırasından üretildi. Hukuki görüş değildir.",
+  "types": [
+    {
+      "code": "CT-01",
+      "name_tr": "Satın alma / mal alımı",
+      "name_en": "Purchase of Goods",
+      "party_roles": [
+        "Alıcı",
+        "Satıcı"
+      ],
+      "party_roles_text": "Alıcı/Satıcı",
+      "legal_basis": "TBK satış hükümleri; TTK ticari satış"
+    },
+    {
+      "code": "CT-02",
+      "name_tr": "Sürekli ürün tedariki",
+      "name_en": "Supply Agreement",
+      "party_roles": [
+        "Alıcı",
+        "Tedarikçi"
+      ],
+      "party_roles_text": "Alıcı/Tedarikçi",
+      "legal_basis": "TBK; TTK; ürün mevzuatı"
+    },
+    {
+      "code": "CT-03",
+      "name_tr": "Yurtiçi ürün satışı",
+      "name_en": "Domestic Sales",
+      "party_roles": [
+        "Satıcı",
+        "Alıcı"
+      ],
+      "party_roles_text": "Satıcı/Alıcı",
+      "legal_basis": "TBK satış; TTK ticari satış"
+    },
+    {
+      "code": "CT-04",
+      "name_tr": "Uluslararası mal satışı / ihracat",
+      "name_en": "International Sale / Export",
+      "party_roles": [
+        "İhracatçı",
+        "Alıcı"
+      ],
+      "party_roles_text": "İhracatçı/Alıcı",
+      "legal_basis": "Uygulanabilir hukuk; CISG değerlendirmesi; Incoterms"
+    },
+    {
+      "code": "CT-05",
+      "name_tr": "Makine / ekipman alımı ve montajı",
+      "name_en": "Equipment Supply & Installation",
+      "party_roles": [
+        "İş Sahibi",
+        "Yüklenici"
+      ],
+      "party_roles_text": "İş Sahibi/Yüklenici",
+      "legal_basis": "TBK satış/eser ayrımı; teknik mevzuat"
+    },
+    {
+      "code": "CT-06",
+      "name_tr": "Eser / imalat sözleşmesi",
+      "name_en": "Contract for Work",
+      "party_roles": [
+        "İş Sahibi",
+        "Yüklenici"
+      ],
+      "party_roles_text": "İş Sahibi/Yüklenici",
+      "legal_basis": "TBK eser sözleşmesi"
+    },
+    {
+      "code": "CT-07",
+      "name_tr": "EPC / GES / şalt / EİH",
+      "name_en": "Engineering Procurement Construction",
+      "party_roles": [
+        "İşveren",
+        "EPC Yüklenicisi"
+      ],
+      "party_roles_text": "İşveren/EPC Yüklenicisi",
+      "legal_basis": "TBK; elektrik tesisleri proje/kabul mevzuatı"
+    },
+    {
+      "code": "CT-08",
+      "name_tr": "Yapım / alt yüklenici",
+      "name_en": "Construction & Subcontract",
+      "party_roles": [
+        "İş Sahibi",
+        "Yüklenici"
+      ],
+      "party_roles_text": "İş Sahibi/Yüklenici",
+      "legal_basis": "TBK; 6331; 4857; 5510; işin niteliğine göre yapı mevzuatı"
+    },
+    {
+      "code": "CT-09",
+      "name_tr": "Hizmet alımı",
+      "name_en": "Service Agreement",
+      "party_roles": [
+        "Hizmet Alan",
+        "Hizmet Veren"
+      ],
+      "party_roles_text": "Hizmet Alan/Hizmet Veren",
+      "legal_basis": "TBK; varsa özel sektör mevzuatı"
+    },
+    {
+      "code": "CT-10",
+      "name_tr": "Danışmanlık",
+      "name_en": "Consultancy Agreement",
+      "party_roles": [
+        "Müşteri",
+        "Danışman"
+      ],
+      "party_roles_text": "Müşteri/Danışman",
+      "legal_basis": "TBK; bağımsız çalışma/iş ilişkisi ayrımı"
+    },
+    {
+      "code": "CT-11",
+      "name_tr": "Yazılım / SaaS / entegrasyon",
+      "name_en": "Software SaaS & Integration",
+      "party_roles": [
+        "Müşteri",
+        "Sağlayıcı"
+      ],
+      "party_roles_text": "Müşteri/Sağlayıcı",
+      "legal_basis": "TBK; FSEK; KVKK"
+    },
+    {
+      "code": "CT-12",
+      "name_tr": "Gizlilik / NDA",
+      "name_en": "Non-disclosure Agreement",
+      "party_roles": [
+        "Bilgi Açıklayan",
+        "Alan"
+      ],
+      "party_roles_text": "Bilgi Açıklayan/Alan",
+      "legal_basis": "TBK; KVKK; TTK haksız rekabet"
+    },
+    {
+      "code": "CT-13",
+      "name_tr": "Kişisel veri işleme / paylaşım",
+      "name_en": "Data Processing / Sharing",
+      "party_roles": [
+        "Veri Sorumlusu",
+        "İşleyen"
+      ],
+      "party_roles_text": "Veri Sorumlusu/İşleyen",
+      "legal_basis": "6698 KVKK ve ikincil düzenlemeler"
+    },
+    {
+      "code": "CT-14",
+      "name_tr": "Yurtiçi karayolu taşıma",
+      "name_en": "Domestic Road Carriage",
+      "party_roles": [
+        "Taşıtan",
+        "Taşıyıcı"
+      ],
+      "party_roles_text": "Taşıtan/Taşıyıcı",
+      "legal_basis": "TTK taşıma; Karayolu Taşıma Mevzuatı"
+    },
+    {
+      "code": "CT-15",
+      "name_tr": "Tehlikeli madde / akaryakıt taşımacılığı",
+      "name_en": "Dangerous Goods Carriage",
+      "party_roles": [
+        "Taşıtan",
+        "Taşıyıcı"
+      ],
+      "party_roles_text": "Taşıtan/Taşıyıcı",
+      "legal_basis": "TTK; ADR ve ulusal tehlikeli madde taşıma mevzuatı"
+    },
+    {
+      "code": "CT-16",
+      "name_tr": "Denizyolu / çok modlu taşıma",
+      "name_en": "Sea / Multimodal Carriage",
+      "party_roles": [
+        "Yükleten",
+        "Taşıyan"
+      ],
+      "party_roles_text": "Yükleten/Taşıyan",
+      "legal_basis": "TTK deniz ticareti; konvansiyon/taşıma rejimi"
+    },
+    {
+      "code": "CT-17",
+      "name_tr": "LNG / enerji tedariki",
+      "name_en": "LNG / Energy Supply",
+      "party_roles": [
+        "Müşteri",
+        "Tedarikçi"
+      ],
+      "party_roles_text": "Müşteri/Tedarikçi",
+      "legal_basis": "Enerji piyasası lisans ve ilgili düzenlemeler; TBK"
+    },
+    {
+      "code": "CT-18",
+      "name_tr": "Elektrik enerjisi satış / işletme",
+      "name_en": "Power Sale / Operation",
+      "party_roles": [
+        "Üretici",
+        "Alıcı veya İşletici"
+      ],
+      "party_roles_text": "Üretici/Alıcı veya İşletici",
+      "legal_basis": "6446 ve ilgili piyasa/lisans düzenlemeleri"
+    },
+    {
+      "code": "CT-19",
+      "name_tr": "Taşınmaz kira",
+      "name_en": "Real Estate Lease",
+      "party_roles": [
+        "Kiraya Veren",
+        "Kiracı"
+      ],
+      "party_roles_text": "Kiraya Veren/Kiracı",
+      "legal_basis": "TBK kira; tapu/imar durumu"
+    },
+    {
+      "code": "CT-20",
+      "name_tr": "Üst hakkı tesis / tadil",
+      "name_en": "Superficies Right Agreement",
+      "party_roles": [
+        "Malik",
+        "Üst Hakkı Sahibi"
+      ],
+      "party_roles_text": "Malik/Üst Hakkı Sahibi",
+      "legal_basis": "TMK 826 vd.; tapu resmi şekil ve tescil"
+    },
+    {
+      "code": "CT-21",
+      "name_tr": "Bayilik / distribütörlük",
+      "name_en": "Dealership / Distribution",
+      "party_roles": [
+        "Distribütör",
+        "Bayi"
+      ],
+      "party_roles_text": "Distribütör/Bayi",
+      "legal_basis": "TBK; TTK; rekabet hukuku; sektör kuralları"
+    },
+    {
+      "code": "CT-22",
+      "name_tr": "Otomotiv yetkili servis",
+      "name_en": "Authorized Service Agreement",
+      "party_roles": [
+        "Marka",
+        "Yetkili Servis"
+      ],
+      "party_roles_text": "Marka/Yetkili Servis",
+      "legal_basis": "6502; satış sonrası hizmetler ve sektör mevzuatı"
+    },
+    {
+      "code": "CT-23",
+      "name_tr": "Belirsiz süreli iş sözleşmesi",
+      "name_en": "Indefinite Employment",
+      "party_roles": [
+        "İşveren",
+        "İşçi"
+      ],
+      "party_roles_text": "İşveren/İşçi",
+      "legal_basis": "4857; 6098; 6331; 5510"
+    },
+    {
+      "code": "CT-24",
+      "name_tr": "Belirli süreli / kısmi süreli iş",
+      "name_en": "Fixed-term / Part-time Employment",
+      "party_roles": [
+        "İşveren",
+        "İşçi"
+      ],
+      "party_roles_text": "İşveren/İşçi",
+      "legal_basis": "4857 m. 9, 11, 13; ilgili diğer mevzuat"
+    },
+    {
+      "code": "CT-25",
+      "name_tr": "Sulh / ibra / ödeme protokolü",
+      "name_en": "Settlement / Release",
+      "party_roles": [
+        "Taraflar"
+      ],
+      "party_roles_text": "Taraflar",
+      "legal_basis": "TBK; konuya göre özel şekil ve emredici hükümler"
+    },
+    {
+      "code": "CT-26",
+      "name_tr": "Sponsorluk / reklam",
+      "name_en": "Sponsorship / Advertising",
+      "party_roles": [
+        "Sponsor",
+        "Kurum"
+      ],
+      "party_roles_text": "Sponsor/Kurum",
+      "legal_basis": "TBK; 6502 ve reklam mevzuatı uygulanabilirliği"
+    },
+    {
+      "code": "CT-27",
+      "name_tr": "Niyet mektubu / ön protokol",
+      "name_en": "Letter of Intent / Term Sheet",
+      "party_roles": [
+        "Taraflar"
+      ],
+      "party_roles_text": "Taraflar",
+      "legal_basis": "TBK; bağlayıcılık ve şekil analizi"
+    },
+    {
+      "code": "CT-28",
+      "name_tr": "Garanti / kefalet / teminat",
+      "name_en": "Guarantee / Surety / Security",
+      "party_roles": [
+        "Alacaklı",
+        "Teminat Veren"
+      ],
+      "party_roles_text": "Alacaklı/Teminat Veren",
+      "legal_basis": "TBK kefalet şekli; TTK ticari hükümler; teminat türü"
+    }
+  ],
+  "clauses": [
+    {
+      "code": "CL-01",
+      "title_tr": "Taraflar ve tanımlar",
+      "title_en": "Parties and Definitions",
+      "control_text": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "code": "CL-02",
+      "title_tr": "Sözleşmenin konusu ve kapsamı",
+      "title_en": "Subject Matter and Scope",
+      "control_text": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "code": "CL-03",
+      "title_tr": "Ekler ve belge önceliği",
+      "title_en": "Schedules and Order of Precedence",
+      "control_text": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "code": "CL-04",
+      "title_tr": "Süre, yürürlük ve başlangıç koşulları",
+      "title_en": "Term, Effective Date & Conditions Precedent",
+      "control_text": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "code": "CL-05",
+      "title_tr": "Bedel, para birimi ve vergiler",
+      "title_en": "Price, Currency and Taxes",
+      "control_text": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "code": "CL-06",
+      "title_tr": "Faturalama ve ödeme",
+      "title_en": "Invoicing and Payment",
+      "control_text": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "code": "CL-07",
+      "title_tr": "Fiyat farkı ve revizyon mekanizması",
+      "title_en": "Price Adjustment / Escalation",
+      "control_text": "Kurla sınırlı olmadan gerekçe, belge ve onay mekanizması"
+    },
+    {
+      "code": "CL-08",
+      "title_tr": "Teminat türü, tutarı ve vadesi",
+      "title_en": "Security Amount, Type and Expiry",
+      "control_text": "Süreli/süresiz tutarlılık; iade, uzatma, paraya çevirme"
+    },
+    {
+      "code": "CL-09",
+      "title_tr": "Avans ve avans teminatı",
+      "title_en": "Advance Payment Security",
+      "control_text": "Avans şartları ve ön koşul, teminatın bağımsız takibi"
+    },
+    {
+      "code": "CL-10",
+      "title_tr": "Teslim yeri, şekli ve süreleri",
+      "title_en": "Delivery Location, Method & Schedule",
+      "control_text": "Kilometre taşları, saha erişimi, teslim kanıtları"
+    },
+    {
+      "code": "CL-11",
+      "title_tr": "Muayene, test ve kabul",
+      "title_en": "Inspection, Testing and Acceptance",
+      "control_text": "Geçici/kesin kabul, test kriterleri, başarısız test tekrarları"
+    },
+    {
+      "code": "CL-12",
+      "title_tr": "Garanti ve ayıplı ifa",
+      "title_en": "Warranty and Defects",
+      "control_text": "Garanti başlangıcı, onarım/değişim, masraflar, haklar"
+    },
+    {
+      "code": "CL-13",
+      "title_tr": "Gecikme ve ifaya ekli cezai şart",
+      "title_en": "Delay Liquidated Damages",
+      "control_text": "Cezanın ölçümü; TBK 179/2 çekince; sınırlar; TTK özel rejim"
+    },
+    {
+      "code": "CL-14",
+      "title_tr": "Gecikmiş ifada ihtirazi kayıt",
+      "title_en": "Reservation of Rights Upon Late Performance",
+      "control_text": "Teslim/kabul sırasında yazılı çekince ve operasyon kaydı"
+    },
+    {
+      "code": "CL-15",
+      "title_tr": "Sorumluluk ve tazminat",
+      "title_en": "Liability and Damages",
+      "control_text": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "code": "CL-16",
+      "title_tr": "Sorumluluk sınırı ve istisnaları",
+      "title_en": "Liability Cap and Carve-outs",
+      "control_text": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "code": "CL-17",
+      "title_tr": "Sigortalar ve poliçe takibi",
+      "title_en": "Insurance Coverage and Evidence",
+      "control_text": "Teminat limitleri, sigortalı, poliçe ibrazı, yenileme"
+    },
+    {
+      "code": "CL-18",
+      "title_tr": "İSG, SGK ve çalışan yükümlülükleri",
+      "title_en": "OHS, Social Security and Personnel",
+      "control_text": "İSG koordinasyonu; SGK ve belge kontrolleri; kanuni sorumluluğun devredilememesi"
+    },
+    {
+      "code": "CL-19",
+      "title_tr": "Alt yüklenici ve devir yasağı",
+      "title_en": "Subcontracting and Assignment",
+      "control_text": "Ön onay, sorumluluk, fiili çalışan/SGK ilişkisinin tespiti"
+    },
+    {
+      "code": "CL-20",
+      "title_tr": "Gizlilik ve ticari sır",
+      "title_en": "Confidentiality and Trade Secrets",
+      "control_text": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "code": "CL-21",
+      "title_tr": "Kişisel veriler / KVKK",
+      "title_en": "Personal Data Protection",
+      "control_text": "Roller, amaç, talimat, güvenlik, ihlal, aktarım"
+    },
+    {
+      "code": "CL-22",
+      "title_tr": "Fikri mülkiyet ve lisans",
+      "title_en": "IP Ownership and Licensing",
+      "control_text": "Önceden mevcut ve yeni geliştirilen haklar, kaynak kodu"
+    },
+    {
+      "code": "CL-23",
+      "title_tr": "Mücbir sebep ve bildirim",
+      "title_en": "Force Majeure and Notice",
+      "control_text": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "code": "CL-24",
+      "title_tr": "İhlal, düzeltme süresi ve fesih",
+      "title_en": "Breach, Cure Period and Termination",
+      "control_text": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "code": "CL-25",
+      "title_tr": "Fesih sonuçları ve tasfiye",
+      "title_en": "Consequences of Termination",
+      "control_text": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "code": "CL-26",
+      "title_tr": "Yenileme ve otomatik uzama",
+      "title_en": "Renewal and Auto-extension",
+      "control_text": "Yenileme bildirimi, son tarih, sonlandırma alarmı"
+    },
+    {
+      "code": "CL-27",
+      "title_tr": "Bildirimler ve tebligat",
+      "title_en": "Notices",
+      "control_text": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "code": "CL-28",
+      "title_tr": "Uygulanacak hukuk ve uyuşmazlık",
+      "title_en": "Governing Law and Dispute Resolution",
+      "control_text": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "code": "CL-29",
+      "title_tr": "Değişiklik yönetimi ve yazılı ek protokol",
+      "title_en": "Change Orders and Amendments",
+      "control_text": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "code": "CL-30",
+      "title_tr": "Mahsup, takas ve kesintiler",
+      "title_en": "Set-off and Deductions",
+      "control_text": "Takas şartları, itiraz, avans mahsupları"
+    },
+    {
+      "code": "CL-31",
+      "title_tr": "Rücu ve üçüncü kişi talepleri",
+      "title_en": "Recourse and Third-party Claims",
+      "control_text": "Bildirim, savunma kontrolü, rücu kapsamı"
+    },
+    {
+      "code": "CL-32",
+      "title_tr": "Denetim, belge ibrazı ve kayıtlar",
+      "title_en": "Audit Rights and Records",
+      "control_text": "Fatura/sevkiyat/SGK kayıtları, erişim süresi"
+    },
+    {
+      "code": "CL-33",
+      "title_tr": "Yolsuzluk/yaptırım/ihracat uyumu",
+      "title_en": "Anti-bribery, Sanctions & Export Compliance",
+      "control_text": "Ambargo, ihracat kontrolleri, sözleşmesel beyanlar"
+    },
+    {
+      "code": "CL-34",
+      "title_tr": "Teslimde risk ve mülkiyet geçişi",
+      "title_en": "Transfer of Title and Risk",
+      "control_text": "Risk-mülkiyet ayrımı, nakliye yükü"
+    },
+    {
+      "code": "CL-35",
+      "title_tr": "Teknik şartname ve performans",
+      "title_en": "Specifications and Performance Criteria",
+      "control_text": "Ölçülebilir kapasite, tolerans ve performans testi"
+    },
+    {
+      "code": "CL-36",
+      "title_tr": "Yedek parça, bakım ve servis",
+      "title_en": "Spare Parts, Maintenance & Service",
+      "control_text": "Servis yanıt ve giderim süreleri, parçaların bulunabilirliği"
+    },
+    {
+      "code": "CL-37",
+      "title_tr": "Kantaj, irsaliye, sefer ve teslim evrakı",
+      "title_en": "Weighbridge, Waybills & Proof of Delivery",
+      "control_text": "Plaka, sefer, kantar, teslim imza ve kayıt doğruluğu"
+    },
+    {
+      "code": "CL-38",
+      "title_tr": "Taşıyıcı ehliyeti ve araç şartları",
+      "title_en": "Carrier Authorization and Fleet",
+      "control_text": "Yetki belgesi, sürücü, ikame araç, uygunluk"
+    },
+    {
+      "code": "CL-39",
+      "title_tr": "Yükleme, boşaltma ve bekleme",
+      "title_en": "Loading, Unloading and Demurrage",
+      "control_text": "Sorumlu taraf ve süre, demuraj, ardiye"
+    },
+    {
+      "code": "CL-40",
+      "title_tr": "Tehlikeli yük ve güvenlik",
+      "title_en": "Dangerous Goods and Safety",
+      "control_text": "ADR, SDS, temizlik, sızıntı/kaza ve acil durum"
+    },
+    {
+      "code": "CL-41",
+      "title_tr": "İhracat belgeleri ve Incoterms",
+      "title_en": "Export Documentation & Incoterms",
+      "control_text": "Incoterms yılı, yer, ihracat/ithalat gümrüğü"
+    },
+    {
+      "code": "CL-42",
+      "title_tr": "Akreditif / peşin ödeme / tahsilat",
+      "title_en": "Letter of Credit and Payment Security",
+      "control_text": "Alıcı-proforma ve ödeme yapan kişi uyumu"
+    },
+    {
+      "code": "CL-43",
+      "title_tr": "Gümrük, varış ülkesi yükümlülükleri",
+      "title_en": "Customs and Destination Compliance",
+      "control_text": "Malın çekilmemesi, ülke uyumu, üçüncü kişi zararı"
+    },
+    {
+      "code": "CL-44",
+      "title_tr": "Enerji miktarı, ölçüm ve tüketim",
+      "title_en": "Energy Quantity, Metering and Take-or-pay",
+      "control_text": "Asgari tüketim, eksik tüketim bedeli, ölçüm itirazı"
+    },
+    {
+      "code": "CL-45",
+      "title_tr": "Enerji tarife ve bedel güncelleme",
+      "title_en": "Energy Tariff Adjustment",
+      "control_text": "Endeks, referans fiyat, kur, vergi, değişim"
+    },
+    {
+      "code": "CL-46",
+      "title_tr": "İlgili ruhsat, lisans ve bağlantı",
+      "title_en": "Permits, Licenses and Grid Connection",
+      "control_text": "Kurum başvurusu, izin sahibi, bağlantı ve kabul"
+    },
+    {
+      "code": "CL-47",
+      "title_tr": "Kira bedeli, artış, kullanım",
+      "title_en": "Rent, Escalation and Permitted Use",
+      "control_text": "TBK 344-345 uygulama alanı, amaç dışı kullanım"
+    },
+    {
+      "code": "CL-48",
+      "title_tr": "Üst hakkı bağlantısı ve sona erme",
+      "title_en": "Superficies Link and Termination",
+      "control_text": "Üst hakkı sona erince kira sonuçları; tapu ve taraf sıfatı"
+    },
+    {
+      "code": "CL-49",
+      "title_tr": "Tapu tescili / resmi şekil",
+      "title_en": "Land Registration and Authentic Form",
+      "control_text": "Resmi senet, tescil, malik onayı"
+    },
+    {
+      "code": "CL-50",
+      "title_tr": "Marka, bölge ve satış hedefi",
+      "title_en": "Brand, Territory and Sales Targets",
+      "control_text": "Tek/çok marka, bölge, kota, rekabet kontrolü"
+    },
+    {
+      "code": "CL-51",
+      "title_tr": "Müşteri şikayeti, geri çağırma ve garanti",
+      "title_en": "Customer Claims, Recall and Warranty",
+      "control_text": "Üretici-distribütör-servis görev paylaşımı"
+    },
+    {
+      "code": "CL-52",
+      "title_tr": "İş tanımı, ücret ve çalışma düzeni",
+      "title_en": "Duties, Remuneration & Working Time",
+      "control_text": "Görev, yer, süre, net/brüt açıklığı, çalışma biçimi"
+    },
+    {
+      "code": "CL-53",
+      "title_tr": "Belirli süre objektif neden / kısmi süre",
+      "title_en": "Objective Reason / Part-time Terms",
+      "control_text": "4857 m.11 objektif koşul; çalışma gün ve saatleri"
+    },
+    {
+      "code": "CL-54",
+      "title_tr": "Gizlilik / rekabet / çalışan eserleri",
+      "title_en": "Employee Confidentiality and IP",
+      "control_text": "Rekabet yasağı süre/yer/konu ve aşırı sınırlama testi"
+    },
+    {
+      "code": "CL-55",
+      "title_tr": "Sulh kapsamı, ödeme ve feragat",
+      "title_en": "Settlement Scope, Payment and Release",
+      "control_text": "Alacak listesi, muacceliyet, feragat kapsamı"
+    },
+    {
+      "code": "CL-56",
+      "title_tr": "Verilerin iadesi/silinmesi ve AI aktarım kısıtı",
+      "title_en": "Data Return, Deletion and AI Restrictions",
+      "control_text": "Silme teyidi; üçüncü taraf/AI servise aktarım onayı"
+    },
+    {
+      "code": "CL-57",
+      "title_tr": "İş sürekliliği, siber güvenlik ve SLA",
+      "title_en": "Business Continuity, Cybersecurity & SLA",
+      "control_text": "RTO/RPO, hizmet kredisi, ihlal bildirim süresi"
+    },
+    {
+      "code": "CL-58",
+      "title_tr": "Mevcut hakların saklı tutulması",
+      "title_en": "Reservation of Existing Rights",
+      "control_text": "Bedel dışındaki artış/vade ve hükümler korunuyor mu"
+    },
+    {
+      "code": "CL-59",
+      "title_tr": "Dilin önceliği ve eşit metinler",
+      "title_en": "Language Precedence",
+      "control_text": "Türkçe/İngilizce çelişki önceliği"
+    },
+    {
+      "code": "CL-60",
+      "title_tr": "Onay ve imza yetki matrisi",
+      "title_en": "Approval and Signing Authority",
+      "control_text": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "code": "CL-61",
+      "title_tr": "Vergi ve damga vergisi tahsisi",
+      "title_en": "Stamp Tax and Tax Allocation",
+      "control_text": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "code": "CL-62",
+      "title_tr": "Üçüncü kişi hakları ve tazmin taahhüdü",
+      "title_en": "Third-party Indemnity",
+      "control_text": "Kapsam, savunma, zarar ve ispat sınırları"
+    },
+    {
+      "code": "CL-63",
+      "title_tr": "İşin durdurulması ve askıya alma",
+      "title_en": "Suspension of Performance",
+      "control_text": "Askı şartı, süre, maliyet ve yeniden başlama"
+    },
+    {
+      "code": "CL-64",
+      "title_tr": "Kabul edilen metin ve sürüm kontrolü",
+      "title_en": "Version and Execution Control",
+      "control_text": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "code": "CL-65",
+      "title_tr": "Miktar ve sipariş tahminleri",
+      "title_en": "Forecasts and Minimum Orders",
+      "control_text": "Bağlayıcı sipariş ile tahmini miktar ayrımı"
+    },
+    {
+      "code": "CL-66",
+      "title_tr": "Uyum, çevre ve atık yönetimi",
+      "title_en": "Environmental & Regulatory Compliance",
+      "control_text": "Çevre izinleri, atık, sızıntı, uyum denetimi"
+    },
+    {
+      "code": "CL-67",
+      "title_tr": "Rekabet hukuku uygunluğu",
+      "title_en": "Competition Compliance",
+      "control_text": "Yeniden satış fiyatı, münhasırlık, bölge/süre"
+    }
+  ],
+  "matrix": [
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-07",
+      "software_control": "Kurla sınırlı olmadan gerekçe, belge ve onay mekanizması"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-08",
+      "software_control": "Süreli/süresiz tutarlılık; iade, uzatma, paraya çevirme"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-09",
+      "software_control": "Avans şartları ve ön koşul, teminatın bağımsız takibi"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-10",
+      "software_control": "Kilometre taşları, saha erişimi, teslim kanıtları"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-11",
+      "software_control": "Geçici/kesin kabul, test kriterleri, başarısız test tekrarları"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-12",
+      "software_control": "Garanti başlangıcı, onarım/değişim, masraflar, haklar"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-13",
+      "software_control": "Cezanın ölçümü; TBK 179/2 çekince; sınırlar; TTK özel rejim"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-14",
+      "software_control": "Teslim/kabul sırasında yazılı çekince ve operasyon kaydı"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-16",
+      "software_control": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-30",
+      "software_control": "Takas şartları, itiraz, avans mahsupları"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-34",
+      "software_control": "Risk-mülkiyet ayrımı, nakliye yükü"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-35",
+      "software_control": "Ölçülebilir kapasite, tolerans ve performans testi"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-62",
+      "software_control": "Kapsam, savunma, zarar ve ispat sınırları"
+    },
+    {
+      "type_code": "CT-01",
+      "clause_code": "CL-65",
+      "software_control": "Bağlayıcı sipariş ile tahmini miktar ayrımı"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-07",
+      "software_control": "Kurla sınırlı olmadan gerekçe, belge ve onay mekanizması"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-08",
+      "software_control": "Süreli/süresiz tutarlılık; iade, uzatma, paraya çevirme"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-10",
+      "software_control": "Kilometre taşları, saha erişimi, teslim kanıtları"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-11",
+      "software_control": "Geçici/kesin kabul, test kriterleri, başarısız test tekrarları"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-12",
+      "software_control": "Garanti başlangıcı, onarım/değişim, masraflar, haklar"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-13",
+      "software_control": "Cezanın ölçümü; TBK 179/2 çekince; sınırlar; TTK özel rejim"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-14",
+      "software_control": "Teslim/kabul sırasında yazılı çekince ve operasyon kaydı"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-16",
+      "software_control": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-26",
+      "software_control": "Yenileme bildirimi, son tarih, sonlandırma alarmı"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-30",
+      "software_control": "Takas şartları, itiraz, avans mahsupları"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-32",
+      "software_control": "Fatura/sevkiyat/SGK kayıtları, erişim süresi"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-34",
+      "software_control": "Risk-mülkiyet ayrımı, nakliye yükü"
+    },
+    {
+      "type_code": "CT-02",
+      "clause_code": "CL-65",
+      "software_control": "Bağlayıcı sipariş ile tahmini miktar ayrımı"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-07",
+      "software_control": "Kurla sınırlı olmadan gerekçe, belge ve onay mekanizması"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-10",
+      "software_control": "Kilometre taşları, saha erişimi, teslim kanıtları"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-11",
+      "software_control": "Geçici/kesin kabul, test kriterleri, başarısız test tekrarları"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-12",
+      "software_control": "Garanti başlangıcı, onarım/değişim, masraflar, haklar"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-13",
+      "software_control": "Cezanın ölçümü; TBK 179/2 çekince; sınırlar; TTK özel rejim"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-14",
+      "software_control": "Teslim/kabul sırasında yazılı çekince ve operasyon kaydı"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-30",
+      "software_control": "Takas şartları, itiraz, avans mahsupları"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-34",
+      "software_control": "Risk-mülkiyet ayrımı, nakliye yükü"
+    },
+    {
+      "type_code": "CT-03",
+      "clause_code": "CL-65",
+      "software_control": "Bağlayıcı sipariş ile tahmini miktar ayrımı"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-10",
+      "software_control": "Kilometre taşları, saha erişimi, teslim kanıtları"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-11",
+      "software_control": "Geçici/kesin kabul, test kriterleri, başarısız test tekrarları"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-12",
+      "software_control": "Garanti başlangıcı, onarım/değişim, masraflar, haklar"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-13",
+      "software_control": "Cezanın ölçümü; TBK 179/2 çekince; sınırlar; TTK özel rejim"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-14",
+      "software_control": "Teslim/kabul sırasında yazılı çekince ve operasyon kaydı"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-16",
+      "software_control": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-31",
+      "software_control": "Bildirim, savunma kontrolü, rücu kapsamı"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-33",
+      "software_control": "Ambargo, ihracat kontrolleri, sözleşmesel beyanlar"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-34",
+      "software_control": "Risk-mülkiyet ayrımı, nakliye yükü"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-39",
+      "software_control": "Sorumlu taraf ve süre, demuraj, ardiye"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-41",
+      "software_control": "Incoterms yılı, yer, ihracat/ithalat gümrüğü"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-42",
+      "software_control": "Alıcı-proforma ve ödeme yapan kişi uyumu"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-43",
+      "software_control": "Malın çekilmemesi, ülke uyumu, üçüncü kişi zararı"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-59",
+      "software_control": "Türkçe/İngilizce çelişki önceliği"
+    },
+    {
+      "type_code": "CT-04",
+      "clause_code": "CL-62",
+      "software_control": "Kapsam, savunma, zarar ve ispat sınırları"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-07",
+      "software_control": "Kurla sınırlı olmadan gerekçe, belge ve onay mekanizması"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-08",
+      "software_control": "Süreli/süresiz tutarlılık; iade, uzatma, paraya çevirme"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-09",
+      "software_control": "Avans şartları ve ön koşul, teminatın bağımsız takibi"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-10",
+      "software_control": "Kilometre taşları, saha erişimi, teslim kanıtları"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-11",
+      "software_control": "Geçici/kesin kabul, test kriterleri, başarısız test tekrarları"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-12",
+      "software_control": "Garanti başlangıcı, onarım/değişim, masraflar, haklar"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-13",
+      "software_control": "Cezanın ölçümü; TBK 179/2 çekince; sınırlar; TTK özel rejim"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-14",
+      "software_control": "Teslim/kabul sırasında yazılı çekince ve operasyon kaydı"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-16",
+      "software_control": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-17",
+      "software_control": "Teminat limitleri, sigortalı, poliçe ibrazı, yenileme"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-18",
+      "software_control": "İSG koordinasyonu; SGK ve belge kontrolleri; kanuni sorumluluğun devredilememesi"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-19",
+      "software_control": "Ön onay, sorumluluk, fiili çalışan/SGK ilişkisinin tespiti"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-22",
+      "software_control": "Önceden mevcut ve yeni geliştirilen haklar, kaynak kodu"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-31",
+      "software_control": "Bildirim, savunma kontrolü, rücu kapsamı"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-35",
+      "software_control": "Ölçülebilir kapasite, tolerans ve performans testi"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-36",
+      "software_control": "Servis yanıt ve giderim süreleri, parçaların bulunabilirliği"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-63",
+      "software_control": "Askı şartı, süre, maliyet ve yeniden başlama"
+    },
+    {
+      "type_code": "CT-05",
+      "clause_code": "CL-66",
+      "software_control": "Çevre izinleri, atık, sızıntı, uyum denetimi"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-07",
+      "software_control": "Kurla sınırlı olmadan gerekçe, belge ve onay mekanizması"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-08",
+      "software_control": "Süreli/süresiz tutarlılık; iade, uzatma, paraya çevirme"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-09",
+      "software_control": "Avans şartları ve ön koşul, teminatın bağımsız takibi"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-10",
+      "software_control": "Kilometre taşları, saha erişimi, teslim kanıtları"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-11",
+      "software_control": "Geçici/kesin kabul, test kriterleri, başarısız test tekrarları"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-12",
+      "software_control": "Garanti başlangıcı, onarım/değişim, masraflar, haklar"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-13",
+      "software_control": "Cezanın ölçümü; TBK 179/2 çekince; sınırlar; TTK özel rejim"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-14",
+      "software_control": "Teslim/kabul sırasında yazılı çekince ve operasyon kaydı"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-16",
+      "software_control": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-17",
+      "software_control": "Teminat limitleri, sigortalı, poliçe ibrazı, yenileme"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-18",
+      "software_control": "İSG koordinasyonu; SGK ve belge kontrolleri; kanuni sorumluluğun devredilememesi"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-19",
+      "software_control": "Ön onay, sorumluluk, fiili çalışan/SGK ilişkisinin tespiti"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-31",
+      "software_control": "Bildirim, savunma kontrolü, rücu kapsamı"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-35",
+      "software_control": "Ölçülebilir kapasite, tolerans ve performans testi"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-63",
+      "software_control": "Askı şartı, süre, maliyet ve yeniden başlama"
+    },
+    {
+      "type_code": "CT-06",
+      "clause_code": "CL-66",
+      "software_control": "Çevre izinleri, atık, sızıntı, uyum denetimi"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-07",
+      "software_control": "Kurla sınırlı olmadan gerekçe, belge ve onay mekanizması"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-08",
+      "software_control": "Süreli/süresiz tutarlılık; iade, uzatma, paraya çevirme"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-09",
+      "software_control": "Avans şartları ve ön koşul, teminatın bağımsız takibi"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-10",
+      "software_control": "Kilometre taşları, saha erişimi, teslim kanıtları"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-11",
+      "software_control": "Geçici/kesin kabul, test kriterleri, başarısız test tekrarları"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-12",
+      "software_control": "Garanti başlangıcı, onarım/değişim, masraflar, haklar"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-13",
+      "software_control": "Cezanın ölçümü; TBK 179/2 çekince; sınırlar; TTK özel rejim"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-14",
+      "software_control": "Teslim/kabul sırasında yazılı çekince ve operasyon kaydı"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-16",
+      "software_control": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-17",
+      "software_control": "Teminat limitleri, sigortalı, poliçe ibrazı, yenileme"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-18",
+      "software_control": "İSG koordinasyonu; SGK ve belge kontrolleri; kanuni sorumluluğun devredilememesi"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-19",
+      "software_control": "Ön onay, sorumluluk, fiili çalışan/SGK ilişkisinin tespiti"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-22",
+      "software_control": "Önceden mevcut ve yeni geliştirilen haklar, kaynak kodu"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-31",
+      "software_control": "Bildirim, savunma kontrolü, rücu kapsamı"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-35",
+      "software_control": "Ölçülebilir kapasite, tolerans ve performans testi"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-46",
+      "software_control": "Kurum başvurusu, izin sahibi, bağlantı ve kabul"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-63",
+      "software_control": "Askı şartı, süre, maliyet ve yeniden başlama"
+    },
+    {
+      "type_code": "CT-07",
+      "clause_code": "CL-66",
+      "software_control": "Çevre izinleri, atık, sızıntı, uyum denetimi"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-07",
+      "software_control": "Kurla sınırlı olmadan gerekçe, belge ve onay mekanizması"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-08",
+      "software_control": "Süreli/süresiz tutarlılık; iade, uzatma, paraya çevirme"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-09",
+      "software_control": "Avans şartları ve ön koşul, teminatın bağımsız takibi"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-10",
+      "software_control": "Kilometre taşları, saha erişimi, teslim kanıtları"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-11",
+      "software_control": "Geçici/kesin kabul, test kriterleri, başarısız test tekrarları"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-12",
+      "software_control": "Garanti başlangıcı, onarım/değişim, masraflar, haklar"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-13",
+      "software_control": "Cezanın ölçümü; TBK 179/2 çekince; sınırlar; TTK özel rejim"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-14",
+      "software_control": "Teslim/kabul sırasında yazılı çekince ve operasyon kaydı"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-16",
+      "software_control": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-17",
+      "software_control": "Teminat limitleri, sigortalı, poliçe ibrazı, yenileme"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-18",
+      "software_control": "İSG koordinasyonu; SGK ve belge kontrolleri; kanuni sorumluluğun devredilememesi"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-19",
+      "software_control": "Ön onay, sorumluluk, fiili çalışan/SGK ilişkisinin tespiti"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-31",
+      "software_control": "Bildirim, savunma kontrolü, rücu kapsamı"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-35",
+      "software_control": "Ölçülebilir kapasite, tolerans ve performans testi"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-63",
+      "software_control": "Askı şartı, süre, maliyet ve yeniden başlama"
+    },
+    {
+      "type_code": "CT-08",
+      "clause_code": "CL-66",
+      "software_control": "Çevre izinleri, atık, sızıntı, uyum denetimi"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-07",
+      "software_control": "Kurla sınırlı olmadan gerekçe, belge ve onay mekanizması"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-08",
+      "software_control": "Süreli/süresiz tutarlılık; iade, uzatma, paraya çevirme"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-10",
+      "software_control": "Kilometre taşları, saha erişimi, teslim kanıtları"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-11",
+      "software_control": "Geçici/kesin kabul, test kriterleri, başarısız test tekrarları"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-12",
+      "software_control": "Garanti başlangıcı, onarım/değişim, masraflar, haklar"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-13",
+      "software_control": "Cezanın ölçümü; TBK 179/2 çekince; sınırlar; TTK özel rejim"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-14",
+      "software_control": "Teslim/kabul sırasında yazılı çekince ve operasyon kaydı"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-16",
+      "software_control": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-17",
+      "software_control": "Teminat limitleri, sigortalı, poliçe ibrazı, yenileme"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-18",
+      "software_control": "İSG koordinasyonu; SGK ve belge kontrolleri; kanuni sorumluluğun devredilememesi"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-19",
+      "software_control": "Ön onay, sorumluluk, fiili çalışan/SGK ilişkisinin tespiti"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-21",
+      "software_control": "Roller, amaç, talimat, güvenlik, ihlal, aktarım"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-22",
+      "software_control": "Önceden mevcut ve yeni geliştirilen haklar, kaynak kodu"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-26",
+      "software_control": "Yenileme bildirimi, son tarih, sonlandırma alarmı"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-30",
+      "software_control": "Takas şartları, itiraz, avans mahsupları"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-31",
+      "software_control": "Bildirim, savunma kontrolü, rücu kapsamı"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-32",
+      "software_control": "Fatura/sevkiyat/SGK kayıtları, erişim süresi"
+    },
+    {
+      "type_code": "CT-09",
+      "clause_code": "CL-57",
+      "software_control": "RTO/RPO, hizmet kredisi, ihlal bildirim süresi"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-07",
+      "software_control": "Kurla sınırlı olmadan gerekçe, belge ve onay mekanizması"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-10",
+      "software_control": "Kilometre taşları, saha erişimi, teslim kanıtları"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-11",
+      "software_control": "Geçici/kesin kabul, test kriterleri, başarısız test tekrarları"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-12",
+      "software_control": "Garanti başlangıcı, onarım/değişim, masraflar, haklar"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-13",
+      "software_control": "Cezanın ölçümü; TBK 179/2 çekince; sınırlar; TTK özel rejim"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-14",
+      "software_control": "Teslim/kabul sırasında yazılı çekince ve operasyon kaydı"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-16",
+      "software_control": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-19",
+      "software_control": "Ön onay, sorumluluk, fiili çalışan/SGK ilişkisinin tespiti"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-21",
+      "software_control": "Roller, amaç, talimat, güvenlik, ihlal, aktarım"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-22",
+      "software_control": "Önceden mevcut ve yeni geliştirilen haklar, kaynak kodu"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-26",
+      "software_control": "Yenileme bildirimi, son tarih, sonlandırma alarmı"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-31",
+      "software_control": "Bildirim, savunma kontrolü, rücu kapsamı"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-32",
+      "software_control": "Fatura/sevkiyat/SGK kayıtları, erişim süresi"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-56",
+      "software_control": "Silme teyidi; üçüncü taraf/AI servise aktarım onayı"
+    },
+    {
+      "type_code": "CT-10",
+      "clause_code": "CL-57",
+      "software_control": "RTO/RPO, hizmet kredisi, ihlal bildirim süresi"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-07",
+      "software_control": "Kurla sınırlı olmadan gerekçe, belge ve onay mekanizması"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-08",
+      "software_control": "Süreli/süresiz tutarlılık; iade, uzatma, paraya çevirme"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-09",
+      "software_control": "Avans şartları ve ön koşul, teminatın bağımsız takibi"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-10",
+      "software_control": "Kilometre taşları, saha erişimi, teslim kanıtları"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-11",
+      "software_control": "Geçici/kesin kabul, test kriterleri, başarısız test tekrarları"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-12",
+      "software_control": "Garanti başlangıcı, onarım/değişim, masraflar, haklar"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-13",
+      "software_control": "Cezanın ölçümü; TBK 179/2 çekince; sınırlar; TTK özel rejim"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-14",
+      "software_control": "Teslim/kabul sırasında yazılı çekince ve operasyon kaydı"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-16",
+      "software_control": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-21",
+      "software_control": "Roller, amaç, talimat, güvenlik, ihlal, aktarım"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-22",
+      "software_control": "Önceden mevcut ve yeni geliştirilen haklar, kaynak kodu"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-26",
+      "software_control": "Yenileme bildirimi, son tarih, sonlandırma alarmı"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-31",
+      "software_control": "Bildirim, savunma kontrolü, rücu kapsamı"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-32",
+      "software_control": "Fatura/sevkiyat/SGK kayıtları, erişim süresi"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-56",
+      "software_control": "Silme teyidi; üçüncü taraf/AI servise aktarım onayı"
+    },
+    {
+      "type_code": "CT-11",
+      "clause_code": "CL-57",
+      "software_control": "RTO/RPO, hizmet kredisi, ihlal bildirim süresi"
+    },
+    {
+      "type_code": "CT-12",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-12",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-12",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-12",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-12",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-12",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-12",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-12",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-12",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-12",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-12",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-12",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-12",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-12",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-12",
+      "clause_code": "CL-16",
+      "software_control": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "type_code": "CT-12",
+      "clause_code": "CL-21",
+      "software_control": "Roller, amaç, talimat, güvenlik, ihlal, aktarım"
+    },
+    {
+      "type_code": "CT-12",
+      "clause_code": "CL-22",
+      "software_control": "Önceden mevcut ve yeni geliştirilen haklar, kaynak kodu"
+    },
+    {
+      "type_code": "CT-12",
+      "clause_code": "CL-31",
+      "software_control": "Bildirim, savunma kontrolü, rücu kapsamı"
+    },
+    {
+      "type_code": "CT-12",
+      "clause_code": "CL-56",
+      "software_control": "Silme teyidi; üçüncü taraf/AI servise aktarım onayı"
+    },
+    {
+      "type_code": "CT-12",
+      "clause_code": "CL-59",
+      "software_control": "Türkçe/İngilizce çelişki önceliği"
+    },
+    {
+      "type_code": "CT-13",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-13",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-13",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-13",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-13",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-13",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-13",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-13",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-13",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-13",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-13",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-13",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-13",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-13",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-13",
+      "clause_code": "CL-16",
+      "software_control": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "type_code": "CT-13",
+      "clause_code": "CL-21",
+      "software_control": "Roller, amaç, talimat, güvenlik, ihlal, aktarım"
+    },
+    {
+      "type_code": "CT-13",
+      "clause_code": "CL-31",
+      "software_control": "Bildirim, savunma kontrolü, rücu kapsamı"
+    },
+    {
+      "type_code": "CT-13",
+      "clause_code": "CL-32",
+      "software_control": "Fatura/sevkiyat/SGK kayıtları, erişim süresi"
+    },
+    {
+      "type_code": "CT-13",
+      "clause_code": "CL-56",
+      "software_control": "Silme teyidi; üçüncü taraf/AI servise aktarım onayı"
+    },
+    {
+      "type_code": "CT-13",
+      "clause_code": "CL-57",
+      "software_control": "RTO/RPO, hizmet kredisi, ihlal bildirim süresi"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-07",
+      "software_control": "Kurla sınırlı olmadan gerekçe, belge ve onay mekanizması"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-08",
+      "software_control": "Süreli/süresiz tutarlılık; iade, uzatma, paraya çevirme"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-10",
+      "software_control": "Kilometre taşları, saha erişimi, teslim kanıtları"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-13",
+      "software_control": "Cezanın ölçümü; TBK 179/2 çekince; sınırlar; TTK özel rejim"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-14",
+      "software_control": "Teslim/kabul sırasında yazılı çekince ve operasyon kaydı"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-16",
+      "software_control": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-17",
+      "software_control": "Teminat limitleri, sigortalı, poliçe ibrazı, yenileme"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-18",
+      "software_control": "İSG koordinasyonu; SGK ve belge kontrolleri; kanuni sorumluluğun devredilememesi"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-19",
+      "software_control": "Ön onay, sorumluluk, fiili çalışan/SGK ilişkisinin tespiti"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-30",
+      "software_control": "Takas şartları, itiraz, avans mahsupları"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-31",
+      "software_control": "Bildirim, savunma kontrolü, rücu kapsamı"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-32",
+      "software_control": "Fatura/sevkiyat/SGK kayıtları, erişim süresi"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-37",
+      "software_control": "Plaka, sefer, kantar, teslim imza ve kayıt doğruluğu"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-38",
+      "software_control": "Yetki belgesi, sürücü, ikame araç, uygunluk"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-39",
+      "software_control": "Sorumlu taraf ve süre, demuraj, ardiye"
+    },
+    {
+      "type_code": "CT-14",
+      "clause_code": "CL-62",
+      "software_control": "Kapsam, savunma, zarar ve ispat sınırları"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-07",
+      "software_control": "Kurla sınırlı olmadan gerekçe, belge ve onay mekanizması"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-08",
+      "software_control": "Süreli/süresiz tutarlılık; iade, uzatma, paraya çevirme"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-10",
+      "software_control": "Kilometre taşları, saha erişimi, teslim kanıtları"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-13",
+      "software_control": "Cezanın ölçümü; TBK 179/2 çekince; sınırlar; TTK özel rejim"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-14",
+      "software_control": "Teslim/kabul sırasında yazılı çekince ve operasyon kaydı"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-16",
+      "software_control": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-17",
+      "software_control": "Teminat limitleri, sigortalı, poliçe ibrazı, yenileme"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-18",
+      "software_control": "İSG koordinasyonu; SGK ve belge kontrolleri; kanuni sorumluluğun devredilememesi"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-19",
+      "software_control": "Ön onay, sorumluluk, fiili çalışan/SGK ilişkisinin tespiti"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-30",
+      "software_control": "Takas şartları, itiraz, avans mahsupları"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-31",
+      "software_control": "Bildirim, savunma kontrolü, rücu kapsamı"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-32",
+      "software_control": "Fatura/sevkiyat/SGK kayıtları, erişim süresi"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-37",
+      "software_control": "Plaka, sefer, kantar, teslim imza ve kayıt doğruluğu"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-38",
+      "software_control": "Yetki belgesi, sürücü, ikame araç, uygunluk"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-39",
+      "software_control": "Sorumlu taraf ve süre, demuraj, ardiye"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-40",
+      "software_control": "ADR, SDS, temizlik, sızıntı/kaza ve acil durum"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-62",
+      "software_control": "Kapsam, savunma, zarar ve ispat sınırları"
+    },
+    {
+      "type_code": "CT-15",
+      "clause_code": "CL-66",
+      "software_control": "Çevre izinleri, atık, sızıntı, uyum denetimi"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-08",
+      "software_control": "Süreli/süresiz tutarlılık; iade, uzatma, paraya çevirme"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-10",
+      "software_control": "Kilometre taşları, saha erişimi, teslim kanıtları"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-13",
+      "software_control": "Cezanın ölçümü; TBK 179/2 çekince; sınırlar; TTK özel rejim"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-14",
+      "software_control": "Teslim/kabul sırasında yazılı çekince ve operasyon kaydı"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-16",
+      "software_control": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-17",
+      "software_control": "Teminat limitleri, sigortalı, poliçe ibrazı, yenileme"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-31",
+      "software_control": "Bildirim, savunma kontrolü, rücu kapsamı"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-33",
+      "software_control": "Ambargo, ihracat kontrolleri, sözleşmesel beyanlar"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-34",
+      "software_control": "Risk-mülkiyet ayrımı, nakliye yükü"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-37",
+      "software_control": "Plaka, sefer, kantar, teslim imza ve kayıt doğruluğu"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-39",
+      "software_control": "Sorumlu taraf ve süre, demuraj, ardiye"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-41",
+      "software_control": "Incoterms yılı, yer, ihracat/ithalat gümrüğü"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-42",
+      "software_control": "Alıcı-proforma ve ödeme yapan kişi uyumu"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-43",
+      "software_control": "Malın çekilmemesi, ülke uyumu, üçüncü kişi zararı"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-59",
+      "software_control": "Türkçe/İngilizce çelişki önceliği"
+    },
+    {
+      "type_code": "CT-16",
+      "clause_code": "CL-62",
+      "software_control": "Kapsam, savunma, zarar ve ispat sınırları"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-07",
+      "software_control": "Kurla sınırlı olmadan gerekçe, belge ve onay mekanizması"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-08",
+      "software_control": "Süreli/süresiz tutarlılık; iade, uzatma, paraya çevirme"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-10",
+      "software_control": "Kilometre taşları, saha erişimi, teslim kanıtları"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-11",
+      "software_control": "Geçici/kesin kabul, test kriterleri, başarısız test tekrarları"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-12",
+      "software_control": "Garanti başlangıcı, onarım/değişim, masraflar, haklar"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-13",
+      "software_control": "Cezanın ölçümü; TBK 179/2 çekince; sınırlar; TTK özel rejim"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-14",
+      "software_control": "Teslim/kabul sırasında yazılı çekince ve operasyon kaydı"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-16",
+      "software_control": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-17",
+      "software_control": "Teminat limitleri, sigortalı, poliçe ibrazı, yenileme"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-26",
+      "software_control": "Yenileme bildirimi, son tarih, sonlandırma alarmı"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-31",
+      "software_control": "Bildirim, savunma kontrolü, rücu kapsamı"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-44",
+      "software_control": "Asgari tüketim, eksik tüketim bedeli, ölçüm itirazı"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-45",
+      "software_control": "Endeks, referans fiyat, kur, vergi, değişim"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-46",
+      "software_control": "Kurum başvurusu, izin sahibi, bağlantı ve kabul"
+    },
+    {
+      "type_code": "CT-17",
+      "clause_code": "CL-66",
+      "software_control": "Çevre izinleri, atık, sızıntı, uyum denetimi"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-07",
+      "software_control": "Kurla sınırlı olmadan gerekçe, belge ve onay mekanizması"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-08",
+      "software_control": "Süreli/süresiz tutarlılık; iade, uzatma, paraya çevirme"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-10",
+      "software_control": "Kilometre taşları, saha erişimi, teslim kanıtları"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-11",
+      "software_control": "Geçici/kesin kabul, test kriterleri, başarısız test tekrarları"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-12",
+      "software_control": "Garanti başlangıcı, onarım/değişim, masraflar, haklar"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-13",
+      "software_control": "Cezanın ölçümü; TBK 179/2 çekince; sınırlar; TTK özel rejim"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-14",
+      "software_control": "Teslim/kabul sırasında yazılı çekince ve operasyon kaydı"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-16",
+      "software_control": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-17",
+      "software_control": "Teminat limitleri, sigortalı, poliçe ibrazı, yenileme"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-26",
+      "software_control": "Yenileme bildirimi, son tarih, sonlandırma alarmı"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-31",
+      "software_control": "Bildirim, savunma kontrolü, rücu kapsamı"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-44",
+      "software_control": "Asgari tüketim, eksik tüketim bedeli, ölçüm itirazı"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-45",
+      "software_control": "Endeks, referans fiyat, kur, vergi, değişim"
+    },
+    {
+      "type_code": "CT-18",
+      "clause_code": "CL-46",
+      "software_control": "Kurum başvurusu, izin sahibi, bağlantı ve kabul"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-08",
+      "software_control": "Süreli/süresiz tutarlılık; iade, uzatma, paraya çevirme"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-17",
+      "software_control": "Teminat limitleri, sigortalı, poliçe ibrazı, yenileme"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-26",
+      "software_control": "Yenileme bildirimi, son tarih, sonlandırma alarmı"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-47",
+      "software_control": "TBK 344-345 uygulama alanı, amaç dışı kullanım"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-48",
+      "software_control": "Üst hakkı sona erince kira sonuçları; tapu ve taraf sıfatı"
+    },
+    {
+      "type_code": "CT-19",
+      "clause_code": "CL-58",
+      "software_control": "Bedel dışındaki artış/vade ve hükümler korunuyor mu"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-08",
+      "software_control": "Süreli/süresiz tutarlılık; iade, uzatma, paraya çevirme"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-26",
+      "software_control": "Yenileme bildirimi, son tarih, sonlandırma alarmı"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-47",
+      "software_control": "TBK 344-345 uygulama alanı, amaç dışı kullanım"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-48",
+      "software_control": "Üst hakkı sona erince kira sonuçları; tapu ve taraf sıfatı"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-49",
+      "software_control": "Resmi senet, tescil, malik onayı"
+    },
+    {
+      "type_code": "CT-20",
+      "clause_code": "CL-58",
+      "software_control": "Bedel dışındaki artış/vade ve hükümler korunuyor mu"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-07",
+      "software_control": "Kurla sınırlı olmadan gerekçe, belge ve onay mekanizması"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-08",
+      "software_control": "Süreli/süresiz tutarlılık; iade, uzatma, paraya çevirme"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-10",
+      "software_control": "Kilometre taşları, saha erişimi, teslim kanıtları"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-12",
+      "software_control": "Garanti başlangıcı, onarım/değişim, masraflar, haklar"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-16",
+      "software_control": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-21",
+      "software_control": "Roller, amaç, talimat, güvenlik, ihlal, aktarım"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-26",
+      "software_control": "Yenileme bildirimi, son tarih, sonlandırma alarmı"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-32",
+      "software_control": "Fatura/sevkiyat/SGK kayıtları, erişim süresi"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-34",
+      "software_control": "Risk-mülkiyet ayrımı, nakliye yükü"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-50",
+      "software_control": "Tek/çok marka, bölge, kota, rekabet kontrolü"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-51",
+      "software_control": "Üretici-distribütör-servis görev paylaşımı"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-65",
+      "software_control": "Bağlayıcı sipariş ile tahmini miktar ayrımı"
+    },
+    {
+      "type_code": "CT-21",
+      "clause_code": "CL-67",
+      "software_control": "Yeniden satış fiyatı, münhasırlık, bölge/süre"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-08",
+      "software_control": "Süreli/süresiz tutarlılık; iade, uzatma, paraya çevirme"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-11",
+      "software_control": "Geçici/kesin kabul, test kriterleri, başarısız test tekrarları"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-12",
+      "software_control": "Garanti başlangıcı, onarım/değişim, masraflar, haklar"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-16",
+      "software_control": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-17",
+      "software_control": "Teminat limitleri, sigortalı, poliçe ibrazı, yenileme"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-21",
+      "software_control": "Roller, amaç, talimat, güvenlik, ihlal, aktarım"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-26",
+      "software_control": "Yenileme bildirimi, son tarih, sonlandırma alarmı"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-32",
+      "software_control": "Fatura/sevkiyat/SGK kayıtları, erişim süresi"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-36",
+      "software_control": "Servis yanıt ve giderim süreleri, parçaların bulunabilirliği"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-50",
+      "software_control": "Tek/çok marka, bölge, kota, rekabet kontrolü"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-51",
+      "software_control": "Üretici-distribütör-servis görev paylaşımı"
+    },
+    {
+      "type_code": "CT-22",
+      "clause_code": "CL-67",
+      "software_control": "Yeniden satış fiyatı, münhasırlık, bölge/süre"
+    },
+    {
+      "type_code": "CT-23",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-23",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-23",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-23",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-23",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-23",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-23",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-23",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-23",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-23",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-23",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-23",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-23",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-23",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-23",
+      "clause_code": "CL-18",
+      "software_control": "İSG koordinasyonu; SGK ve belge kontrolleri; kanuni sorumluluğun devredilememesi"
+    },
+    {
+      "type_code": "CT-23",
+      "clause_code": "CL-21",
+      "software_control": "Roller, amaç, talimat, güvenlik, ihlal, aktarım"
+    },
+    {
+      "type_code": "CT-23",
+      "clause_code": "CL-52",
+      "software_control": "Görev, yer, süre, net/brüt açıklığı, çalışma biçimi"
+    },
+    {
+      "type_code": "CT-23",
+      "clause_code": "CL-54",
+      "software_control": "Rekabet yasağı süre/yer/konu ve aşırı sınırlama testi"
+    },
+    {
+      "type_code": "CT-23",
+      "clause_code": "CL-56",
+      "software_control": "Silme teyidi; üçüncü taraf/AI servise aktarım onayı"
+    },
+    {
+      "type_code": "CT-24",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-24",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-24",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-24",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-24",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-24",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-24",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-24",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-24",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-24",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-24",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-24",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-24",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-24",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-24",
+      "clause_code": "CL-18",
+      "software_control": "İSG koordinasyonu; SGK ve belge kontrolleri; kanuni sorumluluğun devredilememesi"
+    },
+    {
+      "type_code": "CT-24",
+      "clause_code": "CL-21",
+      "software_control": "Roller, amaç, talimat, güvenlik, ihlal, aktarım"
+    },
+    {
+      "type_code": "CT-24",
+      "clause_code": "CL-52",
+      "software_control": "Görev, yer, süre, net/brüt açıklığı, çalışma biçimi"
+    },
+    {
+      "type_code": "CT-24",
+      "clause_code": "CL-53",
+      "software_control": "4857 m.11 objektif koşul; çalışma gün ve saatleri"
+    },
+    {
+      "type_code": "CT-24",
+      "clause_code": "CL-54",
+      "software_control": "Rekabet yasağı süre/yer/konu ve aşırı sınırlama testi"
+    },
+    {
+      "type_code": "CT-24",
+      "clause_code": "CL-56",
+      "software_control": "Silme teyidi; üçüncü taraf/AI servise aktarım onayı"
+    },
+    {
+      "type_code": "CT-25",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-25",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-25",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-25",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-25",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-25",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-25",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-25",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-25",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-25",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-25",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-25",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-25",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-25",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-25",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-25",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-25",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-25",
+      "clause_code": "CL-30",
+      "software_control": "Takas şartları, itiraz, avans mahsupları"
+    },
+    {
+      "type_code": "CT-25",
+      "clause_code": "CL-55",
+      "software_control": "Alacak listesi, muacceliyet, feragat kapsamı"
+    },
+    {
+      "type_code": "CT-25",
+      "clause_code": "CL-58",
+      "software_control": "Bedel dışındaki artış/vade ve hükümler korunuyor mu"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-07",
+      "software_control": "Kurla sınırlı olmadan gerekçe, belge ve onay mekanizması"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-10",
+      "software_control": "Kilometre taşları, saha erişimi, teslim kanıtları"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-11",
+      "software_control": "Geçici/kesin kabul, test kriterleri, başarısız test tekrarları"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-12",
+      "software_control": "Garanti başlangıcı, onarım/değişim, masraflar, haklar"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-16",
+      "software_control": "Üst sınır; kast/ağır kusur, İSG, KVKK, üçüncü kişi istisnaları"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-21",
+      "software_control": "Roller, amaç, talimat, güvenlik, ihlal, aktarım"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-22",
+      "software_control": "Önceden mevcut ve yeni geliştirilen haklar, kaynak kodu"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-26",
+      "software_control": "Yenileme bildirimi, son tarih, sonlandırma alarmı"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-32",
+      "software_control": "Fatura/sevkiyat/SGK kayıtları, erişim süresi"
+    },
+    {
+      "type_code": "CT-26",
+      "clause_code": "CL-50",
+      "software_control": "Tek/çok marka, bölge, kota, rekabet kontrolü"
+    },
+    {
+      "type_code": "CT-27",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-27",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-27",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-27",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-27",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-27",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-27",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-27",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-27",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-27",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-27",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-27",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-27",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-27",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-27",
+      "clause_code": "CL-22",
+      "software_control": "Önceden mevcut ve yeni geliştirilen haklar, kaynak kodu"
+    },
+    {
+      "type_code": "CT-27",
+      "clause_code": "CL-59",
+      "software_control": "Türkçe/İngilizce çelişki önceliği"
+    },
+    {
+      "type_code": "CT-28",
+      "clause_code": "CL-01",
+      "software_control": "Ticaret unvanı, temsil yetkisi, şirket bazında sözleşme tarafı"
+    },
+    {
+      "type_code": "CT-28",
+      "clause_code": "CL-02",
+      "software_control": "İş kalemleri, kapsam dışı işler, teslimatlar net"
+    },
+    {
+      "type_code": "CT-28",
+      "clause_code": "CL-03",
+      "software_control": "Teklif, şartname, sipariş ve protokol çelişki sırası"
+    },
+    {
+      "type_code": "CT-28",
+      "clause_code": "CL-04",
+      "software_control": "İmza-yürürlük-fiili başlangıç ayrımı"
+    },
+    {
+      "type_code": "CT-28",
+      "clause_code": "CL-05",
+      "software_control": "KDV/damga vergisi, vergisel yükler, kur ve matrah"
+    },
+    {
+      "type_code": "CT-28",
+      "clause_code": "CL-06",
+      "software_control": "Hakediş/fatura, belge, itiraz, vade, ödeme koşulu"
+    },
+    {
+      "type_code": "CT-28",
+      "clause_code": "CL-15",
+      "software_control": "Doğrudan zarar, kusur, kanunen sınırlanamaz sorumluluk"
+    },
+    {
+      "type_code": "CT-28",
+      "clause_code": "CL-20",
+      "software_control": "Veri kategorileri, izinli paylaşım ve iade"
+    },
+    {
+      "type_code": "CT-28",
+      "clause_code": "CL-23",
+      "software_control": "Bildirim, ispat, azaltma, uzun sürerse fesih"
+    },
+    {
+      "type_code": "CT-28",
+      "clause_code": "CL-24",
+      "software_control": "Derhal fesih ve süreli ihtar halleri ayrı"
+    },
+    {
+      "type_code": "CT-28",
+      "clause_code": "CL-25",
+      "software_control": "Hakediş, iade, devir, veri, malzeme, teminat ve devam eden hükümler"
+    },
+    {
+      "type_code": "CT-28",
+      "clause_code": "CL-27",
+      "software_control": "KEP/e-posta/iadeli taahhüt, ispat, yetkili adres"
+    },
+    {
+      "type_code": "CT-28",
+      "clause_code": "CL-28",
+      "software_control": "Mahkeme/tahkim/arab.; münhasırlık-geçerlilik kontrolü"
+    },
+    {
+      "type_code": "CT-28",
+      "clause_code": "CL-29",
+      "software_control": "Saha talimatı, kapsam/bedel/süre değişimi için onay"
+    },
+    {
+      "type_code": "CT-28",
+      "clause_code": "CL-60",
+      "software_control": "Şirket temsil yetkisi, imza kombinasyonu, limit"
+    },
+    {
+      "type_code": "CT-28",
+      "clause_code": "CL-61",
+      "software_control": "Vergi mükellefiyeti ile iç yük paylaşımını ayrıştır"
+    },
+    {
+      "type_code": "CT-28",
+      "clause_code": "CL-64",
+      "software_control": "Hukuk onaylı sürüm / imzalı nüsha eşleşmesi; paraf ve ekler"
+    },
+    {
+      "type_code": "CT-28",
+      "clause_code": "CL-08",
+      "software_control": "Süreli/süresiz tutarlılık; iade, uzatma, paraya çevirme"
+    },
+    {
+      "type_code": "CT-28",
+      "clause_code": "CL-31",
+      "software_control": "Bildirim, savunma kontrolü, rücu kapsamı"
+    },
+    {
+      "type_code": "CT-28",
+      "clause_code": "CL-59",
+      "software_control": "Türkçe/İngilizce çelişki önceliği"
+    }
+  ]
+}

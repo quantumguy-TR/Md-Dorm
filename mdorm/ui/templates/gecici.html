@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Geçici parola · MDORM{% endblock %}
+{% block body %}
+<h1>Geçici parola</h1>
+<p>Bu parola yalnız bu ekranda bir kez gösterilir. Sayfayı yenilemek yeniden üretmez. İlk girişte değiştirilmesi zorunludur.</p>
+<p class="card">{{ parola }}</p>
+<p><a href="/kullanicilar">Kullanıcı listesine dön</a></p>
+{% endblock %}

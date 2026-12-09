@@ -1,0 +1,1 @@
+-- 0.1.106. 0037 gövdesi burada yenilenir; eski damga da aynı kuralı alır.

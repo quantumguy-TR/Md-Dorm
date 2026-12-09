@@ -1,0 +1,33 @@
+{
+  "surum": "0.1.22.dev0",
+  "kabul_iddiasi": false,
+  "dagitim": "KAPALI",
+  "neden": "0.1.21 138 testi geçti ve WIN020 kapandı. Düşük not: komut sorgusu yalnız PID süzüyordu. Windows CIM bu oturumda çalıştırılmadı.",
+  "pytest": {"gecti": 139, "kaldi": 0},
+  "hedef_erisildi": false,
+  "windows_yeni_akis_provasi": false,
+  "windows_powershell_bu_oturumda": false,
+  "windows_cim_bu_oturumda": false,
+  "linux_proc_windows_cim_degil": true,
+  "onceki_0111_prova_bu_akis_degil": true,
+  "bulgular": [
+    {
+      "id": "WIN021-PID-REUSE-COMMAND",
+      "durum": "KAPANDI_KOD",
+      "kok_neden": "0.1.21 komut sorgusu WHERE ProcessId ile sınırlıydı. Envanterdeki aday PID, sorguya kadar yeniden kullanılırsa ilgisiz yeni sürecin CommandLine alanı okunabilirdi. Sonradan metni maskelemek bu okumayı engellemez.",
+      "yama": "Sorgu ancak pid, ppid, mutlak ExecutablePath ve sağlayıcı DMTF CreationDate birlikte geçerliyse üretilir. WHERE bu dört kimliği bağlar. Eksik veya bozuk kimlikte sorgu yoktur, yalnız PID sorgusuna düşülmez. Satır dönmezse CommandLine okunmaz.",
+      "regresyon": "tests/test_process_scope.py::test_pid_yeniden_kullanimi_eski_kimlik_sorgusuna_uymaz",
+      "windows_notu": "WQL ters bölü ve tek tırnak kaçışı ile CreationDate yyyyMMddHHmmss.ffffff±UUU biçiminin gerçek CIM sağlayıcısında birebir uyumu bu oturumda doğrulanmadı. DateTime dönüşümü kullanılmamalıdır.",
+      "kalan_kapi": "Windows API, yaşam döngüsü, negatif, yol ve geri alma koşulmadı."
+    }
+  ],
+  "korunan": [
+    "WIN020 aday kapsamı",
+    "FILETIME ikinci okuma",
+    "venv ve taban Python çocuğu",
+    "API-only ve PG durdurma",
+    "O06 grant",
+    "O05 tanık",
+    "ayrı kök"
+  ]
+}

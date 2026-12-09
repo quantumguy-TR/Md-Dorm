@@ -1,0 +1,30 @@
+{
+  "surum": "0.1.21.dev0",
+  "kabul_iddiasi": false,
+  "dagitim": "KAPALI",
+  "neden": "0.1.20 grant Windows'ta geçti. API öncesi Durdur tüm süreçlerin CommandLine alanını topluyordu. Betik çalıştırılmadı. Bu oturum Windows PowerShell çalıştırmadı.",
+  "pytest": {"gecti": 138, "kaldi": 0},
+  "hedef_erisildi": false,
+  "windows_yeni_akis_provasi": false,
+  "windows_powershell_bu_oturumda": false,
+  "onceki_0111_prova_bu_akis_degil": true,
+  "bulgular": [
+    {
+      "id": "WIN020-PROCESS-COMMAND-SCOPE",
+      "durum": "KAPANDI_KOD",
+      "kok_neden": "Durdur-MDORM.ps1 filtresiz Get-CimInstance Win32_Process ile her sürecin CommandLine alanını okuyup planlayıcıya gönderiyordu. İlgisiz komutlar sır içerebilir. Select-Object ile sonradan gizlemek kaynak sorgunun alanını daraltmaz.",
+      "yama": "Genel sorgu yalnız ProcessId, ParentProcessId, Name, ExecutablePath ve CreationDate seçer. Komut satırı, başlatıcı bu runtime .venv içindeyse ve manifest ile port uygunsa, yalnız o aday PID için WHERE ProcessId sorgusuyla okunur. Yanlış manifest, yabancı runtime, PG .venv, PID 3884 ve 8000/8741 ilgisiz süreç aday olmaz. FILETIME ikinci okuma ve durdurma kuralları durur.",
+      "regresyon": "tests/test_process_scope.py::test_gercek_proc_komut_satiri_yalniz_adayda",
+      "kalan_kapi": "Windows API, yaşam döngüsü, negatif, yol ve geri alma koşulmadı."
+    }
+  ],
+  "korunan": [
+    "O06 grant dosyası",
+    "O05 tanık",
+    "WIN017 retarget",
+    "ayrı kök",
+    "FILETIME ve API-only",
+    "dar rol",
+    "A09_ACIK"
+  ]
+}

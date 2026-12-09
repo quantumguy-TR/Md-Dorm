@@ -1,0 +1,56 @@
+{
+  "acik_unvan": false,
+  "dosyalar": {
+    "is_ortagi.csv": {
+      "tur": "is_ortagi",
+      "ayirac": ",",
+      "kolonlar": {
+        "Unvan": "unvan",
+        "Kisi": "kisi_adi",
+        "VKN": "vkn",
+        "TCKN": "tckn",
+        "MERSIS": "mersis",
+        "IBAN": "iban",
+        "Telefon": "telefon",
+        "Eposta": "eposta",
+        "LogoKart": "logo_kart",
+        "AdayRef": "aday_ref"
+      }
+    },
+    "malzeme.csv": {
+      "tur": "malzeme",
+      "ayirac": ",",
+      "kolonlar": {"Kod": "malzeme_kod", "Ad": "malzeme_ad"}
+    },
+    "hizmet.csv": {
+      "tur": "hizmet",
+      "ayirac": ",",
+      "kolonlar": {"Kod": "hizmet_kod", "Ad": "hizmet_ad"}
+    },
+    "hesap.csv": {
+      "tur": "hesap",
+      "ayirac": ",",
+      "kolonlar": {"Kod": "hesap_kod", "Ad": "hesap_ad"}
+    },
+    "inceleme.csv": {
+      "tur": "inceleme",
+      "ayirac": ",",
+      "kolonlar": {"AdayRef": "aday_ref", "Neden": "inceleme_neden", "Unvan": "unvan", "VKN": "vkn"}
+    },
+    "kalite.csv": {
+      "tur": "kalite",
+      "ayirac": ",",
+      "kolonlar": {"Kod": "kalite_kod", "Ad": "malzeme_ad"}
+    },
+    "ortak_no.csv": {
+      "tur": "ortak_no",
+      "ayirac": ",",
+      "kolonlar": {"OrtakNo": "ortak_no"}
+    },
+    "logo_xref.csv": {
+      "tur": "logo_xref",
+      "ayirac": ",",
+      "kolonlar": {"LogoKart": "logo_kart", "AdayRef": "aday_ref"}
+    }
+  }
+}
