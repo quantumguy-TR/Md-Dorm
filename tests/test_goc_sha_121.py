@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_goc_0001_0046_sha():
-    pin = (ROOT / "tests" / "fixtures" / "goc-sha-0.1.144.sha256").read_text(encoding="ascii")
+    pin = (ROOT / "tests" / "fixtures" / "goc-sha-0.1.145.sha256").read_text(encoding="ascii")
     for satir in pin.splitlines():
         if not satir.strip():
             continue
