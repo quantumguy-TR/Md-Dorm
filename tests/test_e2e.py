@@ -190,7 +190,13 @@ def test_mdm_f017_altin_kayit_dort_goz_ve_karar(client):
     blocked = call("POZ-KURAL-YAZAR-01", True)
     clean = call("POZ-KURAL-ONAY-01", True)
     nexus_decide = call("POZ-SVC-NEXUS", True)
-    assert nexus_decide.status_code == 200 and nexus_decide.json()["outcome"] == "KESIN_ENGEL"
+    # Nexus servis kimliği kuralın kendi sonucunu alır; okuma kapısının YETKI engelini değil.
+    assert nexus_decide.status_code == 200, nexus_decide.text
+    assert nexus_decide.json()["outcome"] == "KESIN_ENGEL"
+    assert nexus_decide.json()["effective_mode"] == "GOLGE"
+    assert nexus_decide.json()["fired"][0]["rule_id"] == "R8-TEKILLIK-001"
+    assert nexus_decide.json()["fired"][0]["reason"] != "YETKI"
+    assert call("POZ-SVC-NEXUS", False).json()["outcome"] == "TEMIZ"
     assert blocked.status_code == 200, blocked.text
     assert blocked.json()["outcome"] == "KESIN_ENGEL"
     assert blocked.json()["effective_mode"] == "GOLGE"
