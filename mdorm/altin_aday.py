@@ -227,6 +227,11 @@ def _tam_eslesme(session: Session, govde: dict, principal: Principal, kapsam: tu
     return found
 
 
+# Unvan benzerliği: veritabanı en yakın adayları üçlü harf benzerliğiyle (pg_trgm) seçer,
+# kesin skor yalnız bu ön eleme üzerinde hesaplanır. Bütün taraflar belleğe çekilmez.
+_UNVAN_ON_ELEME = 200
+
+
 def _unvan_skor(session: Session, govde: dict, principal: Principal) -> list[dict]:
     hedef = normalize_title(govde["unvan_aday"])
     if not hedef:
@@ -236,10 +241,12 @@ def _unvan_skor(session: Session, govde: dict, principal: Principal) -> list[dic
             """
             SELECT id, title_norm, scope_sektor, scope_firma
             FROM party
-            WHERE status = 'AKTIF' AND party_type = :tur
+            WHERE status = 'AKTIF' AND party_type = :tur AND title_norm IS NOT NULL
+            ORDER BY title_norm <-> CAST(:hedef AS text), id
+            LIMIT :ust
             """
         ),
-        {"tur": govde["tur"]},
+        {"tur": govde["tur"], "hedef": hedef, "ust": _UNVAN_ON_ELEME},
     ).mappings()
     skorlar: list[dict] = []
     for row in rows:
