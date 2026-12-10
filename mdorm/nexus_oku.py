@@ -56,7 +56,7 @@ _ZORUNLU = {
 }
 _UZANTI = {".csv", ".tsv", ".jsonl"}
 _ROLLER = frozenset({"belirtec", "kod", "metin", "enum", "tamsayi", "ondalik", "mantik", "tarih", "liste", "yoksay", "eski"})
-_MODELLER = frozenset({"aday", "kayit", "inceleme", "yoksay"})
+_MODELLER = frozenset({"aday", "kayit", "inceleme", "kalite", "yoksay"})
 _HEDEF_RE = re.compile(r"[a-z][a-z0-9_]{0,40}")
 _KOD_BICIM = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:\-]{0,80}$")
 _TARIH = re.compile(r"^\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?$")
@@ -305,6 +305,23 @@ def _paket_oku(kaynak: Path, beklenen: str) -> dict | None:
     if gelen != ana:
         raise MdormError("BICIM", "Biçim sürümü uyumsuz.", 422)
     return veri
+
+
+def anahtar_surumu_oku(kaynak: Path) -> str:
+    """Paketin aday anahtarı sürümü. Alan yoksa "0": gizli anahtar öncesi, anahtarsız özet."""
+    yol = kaynak / "paket.json"
+    if not yol.is_file():
+        return "0"
+    try:
+        veri = json.loads(_oku(yol))
+    except json.JSONDecodeError as exc:
+        raise MdormError("BICIM", "Paket özeti okunamadı.", 422) from exc
+    ham = veri.get("anahtar_surumu") if isinstance(veri, dict) else None
+    if ham is None or ham == "":
+        return "0"
+    if isinstance(ham, bool) or not isinstance(ham, (int, str)) or not str(ham).strip().isdecimal():
+        raise MdormError("BICIM", "Anahtar sürümü okunamadı.", 422)
+    return str(int(str(ham).strip()))
 
 
 def _ozet_uyus(yol: Path, kayit: dict) -> None:
@@ -569,6 +586,8 @@ def _hazirla(kaynak: Path, esleme_yol: Path, kok: Path) -> tuple[list[dict], lis
                 saglama = "yok"
             if model == "inceleme" or tanim["tur"] == "inceleme":
                 durum = "inceleme_bekliyor"
+            elif model == "kalite":
+                durum = "kalite_sorunu"
             elif model == "aday" or tanim["tur"] == "is_ortagi":
                 durum = "aday" if (alanlar.get("kimlik_gecerli") == "1" or (eski and saglama == "gecerli")) else "dogrulanmamis_aday"
             elif eski:
@@ -597,10 +616,21 @@ def _hazirla(kaynak: Path, esleme_yol: Path, kok: Path) -> tuple[list[dict], lis
         for satir in hazir
         if satir.get("model") == "aday" and satir["alanlar"].get("aday_ref")
     }
+    # Kalite sorunu satırı aday anahtarı taşımaz; firma ve Logo kaydı üzerinden adayına bağlanır.
+    kayit_aday = {
+        (satir["alanlar"].get("firma_no"), satir["alanlar"].get("logo_logicalref")): satir["alanlar"].get("aday_ref")
+        for satir in hazir
+        if satir.get("tur") == "party_company_link" and satir["alanlar"].get("aday_ref")
+    }
     for satir in hazir:
         if satir.get("model") not in {"kayit", "bag"}:
             if satir.get("model") == "inceleme":
                 ebeveyn = aday_belirtec.get(satir["alanlar"].get("sol"))
+                if ebeveyn:
+                    satir["ebeveyn"] = ebeveyn
+            elif satir.get("model") == "kalite":
+                aday = kayit_aday.get((satir["alanlar"].get("firma_no"), satir["alanlar"].get("logo_logicalref")))
+                ebeveyn = aday_belirtec.get(aday) if aday else None
                 if ebeveyn:
                     satir["ebeveyn"] = ebeveyn
             continue
@@ -666,7 +696,23 @@ def yukle(session: Session, kaynak: Path, esleme: Path, kok: Path, *, kuru: bool
         "bicim": "",
         "uyari_butunluk": "",
         "uyari_anahtar": 0,
+        "anahtar_surumu": anahtar_surumu_oku(kaynak),
+        "uyari_anahtar_surumu": 0,
     }
+    # Farklı anahtar sürümüyle üretilen aday anahtarları birbiriyle karşılaştırılamaz:
+    # aynı taraf iki sürümde iki ayrı anahtar alır. Eski parti geri alınmadan yenisi yazılmaz.
+    farkli = session.execute(
+        text("SELECT count(*) FROM nexus_parti WHERE anahtar_surumu <> :surum"),
+        {"surum": ozet["anahtar_surumu"]},
+    ).scalar()
+    if farkli:
+        if not kuru and hazir:
+            raise MdormError(
+                "ANAHTAR_SURUMU",
+                "Yüklü partiler farklı anahtar sürümüyle üretilmiş. Önce onları geri alın, sonra bu paketi yükleyin.",
+                409,
+            )
+        ozet["uyari_anahtar_surumu"] = 1
     paket_yol = kaynak / "paket.json"
     if not paket_yol.is_file():
         ozet["uyari_butunluk"] = "atlandi"
@@ -690,11 +736,11 @@ def yukle(session: Session, kaynak: Path, esleme: Path, kok: Path, *, kuru: bool
     session.execute(
         text(
             """
-            INSERT INTO nexus_parti (id, durum, dosya_sayisi, satir_sayisi, hata_sayisi, olusturma)
-            VALUES (:id, 'INCELEME', :dosya, :satir, :hata, now())
+            INSERT INTO nexus_parti (id, durum, dosya_sayisi, satir_sayisi, hata_sayisi, olusturma, anahtar_surumu)
+            VALUES (:id, 'INCELEME', :dosya, :satir, :hata, now(), :surum)
             """
         ),
-        {"id": parti, "dosya": len(_esleme(esleme)["dosyalar"]), "satir": len(hazir) + len(kuyruk), "hata": len(hatalar)},
+        {"id": parti, "dosya": len(_esleme(esleme)["dosyalar"]), "satir": len(hazir) + len(kuyruk), "hata": len(hatalar), "surum": ozet["anahtar_surumu"]},
     )
     for satir in hazir + kuyruk:
         satir["id"] = _new_id()

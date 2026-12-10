@@ -332,7 +332,7 @@
   "party_kalite_sorunlari.csv": {
    "tur": "party_kalite_sorunlari",
    "ayirac": ";",
-   "model": "kayit",
+   "model": "kalite",
    "opsiyonel": true,
    "anahtar": [
     "sorun_kodu",
@@ -558,7 +558,7 @@
   "envanter.csv": {
    "tur": "envanter",
    "ayirac": ";",
-   "model": "kayit",
+   "model": "yoksay",
    "opsiyonel": true,
    "anahtar": [
     "firma_no",
@@ -777,7 +777,7 @@
   "hizmet_aday.csv": {
    "tur": "hizmet_aday",
    "ayirac": ";",
-   "model": "yoksay",
+   "model": "aday",
    "opsiyonel": true,
    "anahtar": [
     "aday_ref"
@@ -827,7 +827,7 @@
   "hizmet_inceleme_adaylari.csv": {
    "tur": "hizmet_inceleme_adaylari",
    "ayirac": ";",
-   "model": "yoksay",
+   "model": "inceleme",
    "opsiyonel": true,
    "anahtar": [
     "neden_kodu"
@@ -891,7 +891,7 @@
   "hizmet_kayit.csv": {
    "tur": "hizmet_kayit",
    "ayirac": ";",
-   "model": "yoksay",
+   "model": "kayit",
    "opsiyonel": true,
    "anahtar": [
     "firma_no",
@@ -948,7 +948,7 @@
   "hesap_plani_aday.csv": {
    "tur": "hesap_plani_aday",
    "ayirac": ";",
-   "model": "yoksay",
+   "model": "aday",
    "opsiyonel": true,
    "anahtar": [
     "aday_ref"
@@ -1002,7 +1002,7 @@
   "hesap_plani_inceleme_adaylari.csv": {
    "tur": "hesap_plani_inceleme_adaylari",
    "ayirac": ";",
-   "model": "yoksay",
+   "model": "inceleme",
    "opsiyonel": true,
    "anahtar": [
     "neden_kodu"
@@ -1070,7 +1070,7 @@
   "hesap_plani_kayit.csv": {
    "tur": "hesap_plani_kayit",
    "ayirac": ";",
-   "model": "yoksay",
+   "model": "kayit",
    "opsiyonel": true,
    "anahtar": [
     "firma_no",
@@ -1286,7 +1286,7 @@
   "proje_aday.csv": {
    "tur": "proje_aday",
    "ayirac": ";",
-   "model": "yoksay",
+   "model": "aday",
    "opsiyonel": true,
    "anahtar": [
     "aday_ref"
@@ -1336,7 +1336,7 @@
   "proje_inceleme_adaylari.csv": {
    "tur": "proje_inceleme_adaylari",
    "ayirac": ";",
-   "model": "yoksay",
+   "model": "inceleme",
    "opsiyonel": true,
    "anahtar": [
     "neden_kodu"
@@ -1400,7 +1400,7 @@
   "proje_kayit.csv": {
    "tur": "proje_kayit",
    "ayirac": ";",
-   "model": "yoksay",
+   "model": "kayit",
    "opsiyonel": true,
    "anahtar": [
     "firma_no",
@@ -1834,7 +1834,7 @@
   "odeme_plani_aday.csv": {
    "tur": "odeme_plani_aday",
    "ayirac": ";",
-   "model": "yoksay",
+   "model": "aday",
    "opsiyonel": true,
    "anahtar": [
     "aday_ref"
@@ -1884,7 +1884,7 @@
   "odeme_plani_inceleme_adaylari.csv": {
    "tur": "odeme_plani_inceleme_adaylari",
    "ayirac": ";",
-   "model": "yoksay",
+   "model": "inceleme",
    "opsiyonel": true,
    "anahtar": [
     "neden_kodu"
@@ -1948,7 +1948,7 @@
   "odeme_plani_kayit.csv": {
    "tur": "odeme_plani_kayit",
    "ayirac": ";",
-   "model": "yoksay",
+   "model": "kayit",
    "opsiyonel": true,
    "anahtar": [
     "firma_no",
@@ -3179,7 +3179,7 @@
   "doviz_aday.csv": {
    "tur": "doviz_aday",
    "ayirac": ";",
-   "model": "yoksay",
+   "model": "aday",
    "opsiyonel": true,
    "anahtar": [
     "aday_ref"
@@ -3229,7 +3229,7 @@
   "doviz_inceleme_adaylari.csv": {
    "tur": "doviz_inceleme_adaylari",
    "ayirac": ";",
-   "model": "yoksay",
+   "model": "inceleme",
    "opsiyonel": true,
    "anahtar": [
     "neden_kodu"
@@ -3293,7 +3293,7 @@
   "doviz_kayit.csv": {
    "tur": "doviz_kayit",
    "ayirac": ";",
-   "model": "yoksay",
+   "model": "kayit",
    "opsiyonel": true,
    "anahtar": [
     "firma_no",
