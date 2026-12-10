@@ -6,7 +6,10 @@ model yoksaydır; alan uydurulmaz.
 
 from __future__ import annotations
 
-ATAMASIZ = frozenset({"doviz", "odeme_plani", "hesap_plani", "proje", "satis_elemani", "hizmet"})
+# 09.12.2026 kararı: hizmet, hesap_plani, doviz, odeme_plani ve proje ara tabloya yazılır.
+# satis_elemani yazılmaz (kişi verisi; ana kayıt değil). envanter.csv Nexus raporudur, yazılmaz.
+ATAMASIZ = frozenset({"satis_elemani"})
+YAZILMAYAN_DOSYA = frozenset({"envanter.csv"})
 INCELEME = frozenset({
     "malzeme", "hizmet", "hesap_plani", "masraf_merkezi", "proje", "banka",
     "odeme_plani", "birim_seti", "marka", "doviz",
@@ -228,10 +231,12 @@ def _model(dosya: str) -> str:
     alan = dosya.split("_")[0]
     if dosya.startswith("party_"):
         alan = ""
-    if any(dosya.startswith(f"{ad}_") for ad in ATAMASIZ):
+    if dosya in YAZILMAYAN_DOSYA or any(dosya.startswith(f"{ad}_") for ad in ATAMASIZ):
         return "yoksay"
     if "inceleme" in dosya:
         return "inceleme"
+    if dosya == "party_kalite_sorunlari.csv":
+        return "kalite"
     if dosya.endswith("_aday.csv") or dosya == "party_aday.csv":
         return "aday"
     return "kayit"

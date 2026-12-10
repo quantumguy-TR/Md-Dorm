@@ -26,9 +26,100 @@ def test_bicim_elli_dokuz_dosya():
     adlar = dosya_adlari()
     assert len(adlar) == 59
     assert len(bicim()["dosyalar"]) == 59
+    assert ATAMASIZ == {"satis_elemani"}
     for alan in ATAMASIZ:
         tanim = esleme()["dosyalar"][f"{alan}_aday.csv"]
         assert tanim["model"] == "yoksay"
+    assert esleme()["dosyalar"]["envanter.csv"]["model"] == "yoksay"
+    for alan in ("hizmet", "hesap_plani", "doviz", "odeme_plani", "proje"):
+        assert esleme()["dosyalar"][f"{alan}_aday.csv"]["model"] == "aday"
+        assert esleme()["dosyalar"][f"{alan}_kayit.csv"]["model"] == "kayit"
+
+
+def test_bes_dosya_turu_ara_tabloya_yazilir_envanter_yazilmaz(client, tmp_path):
+    """09.12.2026 kararı: beş tür yazılır; satis_elemani ve envanter yazılmaz."""
+    kok = __import__("tests.e2e.kurulum", fromlist=["kurulum_koku"]).kurulum_koku(tmp_path)
+    _anahtar(kok)
+    paket = tmp_path / "paket"
+    uret(paket)
+    yuk = _komut(kok, "yukle", "--kaynak", str(paket), "--esleme", str(_esleme_yaz(kok)), "--kurulum", str(kok))
+    assert yuk.returncode == 0, yuk.stdout + yuk.stderr
+    dokum = _dokum()
+    for alan in ("hizmet", "hesap_plani", "doviz", "odeme_plani", "proje"):
+        assert f"\t{alan}_aday\t" in dokum, alan
+    assert "\tsatis_elemani_aday\t" not in dokum
+    assert "\tenvanter\t" not in dokum
+
+
+def test_kalite_sorunu_ayri_durumla_yazilir(client, tmp_path):
+    """09.12.2026 kararı: kalite sorunu doğrulanmamış aday gibi değil, kalite sorunu olarak tutulur."""
+    kok = __import__("tests.e2e.kurulum", fromlist=["kurulum_koku"]).kurulum_koku(tmp_path)
+    _anahtar(kok)
+    paket = tmp_path / "paket"
+    uret(paket)
+    assert esleme()["dosyalar"]["party_kalite_sorunlari.csv"]["model"] == "kalite"
+    yuk = _komut(kok, "yukle", "--kaynak", str(paket), "--esleme", str(_esleme_yaz(kok)), "--kurulum", str(kok))
+    assert yuk.returncode == 0, yuk.stdout + yuk.stderr
+    satirlar = [sat.split("\t") for sat in _dokum().splitlines() if "\tparty_kalite_sorunlari\t" in sat]
+    assert satirlar
+    for sat in satirlar:
+        assert sat[3] == "kalite_sorunu", sat
+        assert sat[7] != "\\N", "kalite sorunu adayına bağlanmalı"
+
+
+def _surumlu_paket(hedef, surum):
+    uret(hedef)
+    ozet = json.loads((hedef / "paket.json").read_text(encoding="utf-8"))
+    if surum is None:
+        ozet.pop("anahtar_surumu", None)
+    else:
+        ozet["anahtar_surumu"] = surum
+    (hedef / "paket.json").write_text(json.dumps(ozet), encoding="utf-8")
+    return hedef
+
+
+def test_anahtar_surumu_partiye_yazilir_ve_karismaz(client, tmp_path):
+    """Farklı anahtar sürümlü paketler aynı kayıt kümesi sayılmaz; eskisi geri alınmadan yenisi yazılmaz."""
+    kok = __import__("tests.e2e.kurulum", fromlist=["kurulum_koku"]).kurulum_koku(tmp_path)
+    _anahtar(kok)
+    esleme_yol = _esleme_yaz(kok)
+    ilk = _komut(kok, "yukle", "--kaynak", str(_surumlu_paket(tmp_path / "p1", 1)), "--esleme", str(esleme_yol), "--kurulum", str(kok))
+    assert ilk.returncode == 0, ilk.stdout + ilk.stderr
+    assert "anahtar_surumu\t1\n" in ilk.stdout
+    parti = next(sat.split("\t")[1] for sat in ilk.stdout.splitlines() if sat.startswith("parti\t"))
+    ayni = _komut(kok, "yukle", "--kaynak", str(_surumlu_paket(tmp_path / "p2", "1")), "--esleme", str(esleme_yol), "--kurulum", str(kok))
+    assert ayni.returncode == 0, ayni.stdout + ayni.stderr
+    parti2 = next(sat.split("\t")[1] for sat in ayni.stdout.splitlines() if sat.startswith("parti\t"))
+    kuru = _komut(kok, "yukle", "--kaynak", str(_surumlu_paket(tmp_path / "p3", 2)), "--esleme", str(esleme_yol), "--kurulum", str(kok), "--kuru")
+    assert "uyari\tanahtar_surumu_farkli\t1" in kuru.stdout, kuru.stdout + kuru.stderr
+    farkli = _komut(kok, "yukle", "--kaynak", str(tmp_path / "p3"), "--esleme", str(esleme_yol), "--kurulum", str(kok))
+    assert farkli.returncode != 0
+    assert "farklı anahtar sürümüyle" in farkli.stdout + farkli.stderr
+    eski = _komut(kok, "yukle", "--kaynak", str(_surumlu_paket(tmp_path / "p4", None)), "--esleme", str(esleme_yol), "--kurulum", str(kok))
+    assert eski.returncode != 0, "sürümsüz paket sürüm 0 sayılır, sürüm 1 partileriyle karışmaz"
+    for kimlik in (parti, parti2):
+        geri = _komut(kok, "geri-al", "--parti", kimlik, "--onayla", "--kurulum", str(kok))
+        assert geri.returncode == 0, geri.stdout + geri.stderr
+    sonra = _komut(kok, "yukle", "--kaynak", str(tmp_path / "p3"), "--esleme", str(esleme_yol), "--kurulum", str(kok))
+    assert sonra.returncode == 0, sonra.stdout + sonra.stderr
+    assert "anahtar_surumu\t2\n" in sonra.stdout
+
+
+def test_anahtar_surumu_bozuksa_reddedilir(tmp_path):
+    from mdorm.nexus_oku import anahtar_surumu_oku
+
+    assert anahtar_surumu_oku(tmp_path) == "0"
+    for ham, beklenen in ((1, "1"), ("02", "2"), ("", "0")):
+        (tmp_path / "paket.json").write_text(json.dumps({"bicim_surumu": "1.1", "anahtar_surumu": ham}), encoding="utf-8")
+        assert anahtar_surumu_oku(tmp_path) == beklenen
+    for ham in ("v1", -1, 1.5, True, [1]):
+        (tmp_path / "paket.json").write_text(json.dumps({"bicim_surumu": "1.1", "anahtar_surumu": ham}), encoding="utf-8")
+        try:
+            anahtar_surumu_oku(tmp_path)
+        except MdormError as hata:
+            assert hata.kod == "BICIM"
+        else:
+            raise AssertionError(ham)
 
 
 def test_aday_anahtari_yirmi_bin_reddedilmez():
@@ -47,11 +138,11 @@ def test_paket_yuklenir_ve_ham_kalmaz(client, tmp_path):
     _anahtar(kok)
     paket = tmp_path / "paket"
     bilgi = uret(paket)
-    govde = "\ufeffaday_anahtari;kod\r\nK0123456789abcd;DOVIZ-YOK\r\n".encode("utf-8")
-    (paket / "doviz_aday.csv").write_bytes(govde)
+    govde = "\ufeffaday_anahtari;kod\r\nK0123456789abcd;SATICI-YOK\r\n".encode("utf-8")
+    (paket / "satis_elemani_aday.csv").write_bytes(govde)
     ozet = json.loads((paket / "paket.json").read_text(encoding="utf-8"))
     metin = govde.decode("utf-8-sig")
-    ozet["dosyalar"]["doviz_aday.csv"] = {"satir": 1, "bayt": len(govde), "sha256": hashlib.sha256(govde).hexdigest()}
+    ozet["dosyalar"]["satis_elemani_aday.csv"] = {"satir": 1, "bayt": len(govde), "sha256": hashlib.sha256(govde).hexdigest()}
     (paket / "paket.json").write_text(json.dumps(ozet), encoding="utf-8")
     esleme = _esleme_yaz(kok)
     yuk = _komut(kok, "yukle", "--kaynak", str(paket), "--esleme", str(esleme), "--kurulum", str(kok))
@@ -61,7 +152,7 @@ def test_paket_yuklenir_ve_ham_kalmaz(client, tmp_path):
     assert bilgi["vkn"] not in yuk.stdout + yuk.stderr
     _yok(yuk.stdout + yuk.stderr + _dokum(), bilgi["vkn"], bilgi["ortak"], bilgi["mal"])
     assert "120.01.0001" in _dokum()
-    assert "DOVIZ-YOK" not in _dokum()
+    assert "SATICI-YOK" not in _dokum()
 
 
 def test_paket_ozeti_ve_ek_kolon(client, tmp_path):

@@ -462,6 +462,9 @@ def _nexus(args) -> int:
                 print("uyari\tbutunluk\tatlandi")
             if sonuc.get("uyari_anahtar"):
                 print("uyari\tanahtar_parmak\t1")
+            print(f"anahtar_surumu\t{sonuc.get('anahtar_surumu', '0')}")
+            if sonuc.get("uyari_anahtar_surumu"):
+                print("uyari\tanahtar_surumu_farkli\t1")
             if sonuc["parti"]:
                 print(f"parti\t{sonuc['parti']}")
             if sonuc["hata"] and sonuc["parti"]:
