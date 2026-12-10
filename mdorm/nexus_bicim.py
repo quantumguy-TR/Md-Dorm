@@ -208,7 +208,7 @@ def _rol(dosya: str, kolon: str) -> dict:
     if kolon == "id_type":
         return _b(kolon, "enum", degerler=["VKN"])
     if kolon == "rol":
-        return _b(kolon, "enum", degerler=["musteri", "satici", "ikisi"])
+        return _b(kolon, "enum", degerler=["musteri", "satici", "ikisi", "diger"])  # diger: rolü atanmamış aday; rolü Ana Veri Birimi verir
     if kolon == "entity_type":
         return _b(kolon, "metin")
     if kolon == "tablo":
