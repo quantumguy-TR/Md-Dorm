@@ -103,7 +103,16 @@ def derive_sku(product_code: str, packaging_code: str) -> str:
     return product + packaging
 
 
-def quality_score(dimensions: dict[str, float], weights: dict[str, float] | None, thresholds: dict[str, float] | None) -> dict:
+OLCULMEDI = "olculmedi"
+
+
+def quality_score(dimensions: dict[str, float | str | None], weights: dict[str, float] | None, thresholds: dict[str, float] | None) -> dict:
+    """Altı boyutlu kalite puanı. Ölçülmeyen boyut sıfır sayılmaz ve puana katılmaz.
+
+    Boyut anahtarı her zaman gelir; değeri ``None`` ya da ``"olculmedi"`` ise o boyut
+    ölçülmemiştir. Ağırlık, ölçülen boyutlar arasında kendi oranlarıyla yeniden dağılır.
+    Sonuç kaç boyuttan hesaplandığını taşır; eksik ölçüm tam ölçüm gibi sunulmaz.
+    """
     needed = ("tamlik", "teklik", "dogruluk", "tutarlilik", "guncellik", "gecerlilik")
     if not weights or not thresholds or any(name not in weights for name in needed):
         raise MdormError("PARAMETRE_KATALOGU_YOK", "Kalite ağırlığı ve eşiği yapılandırılmadı. Değer uydurulmadı.", 409)
@@ -111,11 +120,22 @@ def quality_score(dimensions: dict[str, float], weights: dict[str, float] | None
         raise MdormError("PARAMETRE_KATALOGU_YOK", "Kalite eşikleri yapılandırılmadı.", 409)
     total = 0.0
     weight_sum = 0.0
+    olculmeyen: list[str] = []
     for name in needed:
         if name not in dimensions:
             raise MdormError("BOYUT", f"Kalite boyutu eksik: {name}", 422)
-        total += float(dimensions[name]) * float(weights[name])
+        deger = dimensions[name]
+        if deger is None or (isinstance(deger, str) and deger.strip().casefold() == OLCULMEDI):
+            olculmeyen.append(name)
+            continue
+        try:
+            sayi = float(deger)
+        except (TypeError, ValueError) as exc:
+            raise MdormError("BOYUT", f"Kalite boyutu sayı ya da olculmedi olmalıdır: {name}", 422) from exc
+        total += sayi * float(weights[name])
         weight_sum += float(weights[name])
+    if len(olculmeyen) == len(needed):
+        raise MdormError("BOYUT", "Hiçbir kalite boyutu ölçülmedi. Puan üretilmedi.", 422)
     if weight_sum <= 0:
         raise MdormError("PARAMETRE_KATALOGU_YOK", "Kalite ağırlık toplamı yapılandırılmadı.", 409)
     score = total / weight_sum
@@ -125,7 +145,14 @@ def quality_score(dimensions: dict[str, float], weights: dict[str, float] | None
         band = "SARI"
     else:
         band = "KIRMIZI"
-    return {"skor": round(score, 2), "bant": band}
+    return {
+        "skor": round(score, 2),
+        "bant": band,
+        "olculen_boyut": len(needed) - len(olculmeyen),
+        "toplam_boyut": len(needed),
+        "olculmeyen": olculmeyen,
+        "tam_olcum": not olculmeyen,
+    }
 
 
 def similarity(left: str, right: str) -> float:
