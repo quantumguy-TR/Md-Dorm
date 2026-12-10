@@ -100,12 +100,18 @@ class Settings(BaseSettings):
         elif not self.allow_synthetic_oidc and not oidc_ready:
             raise ConfigError("OIDC yapılandırılmadı. Sağlayıcı (A-03) gelmeden sentetik kimlik yalnız DEV bayrağıyla açılır.")
         if self.env != "DEV":
-            if not self.oidc_issuer or not self.oidc_issuer.startswith("https://"):
-                raise ConfigError("DEV dışı ortamda OIDC sağlayıcı adresi https olmalıdır.")
-            if not self.oidc_jwks_uri or not self.oidc_jwks_uri.startswith("https://"):
-                raise ConfigError("DEV dışı ortamda JWKS adresi https olmalıdır.")
-            if not oidc_ready:
-                raise ConfigError("DEV dışı ortamda OIDC sağlayıcı, hedef kitle, JWKS ve istemci kimliği zorunludur.")
+            # 10.12.2026 kararı: kurumsal kimlik sağlayıcıya geçilene kadar DEV dışı ortamda
+            # HTTPS üzerinden parola girişi yeterlidir. OIDC verilmişse kuralları yine aranır.
+            yalniz_parola = self.auth_local and self.https_enabled and not (
+                self.oidc_issuer or self.oidc_jwks_uri or self.oidc_client_id or self.oidc_audience
+            )
+            if not yalniz_parola:
+                if not self.oidc_issuer or not self.oidc_issuer.startswith("https://"):
+                    raise ConfigError("DEV dışı ortamda OIDC sağlayıcı adresi https olmalıdır.")
+                if not self.oidc_jwks_uri or not self.oidc_jwks_uri.startswith("https://"):
+                    raise ConfigError("DEV dışı ortamda JWKS adresi https olmalıdır.")
+                if not oidc_ready:
+                    raise ConfigError("DEV dışı ortamda OIDC sağlayıcı, hedef kitle, JWKS ve istemci kimliği zorunludur.")
             query = parse_qs(urlparse(self.database_url).query)
             if "require" not in query.get("sslmode", []):
                 raise ConfigError("DEV dışı veritabanı bağlantısında sslmode=require zorunludur.")
