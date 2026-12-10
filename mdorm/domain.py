@@ -426,7 +426,8 @@ def persist_quality(session: Session, principal: Principal, body: dict, now: dat
             "band": scored["bant"],
             "weights": Jsonb(body["weights"]),
             "thresholds": Jsonb(body["thresholds"]),
-            "note": "ISTEKTE_VERILDI_VARSAYILAN_DEGIL",
+            "note": "ISTEKTE_VERILDI_VARSAYILAN_DEGIL"
+            + ("" if scored["tam_olcum"] else f";KISMI_OLCUM_{scored['olculen_boyut']}/{scored['toplam_boyut']}"),
             "now": now,
         },
     )
