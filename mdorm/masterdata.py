@@ -25,35 +25,48 @@ from mdorm.sozlesme_kart import create_contract_card
 
 
 def require_catalog(session: Session, list_code: str, value_code: str) -> None:
-    row = session.execute(
-        text("SELECT 1 FROM configurable_value WHERE list_code = :list AND value_code = :value"),
+    """Katalog denetimi. Değer yoksa ya da iş birimi teyit etmediyse kesin değer sayılmaz."""
+    teyit = session.execute(
+        text("SELECT teyit FROM configurable_value WHERE list_code = :list AND value_code = :value"),
         {"list": list_code, "value": value_code},
     ).scalar()
-    if row is None:
+    if teyit is None:
         raise MdormError(
             "KATALOG_YOK",
             f"{list_code} kataloğunda {value_code} yok. Eksik ekten değer üretilmedi.",
             409,
             {"liste": list_code},
         )
+    if not teyit:
+        raise MdormError(
+            "KATALOG_TEYITSIZ",
+            f"{list_code} kataloğunda {value_code} iş birimi teyidi bekliyor. Teyitsiz değer kesin kural sayılmadı.",
+            409,
+            {"liste": list_code},
+        )
 
 
-def add_catalog_value(session: Session, principal: Principal, list_code: str, value_code: str, label: str) -> dict:
+def add_catalog_value(
+    session: Session, principal: Principal, list_code: str, value_code: str, label: str, teyit: bool = True
+) -> dict:
+    """Değer ekler ya da var olan değerin teyit durumunu günceller. Etiket ilk yazıldığı gibi kalır."""
     if not principal.has("VERI_PLATFORMU") and not principal.has("ANA_VERI_BIRIMI"):
         raise MdormError("YETKI", "Katalog değerini platform veya ana veri birimi yazar.", 403)
     if not list_code or not value_code or not label:
         raise MdormError("KATALOG", "Liste, değer ve etiket zorunlu.", 422)
+    if not isinstance(teyit, bool):
+        raise MdormError("KATALOG", "teyit true ya da false olmalıdır.", 422)
     session.execute(
         text(
             """
-            INSERT INTO configurable_value (list_code, value_code, label)
-            VALUES (:list, :value, :label)
-            ON CONFLICT DO NOTHING
+            INSERT INTO configurable_value (list_code, value_code, label, teyit)
+            VALUES (:list, :value, :label, :teyit)
+            ON CONFLICT (list_code, value_code) DO UPDATE SET teyit = EXCLUDED.teyit
             """
         ),
-        {"list": list_code, "value": value_code, "label": label},
+        {"list": list_code, "value": value_code, "label": label, "teyit": teyit},
     )
-    return {"list_code": list_code, "value_code": value_code}
+    return {"list_code": list_code, "value_code": value_code, "teyit": teyit}
 
 
 def create_product_bundle(session: Session, principal: Principal, body: dict, now: datetime, correlation_id: str) -> dict:
@@ -481,7 +494,7 @@ def list_locations(session: Session, durum: str = "ONAYLI", principal: Principal
 
 def list_refdata(session: Session, list_code: str) -> list[dict]:
     rows = session.execute(
-        text("SELECT value_code, label FROM configurable_value WHERE list_code = :list ORDER BY value_code"),
+        text("SELECT value_code, label, teyit FROM configurable_value WHERE list_code = :list ORDER BY value_code"),
         {"list": list_code},
     ).mappings()
     return [dict(row) for row in rows]

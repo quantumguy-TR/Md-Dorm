@@ -152,11 +152,13 @@ def add_hazard(session: Session, principal: Principal, product_id: str, un_numbe
         raise MdormError("UN_NO", "UN numarası UN ve dört rakam biçimindedir. Sınıf listesi ayrıca katalog ister.", 422)
     require_approved(session, "product", product_id, frozenset({"ONAYLI"}))
     catalog = session.execute(
-        text("SELECT 1 FROM configurable_value WHERE list_code = 'HAZARD_CLASS' AND value_code = :code"),
+        text("SELECT teyit FROM configurable_value WHERE list_code = 'HAZARD_CLASS' AND value_code = :code"),
         {"code": hazard_class},
     ).scalar()
     if catalog is None:
         raise MdormError("KATALOG_YOK", "HAZARD_CLASS kataloğunda bu sınıf yok. Sınıf uydurulmadı.", 409)
+    if not catalog:
+        raise MdormError("KATALOG_TEYITSIZ", "HAZARD_CLASS kataloğunda bu sınıf teyit bekliyor. Teyitsiz sınıf kullanılmadı.", 409)
     row_id = _new_id()
     session.execute(
         text("INSERT INTO product_hazard (id, product_id, un_number, hazard_class, recorded_at) VALUES (:id, :product, :un, :klass, :now)"),

@@ -65,7 +65,7 @@ def post_catalog(body: dict, request: Request, session: Session = Depends(get_se
     replay = _idem(session, principal, request, body)
     if replay:
         return replay
-    result = add_catalog_value(session, principal, body.get("list_code", ""), body.get("value_code", ""), body.get("label", ""))
+    result = add_catalog_value(session, principal, body.get("list_code", ""), body.get("value_code", ""), body.get("label", ""), body.get("teyit", True))
     return _store(session, request, 201, result, utcnow())
 
 
