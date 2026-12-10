@@ -20,7 +20,9 @@ def decide_one(session: Session, principal: Principal, body: dict, now: datetime
         raise MdormError("YETKI", "Karar çağrısı bu rol için kapalıdır. İç denetim izi okur, yazmaz.", 403)
     from mdorm.ilerleme import _OKUMA
 
-    if not any(principal.has(rol) for rol in _OKUMA):
+    # SVC_NEXUS okuma rolü taşımaz ama karar çağırır (DECIDE_ROLES, tasarım paketi N-01…N-16).
+    # 0.1.117 ile gelen okuma kapısı Nexus'un her çağrısını YETKI engeline çeviriyordu.
+    if not principal.has("SVC_NEXUS") and not any(principal.has(rol) for rol in _OKUMA):
         return _okuma_engel(session, principal, body, now, correlation_id)
     if body.get("mode_override"):
         raise MdormError("MOD_OVERRIDE", "Çağıran sistem kip değiştiremez.", 422)
