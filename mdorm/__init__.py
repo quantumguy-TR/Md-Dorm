@@ -4,4 +4,4 @@ Bu paket geliştirici tasarım paketinin sentetik DEV dilimidir.
 40a gereksinim matrisinin madde metinleri ekte yoktur; kabul iddiası üretilmez.
 """
 
-__version__ = "0.1.144.dev0"
+__version__ = "0.1.145.dev0"
