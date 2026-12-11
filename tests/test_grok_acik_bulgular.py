@@ -13,13 +13,26 @@ def _sentetik_iban() -> str:
     return iban
 
 
-@pytest.mark.parametrize("sutun", ["tel_no", "irtibat_tel", "musteri_tel", "sabit_hat", "sabit.hat", "Sabit Hat", "musteri.tel", "tel2"])
+@pytest.mark.parametrize("sutun", ["tel_no", "TEL_NO", "irtibat_tel", "musteri_tel", "sabit_hat", "sabit.hat", "Sabit Hat", "musteri.tel", "tel2", "telno", "irtibat", "iletisim", "İletişim"])
 def test_b2_sabit_hat_sutun_adi_baglam_sayilir(sutun):
     assert _telefon_mi("332 123 45 67", baglam=sutun)
     assert _telefon_mi("3321234567", baglam=sutun)
+    assert _telefon_mi("332.123.45.67", baglam=sutun)
+    assert _telefon_mi("332-123-45-67", baglam=sutun)
 
 
-@pytest.mark.parametrize("sutun", ["otel", "telno", "tutar", "stelaj", "aciklama"])
+@pytest.mark.parametrize("hucre", ["T: 332 123 45 67", "T:3321234567", "Irtibat 332-123-45-67", "Tel: 332.123.45.67"])
+def test_hucre_oneki_baglam_sayilir(hucre):
+    assert _telefon_mi(hucre)
+    assert tasiyan_mi(hucre)
+
+
+@pytest.mark.parametrize("hucre", ["Not: 332 123 45 67", "Adet: 3321234567", "332.123.45.67"])
+def test_baglamsiz_hucre_ham_kalir(hucre):
+    assert not _telefon_mi(hucre)
+
+
+@pytest.mark.parametrize("sutun", ["otel", "hotel_no", "intel_no", "tutar", "stelaj", "aciklama", "notlar", "ad", "kod"])
 def test_b2_harfle_bitisik_tel_baglam_degil(sutun):
     assert not _telefon_mi("332 123 45 67", baglam=sutun)
 
@@ -32,6 +45,32 @@ def test_b3_00_onekli_uzun_grup(numara):
 
 def test_b3_kisa_00_dizisi_telefon_degil():
     assert not _uluslar_mi("00 12 345")
+
+
+@pytest.mark.parametrize("sekil", ["12345,", "123,", "12345|", "0,5 "])
+def test_b4_liste_hucresi_dogrusal(sekil):
+    import time
+
+    from mdorm.nexus_oku import _v2_yaz
+
+    ayrac = "|" if "|" in sekil else ","
+    spec = {"hedef": "alan", "rol": "liste", "alan": "alan", "bicim": "", "ayrac": ayrac, "degerler": []}
+
+    def sure(boy: int) -> float:
+        hucre = (sekil * (boy // len(sekil) + 1))[:boy].rstrip(ayrac + " ")
+        en_iyi = 9.0
+        for _ in range(3):
+            bas = time.perf_counter()
+            try:
+                _v2_yaz(bytes(range(32)), spec, hucre)
+            except Exception:
+                pass
+            en_iyi = min(en_iyi, time.perf_counter() - bas)
+        return en_iyi
+
+    kisa, uzun = sure(1022), sure(4090)
+    assert uzun < 0.1
+    assert uzun < 8 * kisa + 0.02
 
 
 def test_b4_baglam_ozeti_ayni_karari_verir():

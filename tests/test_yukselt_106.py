@@ -255,8 +255,10 @@ def test_gercek_uygulama_https_surum(client, tmp_path: Path):
     _sunucu.shutdown()
     ozel = tmp_path / "mdorm.key"
     bilet = (tmp_path / "saglik.bilet")
-    bilet.write_text("a" * 64 + "\n", encoding="ascii")
-    bilet.chmod(0o600)
+    # W-145-4: bilet ürünün yardımcısıyla yazılır; Windows'ta devralınmış ACL "özel" sayılmaz.
+    from mdorm.dosya_acl import replace_private
+
+    replace_private(bilet, ("a" * 64 + "\n").encode("ascii"))
     port = _port()
     env = os.environ.copy()
     env.update(

@@ -309,10 +309,14 @@ _ULUSLAR_00 = re.compile(r"(?<!\d)00\d{1,3}[\s()./_-]{1,3}(?:\d[\s()./_-]{0,3}){
 _ULUSLAR_00_GRUP = re.compile(r"(?<!\d)00(?:[\s()./_-]{1,3}\d{1,12}){2,8}(?!\d)")
 _E164 = re.compile(r"(?<![\w.,])\+\d{10,15}(?!\d)")
 _E164_TIRE = re.compile(r"(?<![\w.,])\+\d{1,3}-\d{1,4}(?:-\d{1,10}){1,4}(?!\d)")
-# "tel" harfle bitişik değilse bağlamdır: tel_no, irtibat_tel, musteri.tel sayılır; otel, telno sayılmaz.
-_TEL_BAGLAM = re.compile(r"(?i)(?:telefon|gsm|faks|fax|phone|cep|sabit[\s_.-]?hat|(?<![^\W\d_])tel(?![^\W\d_]))")
+# "tel" harfle bitişik değilse bağlamdır: tel_no, irtibat_tel, musteri.tel, telno sayılır; otel, intel_no sayılmaz.
+# "irtibat", "iletisim" ve hücre başındaki "T:" öneki de bağlamdır.
+_TEL_BAGLAM = re.compile(
+    r"(?i)(?:telefon|gsm|faks|fax|phone|cep|irtibat|ileti[sş]im|sabit[\s_.-]?hat"
+    r"|(?<![^\W\d_])tel(?:no)?(?![^\W\d_])|(?<![^\W\d_])t\s?:)"
+)
 _TEL_OZET = "tel"
-_SABIT_AYRIK = re.compile(r"(?<!\d)[2-4]\d{2}(?:[ \t]\d{3}[ \t]\d{2}[ \t]\d{2}|-\d{3}-\d{2}-\d{2})(?!\d)")
+_SABIT_AYRIK = re.compile(r"(?<!\d)[2-4]\d{2}(?:[ \t]\d{3}[ \t]\d{2}[ \t]\d{2}|[-.]\d{3}[-.]\d{2}[-.]\d{2})(?!\d)")
 _SABIT_CIPLAK = re.compile(r"(?<!\d)[2-4]\d{9}(?!\d)")
 
 

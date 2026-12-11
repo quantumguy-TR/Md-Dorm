@@ -157,7 +157,15 @@ def test_uygulama_rolu_sahte_aktivasyon_ve_kimlik_yazamaz(client):
                 )
             )
         session.rollback()
-        session.execute(text("CREATE TEMP TABLE app_user (id text PRIMARY KEY) ON COMMIT DROP"))
+        # W-145-6: ürün TEMP yetkisi istemez. Kurulum yalnız CONNECT verdiyse gölge tablo hiç kurulamaz;
+        # saldırı yolu kapalıdır ve bu da geçerli sonuçtur. TEMP varsa gölge tablonun okunmadığı sınanır.
+        try:
+            with session.begin_nested():
+                session.execute(text("CREATE TEMP TABLE app_user (id text PRIMARY KEY) ON COMMIT DROP"))
+        except DBAPIError as exc:
+            assert getattr(exc.orig, "sqlstate", None) == "42501", exc
+            session.rollback()
+            return
         from mdorm.altin_aday import _istek
 
         _istek(session, _principal())
