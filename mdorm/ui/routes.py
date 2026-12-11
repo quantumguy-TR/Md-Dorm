@@ -274,7 +274,15 @@ def kullanicilar_ekle(
     password = random_password()
     with _session(request) as session:
         grant_role_allowed(principal, rol, "", session, request.client.host if request.client else "yerel")
-        user_id = create_user(session, username, password, rol, must_change=True)
+        user_id = create_user(
+            session,
+            username,
+            password,
+            rol,
+            must_change=True,
+            acan=principal.position_title or principal.sub,
+            ip=request.client.host if request.client else "yerel",
+        )
         if sektor or firma:
             assign_scope(session, principal, user_id, sektor, firma, request.client.host if request.client else "yerel")
         else:

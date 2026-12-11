@@ -71,7 +71,7 @@ Assert-MdrmWheel $venvPython "pypdf==6.1.1" (Join-Path $InstallRoot "deploy\pypd
 Assert-MdrmWheel $venvPython "pika==1.4.4" (Join-Path $InstallRoot "deploy\pika.sha256") "pika-1.4.4-*.whl"
 $manifest = @{
     urun = "mdorm"
-    surum = "0.1.146.dev0"
+    surum = "0.1.147.dev0"
     ortam = "DEV"
     workspace = $WorkspaceRoot
     kok = $InstallRoot

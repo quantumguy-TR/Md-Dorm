@@ -83,14 +83,24 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _audit(session: Session, username: str, action: str, ip: str) -> None:
+def _audit(session: Session, username: str, action: str, ip: str, hedef: str | None = None) -> None:
     session.execute(
-        text("INSERT INTO login_audit (id, username, action, at, ip) VALUES (:id, :u, :a, :at, :ip)"),
-        {"id": _new(), "u": username, "a": action, "at": _now(), "ip": ip or "yerel"},
+        text("INSERT INTO login_audit (id, username, action, at, ip, hedef) VALUES (:id, :u, :a, :at, :ip, :h)"),
+        {"id": _new(), "u": username, "a": action, "at": _now(), "ip": ip or "yerel", "h": hedef},
     )
 
 
-def create_user(session: Session, username: str, password: str, role: str, *, must_change: bool) -> str:
+def create_user(
+    session: Session,
+    username: str,
+    password: str,
+    role: str,
+    *,
+    must_change: bool,
+    acan: str = "yerel-komut",
+    ip: str = "yerel",
+) -> str:
+    """Hesap açar. Açan ve açılan hesap oturum denetim izine HESAP satırıyla düşer; aynı işlemde yazılır."""
     key = role.strip().lower()
     if key not in ROLES:
         raise MdormError("ROL", "Rol yazar, onaylayici, is_okuma, bt, veri_yonetimi veya kvkk olmalıdır.", 422)
@@ -116,6 +126,7 @@ def create_user(session: Session, username: str, password: str, role: str, *, mu
             "must": must_change,
         },
     )
+    _audit(session, acan, "HESAP", ip, name)
     return user_id
 
 
