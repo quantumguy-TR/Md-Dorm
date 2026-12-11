@@ -2,6 +2,7 @@
 {% block title %}Aktarım · MDORM{% endblock %}
 {% block body %}
 <h1>Toplu aktarım ve veri temizliği</h1>
+<p><strong>İş ortakları</strong> · <a href="/aktarim/kodlar">Masraf merkezleri ve özel kodlar</a></p>
 <p class="muted">Kaynak sistemlerden gelen iş ortakları önce buraya yüklenir. Sorunlu satırlar burada düzeltilir; temiz satırlar ikinci bir kişinin onayıyla asıl kayda geçer. Dosya sunucudaki yerel komutla yüklenir. Bu ekranı yalnız kapsamı tüm firmalar olan ana veri birimi hesabı görür.</p>
 {% if not partiler %}
 <p>Henüz yüklenmiş dosya yok.</p>
@@ -36,7 +37,7 @@
     <input type="hidden" name="parti" value="{{ parti }}">
     <button type="submit">Temiz satırları asıl kayda geçir</button>
   </form>
-  <p class="muted">Dosyayı yükleyen kişi bu düğmeyi kullanamaz.</p>
+  <p class="muted">Dosyayı yükleyen kişi bu düğmeyi kullanamaz. Her basışta en çok 5.000 iş ortağı geçer; temiz satır kaldıysa düğmeye yeniden basın.</p>
   {% endif %}
 </div>
 <h2>{{ {"SORUNLU": "Sorunlu satırlar", "TEMIZ": "Temiz satırlar", "TERFI": "Asıl kayda geçen satırlar", "ATLANDI": "Atlanan satırlar"}.get(durum, durum) }}{% if sorun %} · {{ sorun_ad.get(sorun, sorun) }}{% endif %}</h2>

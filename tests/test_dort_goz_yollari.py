@@ -122,6 +122,7 @@ WRITE_ALLOWLIST = {
     ("POST", "/kullanicilar/rol"): "HTML rol verme. Ana kart yazmaz. Bu uç ana kartın dört göz yoluna bağlı değildir.",
     ("POST", "/kullanicilar/kapat"): "HTML hesap kapatma. Ana kart yazmaz. Bu uç ana kartın dört göz yoluna bağlı değildir.",
     ("POST", "/kullanicilar/sifirla"): "HTML parola sıfırlama. Ana kart yazmaz. Bu uç ana kartın dört göz yoluna bağlı değildir.",
+    ("POST", "/aktarim/kodlar/duzelt"): "Kod listesi ara tablo satırını düzeltir. Asıl tabloya yazmaz; terfi bu sürümde yoktur.",
     ("POST", "/aktarim/duzelt"): "Ara tablo satırını düzeltir. Ana kart yazmaz; kart terfiyle açılır.",
     ("POST", "/aktarim/terfi"): "Dört göz kendi içindedir: dosyayı yükleyen terfi ettiremez (DORT_GOZ). tests/test_aktarim.py sınar.",
     ("POST", "/kullanicilar/kapsam"): "HTML kapsam verme. Ana kart yazmaz. Bu uç ana kartın dört göz yoluna bağlı değildir.",

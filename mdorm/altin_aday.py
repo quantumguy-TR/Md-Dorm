@@ -557,9 +557,9 @@ def _kimlik_ekle(session: Session, party_id: str, govde_tur: str, values: list[s
             raise MdormError("ACILAMADI", "Yeni kayıt açılamadı.", 409) from exc
 
 
-def _parti_ac(session: Session, principal: Principal, row, now: datetime, *, kaynak_notu: str = "CLM altın aday", neden: str = "CLM altın aday onayı") -> str:
+def _parti_ac(session: Session, principal: Principal, row, now: datetime, *, kaynak_notu: str = "CLM altın aday", neden: str = "CLM altın aday onayı", kod: str | None = None) -> str:
     party_id = _new_id()
-    code = _next_code(session)
+    code = kod or _next_code(session)
     title = row["unvan_aday"]
     data_class = "KISISEL" if row["tur"] == "GERCEK" else "IC"
     session.execute(

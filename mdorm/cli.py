@@ -107,6 +107,12 @@ def main(argv: list[str] | None = None) -> int:
     ak_yukle.add_argument("--kaynak", required=True)
     ak_yukle.add_argument("--firma", default="")
     ak_yukle.add_argument("--sektor", default="")
+    ak_kod = aktarim_sub.add_parser("yukle-kod")
+    ak_kod.add_argument("--dosya", required=True)
+    ak_kod.add_argument("--kaynak", required=True)
+    ak_kod.add_argument("--veri-seti", required=True, choices=["masraf_merkezi", "ozel_kod"])
+    ak_kod.add_argument("--firma", default="")
+    ak_kod.add_argument("--sektor-yer", action="store_true")
     ak_ozet = aktarim_sub.add_parser("ozet")
     ak_ozet.add_argument("--parti", required=True)
     nexus = sub.add_parser("nexus")
@@ -213,6 +219,8 @@ def _aktarim(args) -> int:
     from datetime import datetime, timezone
     from pathlib import Path
 
+    from sqlalchemy import text
+
     from mdorm import aktarim
     from mdorm.errors import MdormError
     from mdorm.security import Principal
@@ -223,8 +231,12 @@ def _aktarim(args) -> int:
         if args.islem == "yukle":
             sonuc = aktarim.yukle(session, actor, Path(args.dosya), args.kaynak, datetime.now(timezone.utc), firma_no=args.firma, sektor=args.sektor)
             session.commit()
+        elif args.islem == "yukle-kod":
+            sonuc = aktarim.yukle_kod(session, actor, Path(args.dosya), args.veri_seti, args.kaynak, datetime.now(timezone.utc), firma_no=args.firma, sektor_yer=bool(args.sektor_yer))
+            session.commit()
         else:
-            sonuc = aktarim.ozet_getir(session, args.parti)
+            seti = session.execute(text("SELECT veri_seti FROM aktarim_parti WHERE id = :p"), {"p": args.parti}).scalar()
+            sonuc = aktarim.ozet_getir(session, args.parti) if seti in (None, "is_ortagi") else aktarim.kod_ozet(session, args.parti)
     except MdormError as exc:
         session.rollback()
         print(exc.mesaj)
