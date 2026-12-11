@@ -11,6 +11,13 @@ INSTALL = r"C:\Operator\MDORM-DEV"
 EXISTING = {WORK, STAGING}
 
 
+@pytest.fixture(autouse=True)
+def _sahte_profil(monkeypatch):
+    # W-145-1: Windows'ta USERPROFILE hep doludur ve ilke onu yeğler; test kendi sahte kökünü profil yapar.
+    monkeypatch.setenv("USERPROFILE", WORK)
+    monkeypatch.setenv("HOME", WORK)
+
+
 def _ok(**overrides):
     values = dict(
         workspace=WORK,

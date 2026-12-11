@@ -1,5 +1,5 @@
 {
-  "surum": "0.1.147.dev0",
+  "surum": "0.1.148.dev0",
   "kabul_iddiasi": false,
   "pytest": {"gecti": 216, "kaldi": 0, "atlandi": 4, "not": "Bu konak Linux. 4 atlanan geçti sayılmaz: RabbitMQ laboratuvarı bu koşuda ayakta değil, PowerShell yok. Yerinde yükseltme prova kanıtı olmadan canlıya yazmaz."},
   "siniflar": ["fonksiyon_testli", "katalog_yok", "uygulanmadi", "dis_kapi"],

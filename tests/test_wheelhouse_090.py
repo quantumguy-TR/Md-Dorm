@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -66,7 +67,13 @@ def test_win_amd64_cp312_kilit_kuru_cozulur(tmp_path: Path):
     for path in wheels:
         if path.name.startswith("bcrypt-"):
             continue
-        os.symlink(path, eksik / path.name)
+        try:
+            os.symlink(path, eksik / path.name)
+        except OSError as exc:
+            # W-145-3: yükseltilmemiş Windows oturumunda sembolik bağ ayrıcalığı yoktur (WinError 1314); kopya aynı işi görür.
+            if getattr(exc, "winerror", None) != 1314:
+                raise
+            shutil.copyfile(path, eksik / path.name)
     bozuk = _pip(
         "install",
         "--dry-run",

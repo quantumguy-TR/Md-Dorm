@@ -294,8 +294,12 @@ def _derin(ad: str, veri: bytes, derinlik: int, etiket: str):
 
 def _metinler(kok: Path):
     atla = {".git", ".venv", "var", "__pycache__", "wheelhouse"}
+    # W-145-8: kurulumun hedefte ürettiği, zip'te olmayan çalışma dosyası. Yalnız bu ad dışarıda kalır.
+    kurulum_uretimi = {"install-manifest.json"}
     for yol in kok.rglob("*"):
         if not yol.is_file() or any(parca in atla for parca in yol.parts):
+            continue
+        if yol.parent == kok and yol.name in kurulum_uretimi:
             continue
         if yol.suffix.lower() == ".whl":
             continue
@@ -324,9 +328,19 @@ def test_redos_yukle_iki_saniye(client, tmp_path: Path):
     klasor.mkdir()
     (klasor / "malzeme_aday.csv").write_bytes(("\ufeffaday_anahtari;kod\r\nK0123456789abcd;" + ("-" * 4000) + "\r\n").encode("utf-8"))
     esleme = _esleme_yaz(kok)
+    # W-145-7: süreç açılışı ve modül içe aktarımı (Windows'ta yaklaşık 2 sn) ölçüm dışıdır.
+    # Aynı komutun boş paketle süresi taban alınır; 2 sn sınırı yalnız yükleme aşamasına uygulanır.
+    bos = tmp_path / "bos"
+    bos.mkdir()
+    (bos / "malzeme_aday.csv").write_bytes("\ufeffaday_anahtari;kod\r\nK0123456789abcd;A1\r\n".encode("utf-8"))
+    bas = time.perf_counter()
+    _komut(kok, "yukle", "--kuru", "--kaynak", str(bos), "--esleme", str(esleme), "--kurulum", str(kok))
+    taban = time.perf_counter() - bas
     bas = time.perf_counter()
     yuk = _komut(kok, "yukle", "--kuru", "--kaynak", str(klasor), "--esleme", str(esleme), "--kurulum", str(kok))
-    assert time.perf_counter() - bas < 2
+    sure = time.perf_counter() - bas
+    assert sure - taban < 2, (sure, taban)
+    assert sure < taban + 2
     assert "Traceback" not in (yuk.stdout + yuk.stderr)
 
 

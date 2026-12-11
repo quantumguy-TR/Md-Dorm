@@ -273,10 +273,12 @@ def test_pwsh_zaman_asimi_alt_sureci_keser(tmp_path: Path):
     runtime = _runtime(tmp_path)
     sleeper = tmp_path / "uyu.py"
     marker = tmp_path / "started"
+    # Koşuya özgü uyku süresi: paralel koşan başka bir tur aynı süreci aramaz, yanlış kırmızı vermez.
+    uyku = f"47.{os.getpid()}"
     sleeper.write_text(
         "import subprocess, time, pathlib\n"
         f"pathlib.Path({str(marker)!r}).write_text('1')\n"
-        "subprocess.Popen(['sleep', '47'])\n"
+        f"subprocess.Popen(['sleep', '{uyku}'])\n"
         "time.sleep(30)\n",
         encoding="utf-8",
     )
@@ -306,7 +308,7 @@ def test_pwsh_zaman_asimi_alt_sureci_keser(tmp_path: Path):
     assert done.returncode == 0, done.stdout + done.stderr
     assert done.stdout.strip() == "ZAMAN"
     assert marker.is_file()
-    left = subprocess.run(["pgrep", "-f", "sleep 47"], capture_output=True, text=True, check=False)
+    left = subprocess.run(["pgrep", "-f", f"sleep {uyku}"], capture_output=True, text=True, check=False)
     assert left.returncode != 0
 
 

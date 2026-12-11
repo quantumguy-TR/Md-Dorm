@@ -9,6 +9,8 @@ import textwrap
 import time
 from pathlib import Path
 
+import pytest
+
 from mdorm.eski_kimlik import kanitla_linux
 from tests.test_geri_085 import ROOT, WIN, _pwsh
 
@@ -273,6 +275,7 @@ def test_grant_dongusu_on_denetim():
     assert dongu_metni({"yetki": []}) == ""
 
 
+@pytest.mark.skipif(not sys.platform.startswith("linux"), reason="W-145-2: /proc yalnız Linux'ta vardır. Bu atlama geçti sayılmaz.")
 def test_linux_ebeveyn_ve_saglik_surumu(tmp_path: Path):
     kaynak = Path(kanitla_linux.__code__.co_filename).read_text(encoding="utf-8")
     assert "/maps" not in kaynak
