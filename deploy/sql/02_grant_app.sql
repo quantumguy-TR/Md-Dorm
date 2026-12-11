@@ -121,6 +121,8 @@ BEGIN
   FROM mdorm_app;
   REVOKE DELETE, TRUNCATE ON ALL TABLES IN SCHEMA public FROM mdorm_app;
   GRANT UPDATE (text_layer, page_count, ocr_status) ON contract_document TO mdorm_app;
+  -- Örnek parametre onayı yalnız durum ve onaylayanı yazar; değer, not ve yazan değişmez.
+  GRANT UPDATE (status, approved_by) ON example_parameter TO mdorm_app;
   -- 0012. Sözleşme hukuku ve finansal enstrüman. DELETE yoktur.
   GRANT SELECT, INSERT, UPDATE ON
     finance_instrument, contract_obligation, contract_collateral_link, contract_critical_date,

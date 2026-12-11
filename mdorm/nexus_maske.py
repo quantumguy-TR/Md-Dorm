@@ -306,10 +306,12 @@ _TELEFON = re.compile(
 )
 _ULUSLAR_TEL = re.compile(r"(?<![\w])\(?\+\d{1,3}[\s()./_-]{1,3}(?:\d[\s()./_-]{0,3}){5,14}\d(?!\d)")
 _ULUSLAR_00 = re.compile(r"(?<!\d)00\d{1,3}[\s()./_-]{1,3}(?:\d[\s()./_-]{0,3}){5,14}\d(?!\d)")
-_ULUSLAR_00_GRUP = re.compile(r"(?<!\d)00(?:[\s()./_-]{1,3}\d{1,6}){2,8}(?!\d)")
+_ULUSLAR_00_GRUP = re.compile(r"(?<!\d)00(?:[\s()./_-]{1,3}\d{1,12}){2,8}(?!\d)")
 _E164 = re.compile(r"(?<![\w.,])\+\d{10,15}(?!\d)")
 _E164_TIRE = re.compile(r"(?<![\w.,])\+\d{1,3}-\d{1,4}(?:-\d{1,10}){1,4}(?!\d)")
-_TEL_BAGLAM = re.compile(r"(?i)(?:telefon|gsm|faks|fax|phone|cep|\btel\b)")
+# "tel" harfle bitişik değilse bağlamdır: tel_no, irtibat_tel, musteri.tel sayılır; otel, telno sayılmaz.
+_TEL_BAGLAM = re.compile(r"(?i)(?:telefon|gsm|faks|fax|phone|cep|sabit[\s_.-]?hat|(?<![^\W\d_])tel(?![^\W\d_]))")
+_TEL_OZET = "tel"
 _SABIT_AYRIK = re.compile(r"(?<!\d)[2-4]\d{2}(?:[ \t]\d{3}[ \t]\d{2}[ \t]\d{2}|-\d{3}-\d{2}-\d{2})(?!\d)")
 _SABIT_CIPLAK = re.compile(r"(?<!\d)[2-4]\d{9}(?!\d)")
 
@@ -323,6 +325,11 @@ def _e164_tire_mi(yazi: str) -> bool:
 
 def _tel_baglam(yazi: str, baglam: str) -> bool:
     return bool(_TEL_BAGLAM.search(yazi) or _TEL_BAGLAM.search(baglam or ""))
+
+
+def tel_baglam_ozeti(baglam: str) -> str:
+    """Uzun bağlamı bir kez tarar. Liste hücresinde parça başına yeniden taranmasın diye kısa özet döner."""
+    return _TEL_OZET if _TEL_BAGLAM.search(baglam or "") else ""
 
 
 def _uluslar_00_grup_mi(yazi: str) -> bool:
@@ -436,7 +443,8 @@ _IBAN_AY = set("-._/ \t")
 
 def _iban_topla(yazi: str, bas: int) -> str:
     parca: list[str] = []
-    for karakter in yazi[bas:]:
+    for konum in range(bas, len(yazi)):
+        karakter = yazi[konum]
         if karakter.isalnum():
             parca.append(karakter)
             if len(parca) == 34:
@@ -448,16 +456,31 @@ def _iban_topla(yazi: str, bas: int) -> str:
     return "".join(parca)
 
 
+def _ascii_alnum(karakter: str) -> bool:
+    return karakter.isascii() and karakter.isalnum()
+
+
+def _iban_sinirda(yazi: str, bas: int) -> bool:
+    if bas == 0 or not _ascii_alnum(yazi[bas - 1]):
+        return True
+    return yazi[bas - 1].isalpha() and (bas == 1 or not _ascii_alnum(yazi[bas - 2]))
+
+
 def _iban_var(yazi: str) -> bool:
-    """ISO 13616. Sonek yutulmaz. Tek harf önek sağlama tutarsa kalır."""
-    for eslesme in re.finditer(r"(?<![A-Za-z0-9])[A-Za-z]?([A-Za-z]{2})(\d{2})", yazi):
-        ham = _iban_topla(yazi, eslesme.start(1)).upper()
+    """ISO 13616. Sonek yutulmaz. Bilinen ülke kodu her konumda aranır: önüne harf ya da rakam
+    bitişmiş IBAN da yakalanır. Bilinmeyen ülke kodunda her uzunluk denendiği için yalnız sözcük
+    başında (en çok tek harf önekle) aranır; yoksa rastgele kodlar yanlışlıkla tutar."""
+    for eslesme in re.finditer(r"(?=([A-Za-z]{2})\d{2})", yazi):
+        bas = eslesme.start(1)
+        ham = _iban_topla(yazi, bas).upper()
         if len(ham) < 15:
             continue
         boy = _IBAN_BOY.get(ham[:2])
         if boy:
             if len(ham) >= boy and iban_gecerli(ham[:boy]):
                 return True
+            continue
+        if not _iban_sinirda(yazi, bas):
             continue
         for uzun in range(min(len(ham), 34), 14, -1):
             if iban_gecerli(ham[:uzun]):

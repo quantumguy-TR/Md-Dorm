@@ -171,7 +171,7 @@ def test_erl_ini_ters_egik_ciftlenir(tmp_path: Path):
 
 
 def test_baslat_durdur_baslat_cerezi_korur():
-    owner = "S-1-5-21-3510358337-1743709018-1044278495-1000"
+    owner = "S-1-5-21-111-222-333-1000"
     cookie = "ab" * 32
     owner_ace = [{"sid": owner, "access": "Allow", "rights": "Read"}]
 
