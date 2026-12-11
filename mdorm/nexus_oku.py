@@ -30,6 +30,7 @@ from mdorm.nexus_maske import (
     norm_kimlik,
     sinir_kimligi_mi,
     tasiyan_mi,
+    tel_baglam_ozeti,
     _kart_var,
     _onalti_mi,
     _telefon_mi,
@@ -424,7 +425,7 @@ def _v2_yaz(anahtar: bytes, spec: dict, deger: str) -> str:
             raise MdormError("TIP", "Satır reddedildi.", 422)
         incelenecek = _tutar_ayikla(deger) if _tutar_mi(deger) else deger
         parca_ince = [bir.strip() for bir in incelenecek.split(ayrac) if bir.strip()]
-        hucre_baglam = _baglam(spec, incelenecek)
+        hucre_baglam = tel_baglam_ozeti(_baglam(spec, incelenecek))
         if any(_kod_gizli(bir, hucre_baglam) or tasiyan_mi(bir, hucre_baglam) for bir in parca_ince) or liste_birlesik_gizli(incelenecek, ayrac) or _onalti_mi(incelenecek):
             if _kapali_ad():
                 raise MdormError("RED", "Satır reddedildi.", 422)

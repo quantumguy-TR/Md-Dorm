@@ -322,6 +322,15 @@ def test_f18_ornek_parametre_cakisir(client):
     assert own.status_code == 403
 
 
+def test_ornek_parametre_ikinci_kisi_onayi_yazilir(client):
+    # Grok devir notu: onay UPDATE ister, yetki betiği vermiyordu (42501).
+    body = {"kod": "PRM-SENTETIK-ONAY", "deger": 3, "not": "ornek"}
+    assert client.post("/v1/example-parameters", json=body, headers=headers(client, "POZ-KURAL-YAZAR-01")).status_code == 201
+    onay = client.post("/v1/example-parameters/PRM-SENTETIK-ONAY/approve", headers=headers(client, "POZ-KURAL-ONAY-01"))
+    assert onay.status_code == 200, onay.text
+    assert onay.json()["durum"] == "ONAYLI"
+
+
 def test_f06_erisim_zinciri_sira_kilit_ve_dis_bas(client, tmp_path, monkeypatch):
     from datetime import datetime, timezone
     from threading import Thread
