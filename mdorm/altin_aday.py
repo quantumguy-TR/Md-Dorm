@@ -557,7 +557,7 @@ def _kimlik_ekle(session: Session, party_id: str, govde_tur: str, values: list[s
             raise MdormError("ACILAMADI", "Yeni kayıt açılamadı.", 409) from exc
 
 
-def _parti_ac(session: Session, principal: Principal, row, now: datetime) -> str:
+def _parti_ac(session: Session, principal: Principal, row, now: datetime, *, kaynak_notu: str = "CLM altın aday", neden: str = "CLM altın aday onayı") -> str:
     party_id = _new_id()
     code = _next_code(session)
     title = row["unvan_aday"]
@@ -587,7 +587,7 @@ def _parti_ac(session: Session, principal: Principal, row, now: datetime) -> str
             "sinif": data_class,
             "firma": list(row["scope_firma"]),
             "sektor": list(row["scope_sektor"]),
-            "not": "CLM altın aday",
+            "not": kaynak_notu,
             "gun": date.today(),
             "now": now,
             "isteyen": row["oneren"],
@@ -626,7 +626,7 @@ def _parti_ac(session: Session, principal: Principal, row, now: datetime) -> str
         {
             "id": party_id,
             "snapshot": Jsonb({"party_id": party_id, "code": code, "party_type": row["tur"], "version": 1}),
-            "neden": "CLM altın aday onayı",
+            "neden": neden,
             "isteyen": row["oneren"],
             "isteyen_poz": principal.position_code,
             "onay": principal.sub,

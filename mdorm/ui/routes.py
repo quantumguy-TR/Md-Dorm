@@ -972,3 +972,69 @@ def ara(request: Request, q: str = "", benzerlik: str = ""):
 from mdorm.ui.anaveri_sayfa import kaydet as _anaveri_kaydet
 
 _anaveri_kaydet(router)
+
+
+def _aktarim_yetki(principal) -> bool:
+    from mdorm.aktarim import gorur
+
+    return gorur(principal)
+
+
+@router.get("/aktarim", response_class=HTMLResponse)
+def aktarim_sayfa(request: Request, parti: str = "", sorun: str = "", durum: str = "SORUNLU", sayfa: int = 1):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    if not _aktarim_yetki(principal):
+        return templates.TemplateResponse(request, "hata.html", _ctx(request, kod="YETKI", mesaj="Aktarım satırlarını tüm kapsamlı ana veri birimi görür ve düzeltir."), status_code=403)
+    from mdorm import aktarim
+
+    sayfa = max(1, sayfa)
+    with _session(request) as session:
+        partiler = [dict(r) for r in session.execute(text("SELECT id, kaynak, dosya, satir_sayisi, yukleyen, olusturma FROM aktarim_parti ORDER BY olusturma DESC LIMIT 50")).mappings().all()]
+        if not parti and partiler:
+            parti = partiler[0]["id"]
+        ozet = aktarim.ozet_getir(session, parti) if parti else None
+        satirlar = []
+        if parti:
+            kosul = "parti_id = :p AND durum = :d" + (" AND :s = ANY (sorunlar)" if sorun else "")
+            satirlar = [dict(r) for r in session.execute(
+                text(f"SELECT id, sira, kaynak_anahtar, firma_no, sektor, tur, unvan, vkn, tckn, mersis, sorunlar, durum FROM aktarim_satir WHERE {kosul} ORDER BY sira LIMIT 50 OFFSET :o"),
+                {"p": parti, "d": durum, "s": sorun, "o": (sayfa - 1) * 50},
+            ).mappings().all()]
+    return templates.TemplateResponse(request, "aktarim.html", _ctx(
+        request, partiler=partiler, parti=parti, ozet=ozet, satirlar=satirlar, sorun=sorun, durum=durum, sayfa=sayfa,
+        sorun_ad=aktarim.SORUNLAR, csrf=principal.csrf))
+
+
+@router.post("/aktarim/duzelt")
+def aktarim_duzelt(
+    request: Request, satir_id: str = Form(...), parti: str = Form(...), csrf: str = Form(...), unvan: str = Form(""), vkn: str = Form(""),
+    tckn: str = Form(""), mersis: str = Form(""), firma_no: str = Form(""), sektor: str = Form(""), tur: str = Form(""), atla: str = Form(""),
+    donus: str = Form(""),
+):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    _form_csrf(principal, csrf)
+    from mdorm import aktarim
+
+    with _session(request) as session:
+        aktarim.duzelt(session, principal, satir_id, {"unvan": unvan, "vkn": vkn, "tckn": tckn, "mersis": mersis, "firma_no": firma_no, "sektor": sektor, "tur": tur or None, "atla": atla == "1"}, utcnow())
+        session.commit()
+    hedef = donus if donus.startswith("/aktarim?") else f"/aktarim?parti={parti}"
+    return RedirectResponse(hedef, status_code=303)
+
+
+@router.post("/aktarim/terfi")
+def aktarim_terfi(request: Request, parti: str = Form(...), csrf: str = Form(...)):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    _form_csrf(principal, csrf)
+    from mdorm import aktarim
+
+    with _session(request) as session:
+        aktarim.terfi(session, principal, parti, utcnow())
+        session.commit()
+    return RedirectResponse(f"/aktarim?parti={parti}&durum=TERFI", status_code=303)

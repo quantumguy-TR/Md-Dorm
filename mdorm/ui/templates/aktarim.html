@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Aktarım · MDORM{% endblock %}
+{% block body %}
+<h1>Toplu aktarım ve veri temizliği</h1>
+<p class="muted">Kaynak sistemlerden gelen iş ortakları önce buraya yüklenir. Sorunlu satırlar burada düzeltilir; temiz satırlar ikinci bir kişinin onayıyla asıl kayda geçer. Dosya sunucudaki yerel komutla yüklenir. Bu ekranı yalnız kapsamı tüm firmalar olan ana veri birimi hesabı görür.</p>
+{% if not partiler %}
+<p>Henüz yüklenmiş dosya yok.</p>
+{% else %}
+<form class="card" method="get" action="/aktarim">
+  <label for="parti">Yükleme</label>
+  <select id="parti" name="parti">
+    {% for p in partiler %}<option value="{{ p.id }}" {% if p.id == parti %}selected{% endif %}>{{ p.olusturma.strftime("%d.%m.%Y %H:%M") }} · {{ p.kaynak }} · {{ p.dosya }} · {{ p.satir_sayisi }} satır</option>{% endfor %}
+  </select>
+  <div class="row"><button type="submit">Göster</button></div>
+</form>
+{% endif %}
+{% if ozet %}
+<div class="card">
+  <p><strong>Durum:</strong>
+    {% for ad, etiket in [("SORUNLU", "Sorunlu"), ("TEMIZ", "Temiz"), ("TERFI", "Asıl kayda geçti"), ("ATLANDI", "Atlandı")] %}
+    <a href="/aktarim?parti={{ parti }}&durum={{ ad }}">{{ etiket }}: {{ ozet.durum.get(ad, 0) }}</a>{% if not loop.last %} · {% endif %}
+    {% endfor %}
+  </p>
+  <p class="muted">Temiz satırlar {{ ozet.temiz_tekil_ortak }} ayrı iş ortağına karşılık geliyor.</p>
+  {% if ozet.sorun %}
+  <p><strong>Sorun türleri:</strong></p>
+  <ul>
+    {% for kod, adet in ozet.sorun.items() %}
+    <li><a href="/aktarim?parti={{ parti }}&durum=SORUNLU&sorun={{ kod }}">{{ sorun_ad.get(kod, kod) }}</a>: {{ adet }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if ozet.durum.get("TEMIZ", 0) %}
+  <form method="post" action="/aktarim/terfi">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="parti" value="{{ parti }}">
+    <button type="submit">Temiz satırları asıl kayda geçir</button>
+  </form>
+  <p class="muted">Dosyayı yükleyen kişi bu düğmeyi kullanamaz.</p>
+  {% endif %}
+</div>
+<h2>{{ {"SORUNLU": "Sorunlu satırlar", "TEMIZ": "Temiz satırlar", "TERFI": "Asıl kayda geçen satırlar", "ATLANDI": "Atlanan satırlar"}.get(durum, durum) }}{% if sorun %} · {{ sorun_ad.get(sorun, sorun) }}{% endif %}</h2>
+{% if not satirlar %}<p>Bu süzgeçte satır yok.</p>{% endif %}
+{% for s in satirlar %}
+<form class="card" method="post" action="/aktarim/duzelt">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="satir_id" value="{{ s.id }}">
+  <input type="hidden" name="parti" value="{{ parti }}">
+  <input type="hidden" name="donus" value="/aktarim?parti={{ parti }}&durum={{ durum }}&sorun={{ sorun }}&sayfa={{ sayfa }}">
+  <p><strong>Satır {{ s.sira }}</strong> · kaynak kodu {{ s.kaynak_anahtar or "yok" }}
+    {% for kod in s.sorunlar %}<span class="badge">{{ sorun_ad.get(kod, kod) }}</span> {% endfor %}</p>
+  {% if s.durum in ("SORUNLU", "TEMIZ", "ATLANDI") %}
+  <label>Unvan ya da ad <input name="unvan" value="{{ s.unvan }}"></label>
+  <label>Vergi numarası <input name="vkn" value="{{ s.vkn }}"></label>
+  <label>Kimlik numarası <input name="tckn" value="{{ s.tckn }}"></label>
+  <label>MERSİS <input name="mersis" value="{{ s.mersis }}"></label>
+  <label>Firma <input name="firma_no" value="{{ s.firma_no }}"></label>
+  <label>Sektör <input name="sektor" value="{{ s.sektor }}"></label>
+  <label>Tür
+    <select name="tur">
+      <option value="TUZEL" {% if s.tur == "TUZEL" %}selected{% endif %}>Tüzel kişi</option>
+      <option value="GERCEK" {% if s.tur == "GERCEK" %}selected{% endif %}>Gerçek kişi</option>
+    </select>
+  </label>
+  <div class="row">
+    <button type="submit">Kaydet ve yeniden denetle</button>
+    <button class="ghost" type="submit" name="atla" value="1">Bu satırı atla</button>
+  </div>
+  {% else %}
+  <p>{{ s.unvan }} · {{ s.firma_no }}/{{ s.sektor }}</p>
+  {% endif %}
+</form>
+{% endfor %}
+{% if satirlar|length == 50 %}<p><a href="/aktarim?parti={{ parti }}&durum={{ durum }}&sorun={{ sorun }}&sayfa={{ sayfa + 1 }}">Sonraki 50 satır</a></p>{% endif %}
+{% endif %}
+{% endblock %}
