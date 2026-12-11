@@ -33,7 +33,7 @@ SORUNLAR = {
     "KAPSAM_YOK": "Firma ya da sektör kodu yok",
     "KAPSAM_TANIMSIZ": "Firma ya da sektör kodu tanımlı değil",
     "KIMLIK_COK_UNVAN": "Aynı numara farklı unvanlarla geçiyor",
-    "UNVAN_COK_KIMLIK": "Aynı unvan farklı numaralarla geçiyor",
+    "UNVAN_COK_KIMLIK": "Aynı şirket unvanı farklı numaralarla geçiyor",
 }
 # Aynı numaranın aynı unvanla birden çok firmada geçmesi sorun değildir: terfide tek kayıt olur.
 
@@ -146,10 +146,10 @@ def _capraz(session: Session, parti: str) -> None:
         text(
             """
             UPDATE aktarim_satir s SET sorunlar = array_append(s.sorunlar, 'UNVAN_COK_KIMLIK')
-            WHERE s.parti_id = :p AND s.durum IN ('TEMIZ', 'SORUNLU') AND s.unvan_norm <> ''
+            WHERE s.parti_id = :p AND s.durum IN ('TEMIZ', 'SORUNLU') AND s.unvan_norm <> '' AND s.tur = 'TUZEL'
               AND s.unvan_norm IN (
                 SELECT unvan_norm FROM aktarim_satir
-                WHERE parti_id = :p AND durum <> 'ATLANDI' AND unvan_norm <> '' AND (vkn <> '' OR tckn <> '')
+                WHERE parti_id = :p AND durum <> 'ATLANDI' AND unvan_norm <> '' AND tur = 'TUZEL' AND (vkn <> '' OR tckn <> '')
                 GROUP BY unvan_norm HAVING count(DISTINCT vkn || '/' || tckn) > 1
               )
             """
@@ -317,6 +317,9 @@ def terfi(session: Session, principal: Principal, parti: str, now: datetime, *, 
         {"p": parti},
     ).mappings().all()
     acilan = baglanan = 0
+    from mdorm.party import _next_code
+
+    sonraki = int(_next_code(session).rsplit("-", 1)[1])  # kilidi alır; sıra bu işlem boyunca bizdedir
     for g in gruplar[: azami or len(gruplar)]:
         tur_, deger = ("VKN", g["vkn"]) if g["vkn"] else ("TCKN", g["tckn"])
         mevcut = session.execute(
@@ -344,7 +347,8 @@ def terfi(session: Session, principal: Principal, parti: str, now: datetime, *, 
                 "mersis_aday": [g["mersis"]] if g["mersis"] and not g["tckn"] else [],
                 "scope_firma": [c[0] for c in ciftler], "scope_sektor": [c[1] for c in ciftler], "oneren": p["yukleyen"],
             }
-            party_id = _parti_ac(session, principal, row, now, kaynak_notu=f"Toplu aktarım: {p['kaynak']}", neden="Toplu aktarım terfisi")
+            party_id = _parti_ac(session, principal, row, now, kaynak_notu=f"Toplu aktarım: {p['kaynak']}", neden="Toplu aktarım terfisi", kod=f"BP-{sonraki:07d}")
+            sonraki += 1
             acilan += 1
         session.execute(
             text("UPDATE aktarim_satir SET durum = 'TERFI', party_id = :party, guncelleyen = :kim, guncelleme = :now WHERE id = ANY (:idler)"),
@@ -352,4 +356,167 @@ def terfi(session: Session, principal: Principal, parti: str, now: datetime, *, 
         )
     append_audit(session, at=now, actor=principal.sub, position=principal.position_code, action="AKTARIM_TERFI",
                  object_ref=f"aktarim:{parti}", detail={"acilan": acilan, "baglanan": baglanan})
-    return {"parti": parti, "acilan": acilan, "baglanan": baglanan, **ozet_getir(session, parti)}
+    return {"parti": parti, "acilan": acilan, "baglanan": baglanan, "kalan_ortak": max(0, len(gruplar) - (azami or len(gruplar))), **ozet_getir(session, parti)}
+
+
+# --- Kod listeleri: masraf merkezi ve özel kod -------------------------------------------------
+# Hedef tabloya terfi bu sürümde yoktur: masraf ağacının ve özel kod sözlüğünün hedef modeli
+# kararlaştırılınca eklenir. Burada yükleme, sorun işaretleme ve düzeltme vardır.
+
+KOD_SETLERI = {"masraf_merkezi": "Masraf merkezi", "ozel_kod": "Özel kod"}
+KOD_SORUNLARI = {
+    "KOD_BOS": "Kod boş",
+    "AD_BOS": "Ad ya da açıklama boş",
+    "FIRMA_YOK": "Firma numarası yok ya da tanımlı değil",
+    "KOD_TEKRAR": "Aynı firmada aynı kod birden çok kez geçiyor",
+    "KOD_COK_AD": "Aynı kod firmalar arasında farklı adlarla geçiyor",
+    "AD_COK_KOD": "Aynı ad aynı firmada farklı kodlarla geçiyor",
+    "BICIM_SEKTOR_YER": "Kod sektör.yer biçiminde değil (iki hane, nokta, dört hane)",
+}
+_KOD_BASLIK = {
+    "kod": ("code", "specode", "kod"),
+    "ad": ("definition_", "ad", "aciklama"),
+    "firma_no": ("firma_no", "firma"),
+    "aktif": ("aktif", "active"),
+}
+_SEKTOR_YER = re.compile(r"^\d{2}\.\d{4}$")
+
+
+def _kod_coz(veri_seti: str, ham: dict) -> dict:
+    kucuk = {str(k).strip().lower(): (v or "").strip() for k, v in ham.items() if k is not None}
+    if veri_seti == "masraf_merkezi":
+        kod = kucuk.get("code") or kucuk.get("kod") or ""
+        tur = ""
+    else:
+        kod = kucuk.get("specode") or kucuk.get("kod") or ""
+        tur = f"{kucuk.get('codetype', '')}/{kucuk.get('specodetype', '')}".strip("/")
+    ad = next((kucuk[a] for a in _KOD_BASLIK["ad"] if kucuk.get(a)), "")
+    firma = next((kucuk[a] for a in _KOD_BASLIK["firma_no"] if kucuk.get(a)), "")
+    aktif_ham = next((kucuk[a] for a in _KOD_BASLIK["aktif"] if kucuk.get(a)), "").lower()
+    aktif = None if not aktif_ham else aktif_ham in {"1", "true", "evet", "e", "aktif"}
+    return {"kod": kod, "tur": tur, "ad": ad, "firma_no": firma, "aktif": aktif}
+
+
+def _kod_sorun(alan: dict, firmalar: set, bicim: bool) -> list[str]:
+    sorun = []
+    if not alan["kod"]:
+        sorun.append("KOD_BOS")
+    if not alan["ad"]:
+        sorun.append("AD_BOS")
+    if alan["firma_no"] not in firmalar:
+        sorun.append("FIRMA_YOK")
+    if bicim and alan["kod"] and not _SEKTOR_YER.fullmatch(alan["kod"]):
+        sorun.append("BICIM_SEKTOR_YER")
+    return sorun
+
+
+def _kod_capraz(session: Session, parti: str) -> None:
+    for kod in ("KOD_TEKRAR", "KOD_COK_AD", "AD_COK_KOD"):
+        session.execute(
+            text("UPDATE aktarim_kod SET sorunlar = array_remove(sorunlar, :k) WHERE parti_id = :p AND durum <> 'ATLANDI'"), {"k": kod, "p": parti}
+        )
+    kurallar = {
+        "KOD_TEKRAR": "(firma_no, tur, kod) IN (SELECT firma_no, tur, kod FROM aktarim_kod WHERE parti_id = :p AND durum <> 'ATLANDI' AND kod <> '' GROUP BY 1, 2, 3 HAVING count(*) > 1)",
+        "KOD_COK_AD": "(tur, kod) IN (SELECT tur, kod FROM aktarim_kod WHERE parti_id = :p AND durum <> 'ATLANDI' AND kod <> '' AND ad_norm <> '' GROUP BY 1, 2 HAVING count(DISTINCT ad_norm) > 1)",
+        "AD_COK_KOD": "(firma_no, tur, ad_norm) IN (SELECT firma_no, tur, ad_norm FROM aktarim_kod WHERE parti_id = :p AND durum <> 'ATLANDI' AND ad_norm <> '' GROUP BY 1, 2, 3 HAVING count(DISTINCT kod) > 1)",
+    }
+    for kod, kosul in kurallar.items():
+        session.execute(
+            text(f"UPDATE aktarim_kod SET sorunlar = array_append(sorunlar, '{kod}') WHERE parti_id = :p AND durum <> 'ATLANDI' AND {kosul}"), {"p": parti}
+        )
+    session.execute(
+        text("UPDATE aktarim_kod SET durum = CASE WHEN cardinality(sorunlar) = 0 THEN 'TEMIZ' ELSE 'SORUNLU' END WHERE parti_id = :p AND durum <> 'ATLANDI'"),
+        {"p": parti},
+    )
+
+
+def kod_ozet(session: Session, parti: str) -> dict:
+    durum = dict(session.execute(text("SELECT durum, count(*) FROM aktarim_kod WHERE parti_id = :p GROUP BY durum"), {"p": parti}).all())
+    sorun = dict(
+        session.execute(
+            text("SELECT s, count(*) FROM aktarim_kod, unnest(sorunlar) s WHERE parti_id = :p AND durum = 'SORUNLU' GROUP BY s ORDER BY 2 DESC"), {"p": parti}
+        ).all()
+    )
+    return {"parti": parti, "durum": durum, "sorun": sorun}
+
+
+def yukle_kod(session: Session, principal: Principal, yol: Path, veri_seti: str, kaynak: str, now: datetime, *, firma_no: str = "", sektor_yer: bool = False) -> dict:
+    """sektor_yer: kodların sektör.yer biçiminde olması beklenen özel kod türü için biçim denetimini açar."""
+    _yukleme_yetki(principal)
+    if veri_seti not in KOD_SETLERI:
+        raise MdormError("VERI_SETI", "Veri seti masraf_merkezi ya da ozel_kod olmalıdır.", 422)
+    veri = Path(yol).read_bytes()
+    ozet = hashlib.sha256(veri).hexdigest()
+    if session.execute(text("SELECT 1 FROM aktarim_parti WHERE dosya_ozet = :o"), {"o": ozet}).first():
+        raise MdormError("TEKRAR", "Bu dosya daha önce yüklendi.", 409)
+    metin = veri.decode("utf-8-sig")
+    ilk = metin.splitlines()[0] if metin.strip() else ""
+    ayirac = ";" if ilk.count(";") > ilk.count(",") else ("\t" if ilk.count("\t") > ilk.count(",") else ",")
+    satirlar = list(csv.DictReader(io.StringIO(metin), delimiter=ayirac))
+    if not satirlar:
+        raise MdormError("BOS", "Dosyada satır yok.", 422)
+    if len(satirlar) > _AZAMI_SATIR:
+        raise MdormError("BUYUK", "Dosya çok büyük; parçalara bölün.", 422)
+    firmalar = _kodlar(session)[0]
+    parti = _new_id()
+    session.execute(
+        text(
+            """
+            INSERT INTO aktarim_parti (id, kaynak, dosya, dosya_ozet, satir_sayisi, yukleyen, durum, olusturma, veri_seti)
+            VALUES (:id, :kaynak, :dosya, :ozet, :n, :kim, 'YUKLENDI', :now, :set)
+            """
+        ),
+        {"id": parti, "kaynak": kaynak.strip()[:64] or "bilinmiyor", "dosya": Path(yol).name[:200], "ozet": ozet, "n": len(satirlar),
+         "kim": principal.sub, "now": now, "set": veri_seti},
+    )
+    for sira, ham in enumerate(satirlar, start=2):
+        alan = _kod_coz(veri_seti, ham)
+        alan["firma_no"] = alan["firma_no"] or firma_no
+        sorun = _kod_sorun(alan, firmalar, sektor_yer)
+        session.execute(
+            text(
+                """
+                INSERT INTO aktarim_kod (id, parti_id, veri_seti, sira, firma_no, tur, kod, ad, ad_norm, aktif, ham, sorunlar, durum)
+                VALUES (:id, :p, :set, :sira, :firma, :tur, :kod, :ad, :norm, :aktif, :ham, :sorun, :durum)
+                """
+            ),
+            {"id": _new_id(), "p": parti, "set": veri_seti, "sira": sira, "firma": alan["firma_no"], "tur": alan["tur"], "kod": alan["kod"],
+             "ad": alan["ad"], "norm": normalize_title(alan["ad"]) if alan["ad"] else "", "aktif": alan["aktif"],
+             "ham": Jsonb({str(k): v for k, v in ham.items() if k is not None}), "sorun": sorun, "durum": "SORUNLU" if sorun else "TEMIZ"},
+        )
+    _kod_capraz(session, parti)
+    sonuc = kod_ozet(session, parti)
+    append_audit(session, at=now, actor=principal.sub, position=principal.position_code, action="AKTARIM_YUKLENDI",
+                 object_ref=f"aktarim:{parti}", detail={"kaynak": kaynak, "veri_seti": veri_seti, "satir": len(satirlar), "sorunlu": sonuc["durum"].get("SORUNLU", 0)})
+    return sonuc
+
+
+def duzelt_kod(session: Session, principal: Principal, satir_id: str, degisim: dict, now: datetime) -> dict:
+    _yetki(principal)
+    row = session.execute(text("SELECT * FROM aktarim_kod WHERE id = :id FOR UPDATE"), {"id": satir_id}).mappings().one_or_none()
+    if row is None:
+        raise MdormError("SATIR_YOK", "Düzeltilecek satır yok.", 404)
+    alan = {"kod": row["kod"], "ad": row["ad"], "firma_no": row["firma_no"], "tur": row["tur"], "aktif": row["aktif"]}
+    degisen = []
+    for k in ("kod", "ad", "firma_no"):
+        if degisim.get(k) is not None and str(degisim[k]).strip() != alan[k]:
+            alan[k] = str(degisim[k]).strip()
+            degisen.append(k)
+    atla = bool(degisim.get("atla"))
+    bicim = "BICIM_SEKTOR_YER" in (row["sorunlar"] or []) or bool(degisim.get("sektor_yer"))
+    sorun = _kod_sorun(alan, _kodlar(session)[0], bicim)
+    session.execute(
+        text(
+            """
+            UPDATE aktarim_kod SET kod = :kod, ad = :ad, ad_norm = :norm, firma_no = :firma_no, sorunlar = :sorun, durum = :durum,
+                   guncelleyen = :kim, guncelleme = :now WHERE id = :id
+            """
+        ),
+        {"kod": alan["kod"], "ad": alan["ad"], "norm": normalize_title(alan["ad"]) if alan["ad"] else "", "firma_no": alan["firma_no"],
+         "sorun": sorun, "durum": "ATLANDI" if atla else ("SORUNLU" if sorun else "TEMIZ"), "kim": principal.sub, "now": now, "id": satir_id},
+    )
+    _kod_capraz(session, row["parti_id"])
+    append_audit(session, at=now, actor=principal.sub, position=principal.position_code, action="AKTARIM_DUZELTILDI",
+                 object_ref=f"aktarim_kod:{satir_id}", detail={"alanlar": degisen, "atlandi": atla})
+    son = session.execute(text("SELECT durum, sorunlar FROM aktarim_kod WHERE id = :id"), {"id": satir_id}).mappings().one()
+    return {"id": satir_id, "durum": son["durum"], "sorunlar": list(son["sorunlar"])}

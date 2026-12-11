@@ -41,6 +41,7 @@ GET_ALLOW = {
     ("GET", "/v1/siem/export"): "SIEM aktarımı tam yetki ister. Kapsamsız yazar 403 alır, liste süzgeci ayrıdır.",
     ("GET", "/giris"): "Giriş sayfası kimliksiz açılır. Kiracı kaydı taşımaz.",
     ("GET", "/hesap/sifre"): "Parola değiştirme formu kayıt listelemez.",
+    ("GET", "/aktarim/kodlar"): "Kod listesi ara tablosu bütün firmaların verisini taşır. Yalnız tüm kapsamlı ana veri birimi açar.",
     ("GET", "/aktarim"): "Ara tablo bütün firmaların ham verisini taşır. Yalnız tüm kapsamlı ana veri birimi açar; kapsamı dar hesap 403 alır.",
     ("GET", "/kullanicilar"): "Kullanıcı yönetimi iş verisi değildir. Yazar bu sayfayı görmez.",
     ("GET", "/kullanicilar/gecici/{ticket}"): "Tek seferlik parola sayfası iş kaydı listelemez.",

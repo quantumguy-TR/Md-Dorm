@@ -991,7 +991,7 @@ def aktarim_sayfa(request: Request, parti: str = "", sorun: str = "", durum: str
 
     sayfa = max(1, sayfa)
     with _session(request) as session:
-        partiler = [dict(r) for r in session.execute(text("SELECT id, kaynak, dosya, satir_sayisi, yukleyen, olusturma FROM aktarim_parti ORDER BY olusturma DESC LIMIT 50")).mappings().all()]
+        partiler = [dict(r) for r in session.execute(text("SELECT id, kaynak, dosya, satir_sayisi, yukleyen, olusturma FROM aktarim_parti WHERE veri_seti = 'is_ortagi' ORDER BY olusturma DESC LIMIT 50")).mappings().all()]
         if not parti and partiler:
             parti = partiler[0]["id"]
         ozet = aktarim.ozet_getir(session, parti) if parti else None
@@ -1035,6 +1035,52 @@ def aktarim_terfi(request: Request, parti: str = Form(...), csrf: str = Form(...
     from mdorm import aktarim
 
     with _session(request) as session:
-        aktarim.terfi(session, principal, parti, utcnow())
+        sonuc = aktarim.terfi(session, principal, parti, utcnow(), azami=5000)
         session.commit()
-    return RedirectResponse(f"/aktarim?parti={parti}&durum=TERFI", status_code=303)
+    hedef = "TEMIZ" if sonuc["kalan_ortak"] else "TERFI"
+    return RedirectResponse(f"/aktarim?parti={parti}&durum={hedef}", status_code=303)
+
+
+@router.get("/aktarim/kodlar", response_class=HTMLResponse)
+def aktarim_kod_sayfa(request: Request, parti: str = "", sorun: str = "", durum: str = "SORUNLU", sayfa: int = 1):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    if not _aktarim_yetki(principal):
+        return templates.TemplateResponse(request, "hata.html", _ctx(request, kod="YETKI", mesaj="Aktarım satırlarını tüm kapsamlı ana veri birimi görür ve düzeltir."), status_code=403)
+    from mdorm import aktarim
+
+    sayfa = max(1, sayfa)
+    with _session(request) as session:
+        partiler = [dict(r) for r in session.execute(text("SELECT id, veri_seti, kaynak, dosya, satir_sayisi, olusturma FROM aktarim_parti WHERE veri_seti <> 'is_ortagi' ORDER BY olusturma DESC LIMIT 100")).mappings().all()]
+        if not parti and partiler:
+            parti = partiler[0]["id"]
+        ozet = aktarim.kod_ozet(session, parti) if parti else None
+        satirlar = []
+        if parti:
+            kosul = "parti_id = :p AND durum = :d" + (" AND :s = ANY (sorunlar)" if sorun else "")
+            satirlar = [dict(r) for r in session.execute(
+                text(f"SELECT id, sira, firma_no, tur, kod, ad, aktif, sorunlar, durum FROM aktarim_kod WHERE {kosul} ORDER BY sira LIMIT 50 OFFSET :o"),
+                {"p": parti, "d": durum, "s": sorun, "o": (sayfa - 1) * 50},
+            ).mappings().all()]
+    return templates.TemplateResponse(request, "aktarim_kod.html", _ctx(
+        request, partiler=partiler, parti=parti, ozet=ozet, satirlar=satirlar, sorun=sorun, durum=durum, sayfa=sayfa,
+        sorun_ad=aktarim.KOD_SORUNLARI, set_ad=aktarim.KOD_SETLERI, csrf=principal.csrf))
+
+
+@router.post("/aktarim/kodlar/duzelt")
+def aktarim_kod_duzelt(
+    request: Request, satir_id: str = Form(...), parti: str = Form(...), csrf: str = Form(...), kod: str = Form(""), ad: str = Form(""),
+    firma_no: str = Form(""), atla: str = Form(""), donus: str = Form(""),
+):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    _form_csrf(principal, csrf)
+    from mdorm import aktarim
+
+    with _session(request) as session:
+        aktarim.duzelt_kod(session, principal, satir_id, {"kod": kod, "ad": ad, "firma_no": firma_no, "atla": atla == "1"}, utcnow())
+        session.commit()
+    hedef = donus if donus.startswith("/aktarim/kodlar?") else f"/aktarim/kodlar?parti={parti}"
+    return RedirectResponse(hedef, status_code=303)

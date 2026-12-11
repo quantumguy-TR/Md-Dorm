@@ -44,14 +44,15 @@ def test_yukle_isaretle_duzelt_terfi(client, tmp_path):
             ["C5", firma[0], sektor, "", v3],                           # unvan boş
             ["C6", firma[0], sektor, "AYŞE ÖRNEK", kisi],               # gerçek kişi, 11 hane
             ["C7", firma[0], "", "DELTA A.Ş.", ""],                     # numara ve sektör yok
+            ["C8", firma[0], sektor, "AYŞE ÖRNEK", sentetik_tckn()],    # adaş: aynı ad, başka kişi; sorun değil
         ])
         ozet = aktarim.yukle(session, YUKLEYEN, yol, "logo", NOW)
         session.commit()
         parti = ozet["parti"]
-        assert ozet["durum"] == {"TEMIZ": 3, "SORUNLU": 5}
+        assert ozet["durum"] == {"TEMIZ": 4, "SORUNLU": 5}
         assert ozet["sorun"]["KIMLIK_COK_UNVAN"] == 2
         assert ozet["sorun"]["VKN_GECERSIZ"] == 1 and ozet["sorun"]["UNVAN_BOS"] == 1
-        assert ozet["temiz_tekil_ortak"] == 2
+        assert ozet["temiz_tekil_ortak"] == 3
         with pytest.raises(MdormError) as tekrar:
             aktarim.yukle(session, YUKLEYEN, yol, "logo", NOW)
         assert tekrar.value.kod == "TEKRAR"
@@ -70,15 +71,17 @@ def test_yukle_isaretle_duzelt_terfi(client, tmp_path):
         assert aktarim.duzelt(session, ONAYCI, c5, {"unvan": "EPSİLON A.Ş."}, NOW)["durum"] == "TEMIZ"
         assert aktarim.duzelt(session, ONAYCI, c7, {"atla": True}, NOW)["durum"] == "ATLANDI"
         session.commit()
-        assert aktarim.ozet_getir(session, parti)["durum"] == {"TEMIZ": 6, "SORUNLU": 1, "ATLANDI": 1}
+        assert aktarim.ozet_getir(session, parti)["durum"] == {"TEMIZ": 7, "SORUNLU": 1, "ATLANDI": 1}
         with pytest.raises(MdormError) as dort:
             aktarim.terfi(session, YUKLEYEN, parti, NOW)
         assert dort.value.kod == "DORT_GOZ"
         session.rollback()
         sonuc = aktarim.terfi(session, ONAYCI, parti, NOW)
         session.commit()
-        assert sonuc["acilan"] == 4 and sonuc["baglanan"] == 0
-        assert sonuc["durum"] == {"TERFI": 6, "SORUNLU": 1, "ATLANDI": 1}
+        assert sonuc["acilan"] == 5 and sonuc["baglanan"] == 0 and sonuc["kalan_ortak"] == 0
+        kodlar = session.execute(text("SELECT code FROM party WHERE scope_note LIKE 'Toplu aktarım%' ORDER BY code")).scalars().all()
+        assert len(set(kodlar)) == 5
+        assert sonuc["durum"] == {"TERFI": 7, "SORUNLU": 1, "ATLANDI": 1}
         alfa = session.execute(text("SELECT party_id FROM party_identifier WHERE id_type = 'VKN' AND id_value = :v"), {"v": v1}).scalar()
         assert session.execute(text("SELECT count(*) FROM party_company_link WHERE party_id = :p"), {"p": alfa}).scalar() == 2
         kisi_parti = session.execute(text("SELECT party_id FROM party_identifier WHERE id_type = 'TCKN' AND id_value = :v"), {"v": kisi}).scalar()
@@ -131,3 +134,51 @@ def test_ekran_ve_komut(client, tmp_path, monkeypatch):
     with client.app.state.session_factory() as session:
         assert aktarim.ozet_getir(session, parti)["durum"] == {"TERFI": 1, "ATLANDI": 1}
         assert session.execute(text("SELECT count(*) FROM party_identifier WHERE id_value = :v"), {"v": v1}).scalar() == 1
+
+
+def test_kod_listeleri(client, tmp_path):
+    from mdorm import aktarim
+    from tests.test_guvenlik_053 import _login
+    from tests.test_kapsam_054 import _user as _kapsamli
+
+    komut = Principal("yerel-komut", "POZ-BT-01", "yerel-komut", ("BT_YONETICISI",), (), ())
+    with client.app.state.session_factory() as session:
+        firma, _sektor = _kapsam(session)
+        mm = tmp_path / "masraf_merkezi_x.csv"
+        mm.write_text(
+            "CODE;DEFINITION_;SPECODE;aktif;firma_no\n"
+            f"100;GENEL YÖNETİM;;1;{firma[0]}\n"
+            f"100;GENEL YÖNETİM;;1;{firma[0]}\n"      # aynı firmada kod tekrarı
+            f"200;SATIŞ;;1;{firma[0]}\n"
+            f"200;PAZARLAMA;;0;{firma[1]}\n"           # aynı kod, başka firmada farklı ad
+            f"300;;;1;{firma[0]}\n"                    # ad boş
+            f"400;DEPO;;1;999\n",                      # tanımsız firma
+            encoding="utf-8",
+        )
+        ozet = aktarim.yukle_kod(session, komut, mm, "masraf_merkezi", "nexus", NOW)
+        session.commit()
+        assert ozet["durum"] == {"SORUNLU": 6}
+        assert ozet["sorun"] == {"KOD_TEKRAR": 2, "KOD_COK_AD": 2, "AD_BOS": 1, "FIRMA_YOK": 1}
+        ok = tmp_path / "ozel_kod_x.csv"
+        ok.write_text(
+            "CODETYPE;SPECODETYPE;SPECODE;DEFINITION_;firma_no\n"
+            f"1;26;04.0601;KALDIRIM TUZLASI;{firma[0]}\n"
+            f"1;26;040602;TUZ İHRACAT;{firma[0]}\n",
+            encoding="utf-8",
+        )
+        o2 = aktarim.yukle_kod(session, komut, ok, "ozel_kod", "nexus", NOW, sektor_yer=True)
+        session.commit()
+        assert o2["durum"] == {"TEMIZ": 1, "SORUNLU": 1} and o2["sorun"] == {"BICIM_SEKTOR_YER": 1}
+        bozuk = session.execute(text("SELECT id FROM aktarim_kod WHERE kod = '040602'")).scalar()
+        assert session.execute(text("SELECT tur FROM aktarim_kod WHERE id = :i"), {"i": bozuk}).scalar() == "1/26"
+        parti2 = o2["parti"]
+    _kapsamli(client, "avb.kod", "onaylayici", "tum", "tum")
+    avb = _login(client, "avb.kod", "parola-kapsam-1")
+    sayfa = client.get(f"/aktarim/kodlar?parti={parti2}")
+    assert sayfa.status_code == 200 and "sektör.yer" in sayfa.text
+    duz = client.post("/aktarim/kodlar/duzelt", data={"satir_id": bozuk, "parti": parti2, "csrf": avb["csrf"], "kod": "04.0602", "ad": "TUZ İHRACAT", "firma_no": firma[0]}, follow_redirects=False)
+    assert duz.status_code == 303
+    with client.app.state.session_factory() as session:
+        assert aktarim.kod_ozet(session, parti2)["durum"] == {"TEMIZ": 2}
+    ortak = client.get("/aktarim")
+    assert ortak.status_code == 200 and "ozel_kod_x.csv" not in ortak.text
