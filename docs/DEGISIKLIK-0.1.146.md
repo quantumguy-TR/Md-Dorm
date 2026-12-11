@@ -1,10 +1,10 @@
 # MDORM 0.1.146.dev0 değişiklik notu
 
-Grok devir notunda (9 Aralık 2026) açık kalan bulguların kapatılması. Göç yok; göç başı 0066 durur.
+Grok devir notunda (9 Aralık 2026) açık kalan bulguların kapatılması. Yeni göç 0067 (yalnız yetki; tablo ve veri değişmez). Göç başı `0067_ornek_parametre_onay`.
 
 ## Düzeltmeler
 
-- **Örnek parametre onayı (42501).** İkinci kişi onayı `permission denied for table example_parameter` veriyordu. `deploy/sql/02_grant_app.sql` uygulama rolüne yalnız `status` ve `approved_by` sütunlarında güncelleme verir. Değer, not ve yazan değişmez. **Yükseltmede `02_grant_app.sql` yeniden uygulanmalıdır.**
+- **Örnek parametre onayı (42501).** İkinci kişi onayı `permission denied for table example_parameter` veriyordu. Göç 0067 ve `deploy/sql/02_grant_app.sql` uygulama rolüne yalnız `status` ve `approved_by` sütunlarında güncelleme verir. Değer, not ve yazan değişmez.
 - **B-2.** `tel_no`, `irtibat_tel`, `musteri_tel`, `sabit_hat` gibi sütun adları sabit hat bağlamı sayılır. `otel`, `telno` sayılmaz.
 - **B-3.** `00` önekli yabancı numarada uzun hane grubu (`00 49 15112345678`) belirteçlenir.
 - **B-4.** Liste hücresinde telefon bağlamı parça başına değil hücre başına bir kez taranır.
