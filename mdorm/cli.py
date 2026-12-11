@@ -72,6 +72,7 @@ def main(argv: list[str] | None = None) -> int:
     ilk = sub.add_parser("ilk-yonetici")
     ilk.add_argument("--kullanici", required=True)
     ilk.add_argument("--dosya", required=True)
+    ilk.add_argument("--kurtarma", action="store_true")
     ekle = sub.add_parser("kullanici-ekle")
     ekle.add_argument("--kullanici", required=True)
     ekle.add_argument("--rol", required=True)
@@ -175,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.komut == "serve":
         return _serve()
     if args.komut == "ilk-yonetici":
-        return _ilk_yonetici(args.kullanici, args.dosya)
+        return _ilk_yonetici(args.kullanici, args.dosya, kurtarma=args.kurtarma)
     if args.komut == "kullanici-ekle":
         return _kullanici_ekle(args.kullanici, args.rol, args.sektor, args.firma, args.dosya)
     if args.komut == "sertifika":
@@ -825,7 +826,7 @@ def _sil_sifre(path) -> None:
         path.unlink()
 
 
-def _ilk_yonetici(username: str, path: str) -> int:
+def _ilk_yonetici(username: str, path: str, *, kurtarma: bool = False) -> int:
     from pathlib import Path
 
     from sqlalchemy import text
@@ -849,6 +850,13 @@ def _ilk_yonetici(username: str, path: str) -> int:
             print("yazilmadi")
             print(f"Yonetici zaten var. Sifirlama: POST /v1/kullanicilar/{existing.id}/sifre-sifirla")
             return 2
+        etkin = session.execute(
+            text("SELECT count(*) FROM app_user WHERE active AND 'BT_YONETICISI' = ANY(roles)")
+        ).scalar()
+        if etkin and not kurtarma:
+            print("yazilmadi")
+            print("Etkin yonetici var. Yeni yonetici bu komutla acilmaz. Kimse giremiyorsa: --kurtarma")
+            return 2
     finally:
         session.close()
     wrote = False
@@ -864,7 +872,7 @@ def _ilk_yonetici(username: str, path: str) -> int:
         wrote = True
     _settings, session = _session()
     try:
-        create_user(session, username, password, "bt", must_change=True)
+        create_user(session, username, password, "bt", must_change=True, acan="yerel-komut-kurtarma" if kurtarma else "yerel-komut")
         session.commit()
     except Exception:
         session.rollback()

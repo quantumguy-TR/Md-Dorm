@@ -94,6 +94,8 @@ def kullanici_ekle(body: dict, request: Request, session: Session = Depends(get_
             password,
             rol,
             must_change=True,
+            acan=principal.position_title or principal.sub,
+            ip=_ip(request),
         )
         zarf = zarf_koy(session, principal, user_id, teslim, password) if ayrik else None
         for item in body.get("kapsam") or []:
