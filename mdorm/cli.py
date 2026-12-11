@@ -100,6 +100,15 @@ def main(argv: list[str] | None = None) -> int:
     disari = aday_sub.add_parser("disa-aktar")
     disari.add_argument("--cikti", required=True)
     disari.add_argument("--anahtar-dosyasi", required=True)
+    aktarim = sub.add_parser("aktarim")
+    aktarim_sub = aktarim.add_subparsers(dest="islem", required=True)
+    ak_yukle = aktarim_sub.add_parser("yukle")
+    ak_yukle.add_argument("--dosya", required=True)
+    ak_yukle.add_argument("--kaynak", required=True)
+    ak_yukle.add_argument("--firma", default="")
+    ak_yukle.add_argument("--sektor", default="")
+    ak_ozet = aktarim_sub.add_parser("ozet")
+    ak_ozet.add_argument("--parti", required=True)
     nexus = sub.add_parser("nexus")
     nexus_sub = nexus.add_subparsers(dest="islem", required=True)
     baslik = nexus_sub.add_parser("basliklar")
@@ -193,7 +202,37 @@ def main(argv: list[str] | None = None) -> int:
         return _sentetik(args)
     if args.komut == "nexus":
         return _nexus(args)
+    if args.komut == "aktarim":
+        return _aktarim(args)
     return 2
+
+
+def _aktarim(args) -> int:
+    """Çıktıya yalnız sayılar yazılır; kimlik ve unvan yazılmaz. Terfi ekrandan, ikinci kişiyle yapılır."""
+    import json
+    from datetime import datetime, timezone
+    from pathlib import Path
+
+    from mdorm import aktarim
+    from mdorm.errors import MdormError
+    from mdorm.security import Principal
+
+    _settings, session = _session()
+    actor = Principal("yerel-komut", "POZ-BT-01", "yerel-komut", ("BT_YONETICISI",), (), (), "")
+    try:
+        if args.islem == "yukle":
+            sonuc = aktarim.yukle(session, actor, Path(args.dosya), args.kaynak, datetime.now(timezone.utc), firma_no=args.firma, sektor=args.sektor)
+            session.commit()
+        else:
+            sonuc = aktarim.ozet_getir(session, args.parti)
+    except MdormError as exc:
+        session.rollback()
+        print(exc.mesaj)
+        return 2
+    finally:
+        session.close()
+    print(json.dumps(sonuc, ensure_ascii=False))
+    return 0
 
 
 def _session():
