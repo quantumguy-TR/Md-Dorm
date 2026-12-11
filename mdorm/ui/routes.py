@@ -267,9 +267,9 @@ def kullanicilar_ekle(
     _form_csrf(principal, csrf)
     if not principal.has("BT_YONETICISI"):
         raise MdormError("YETKI", "Kullanıcı yönetimini BT yöneticisi yapar.", 403)
-    from mdorm.hesap import assign_scope, create_user, grant_role_allowed, random_password
+    from mdorm.hesap import AYRIK, assign_scope, create_user, grant_role_allowed, random_password
 
-    if rol.strip().lower() in {"veri_yonetimi", "kvkk", "onaylayici"}:
+    if rol.strip().lower() in AYRIK:
         raise MdormError("GOREV", "Ayrıcalıklı hesabın parolası bu formda gösterilmez.", 403)
     password = random_password()
     with _session(request) as session:

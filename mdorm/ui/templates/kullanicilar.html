@@ -2,7 +2,7 @@
 {% block title %}Kullanıcılar · MDORM{% endblock %}
 {% block body %}
 <h1>Kullanıcılar</h1>
-<p class="muted">Yerel MDM hesapları. Rol yazar, onaylayıcı, iş okuma veya BT yöneticisidir. Entra bu ekranda yoktur.</p>
+<p class="muted">Yerel MDM hesapları. Rol yazar, onaylayıcı, iş okuma, kural yazarı, kural onaylayıcı veya BT yöneticisidir. Entra bu ekranda yoktur.</p>
 {% if not kullanicilar %}
 <p>Henüz kullanıcı yok. İlk yönetici sunucudaki yerel komutla açılır.</p>
 {% endif %}
@@ -13,9 +13,10 @@
   <label for="rol">Rol</label>
   <select id="rol" name="rol">
     <option value="yazar">Yazar</option>
-    <option value="onaylayici">Onaylayıcı</option>
     <option value="is_okuma">İş okuma</option>
+    <option value="kural_yazar">Kural yazarı</option>
   </select>
+  <p class="muted">Onaylayıcı, kural onaylayıcı, veri yönetimi ve KVKK rolleri hesap açıldıktan sonra "Rol ver" ile, teslim alan yazılarak verilir.</p>
   <label for="sektor">Sektör</label>
   <input id="sektor" name="sektor" placeholder="04 veya tum">
   <label for="firma">Firma</label>
@@ -43,6 +44,8 @@
     <option value="is_okuma">İş okuma</option>
     <option value="veri_yonetimi">Veri yönetimi</option>
     <option value="kvkk">KVKK</option>
+    <option value="kural_yazar">Kural yazarı</option>
+    <option value="kural_onay">Kural onaylayıcı</option>
   </select>
   <label for="teslim-{{ kisi.id }}">Teslim alan</label>
   <input id="teslim-{{ kisi.id }}" name="teslim_alan" placeholder="Ayrıcalıklı rolde zorunlu">
