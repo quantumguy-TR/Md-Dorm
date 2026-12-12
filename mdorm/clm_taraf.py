@@ -951,3 +951,37 @@ def clm_dogrulama_son(
         return _deny(session, principal, request, exc)
     _audit(session, principal, request, "CLM_DOGRULAMA_OKU", party_id, {"dogrulama": public["dogrulama"]})
     return public
+
+
+@router.get("/risk/{party_id}")
+def party_risk(
+    party_id: str,
+    request: Request,
+    session: Session = Depends(get_session),
+    principal: Principal = Depends(clm_principal),
+):
+    """İş ortağı riski. Geçerli seviye yalnız birim kararıdır; kural sonucu öneri olarak ayrı döner. Gerekçe metni dönmez."""
+    try:
+        _require(principal)
+    except MdormError as exc:
+        return _deny(session, principal, request, exc)
+    limited = _read_limit(request, session, principal)
+    if limited is not None:
+        return limited
+    row = session.execute(
+        text(
+            """
+            SELECT 1 FROM party
+            WHERE id = :id AND scope_firma && CAST(:firma AS text[]) AND scope_sektor && CAST(:sektor AS text[])
+            """
+        ),
+        {"id": party_id, **_scope(principal)},
+    ).first()
+    if row is None:
+        _audit(session, principal, request, "CLM_TARAF_RED", f"party:{party_id}", {"kod": "YOK"})
+        return JSONResponse({"kod": "YOK", "mesaj": "Kayıt bu kapsamda yok.", "ayrintilar": {}}, status_code=404)
+    from mdorm import risk as _risk
+
+    durum = _risk.guncel(session, party_id, utcnow())
+    _audit(session, principal, request, "CLM_TARAF_OKU", f"/api/v1/taraf/risk/{party_id}", {"seviye": durum["seviye"]})
+    return {"mdorm_id": party_id, **durum}

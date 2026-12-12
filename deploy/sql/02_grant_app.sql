@@ -179,6 +179,11 @@ BEGIN
     REVOKE UPDATE ON party_sicil, party_sicil_kisi FROM mdorm_app;
     GRANT SELECT, INSERT, UPDATE ON sicil_butce_gun TO mdorm_app;
   END IF;
+  -- 0075. Risk satırları yalnız eklenir.
+  IF to_regclass('public.party_risk') IS NOT NULL THEN
+    GRANT SELECT, INSERT ON party_risk TO mdorm_app;
+    REVOKE UPDATE, DELETE, TRUNCATE ON party_risk FROM mdorm_app;
+  END IF;
   IF to_regclass('public.apivom_evidence') IS NOT NULL THEN
     REVOKE UPDATE, DELETE, TRUNCATE ON apivom_evidence FROM mdorm_app;
   END IF;

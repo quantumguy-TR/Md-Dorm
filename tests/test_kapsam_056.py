@@ -13,6 +13,7 @@ from mdorm.validators import sentetik_vkn
 ROOT = Path(__file__).resolve().parents[1]
 MARK = "KAPSAMTARAMA9"
 GET_ALLOW = {
+    ("GET", "/risk"): "Karar bekleyen liste risk.bekleyenler içinde kapsam çiftleriyle süzülür; kapsam dışı kayıt dönmez.",
     ("GET", "/v1/health"): "Sağlık ucu kiracı kaydı taşımaz. Kapsam süzgeci bu uçta aranmaz.",
     ("GET", "/v1/gaps"): "Boşluk dizini sabit metindir. Kiracı kaydı yoktur.",
     ("GET", "/v1/katalog"): "Katalog özeti kaynak belgenin sayımıdır. Kiracı kartı taşımaz.",

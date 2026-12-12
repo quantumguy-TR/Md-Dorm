@@ -34,6 +34,7 @@ SQL_PATTERNS = {
 
 
 WRITE_ALLOWLIST = {
+    ("POST", "/risk/{party_id}/karar"): "Risk kararı ana kartı değiştirmez; yalnız eklenen, gerekçeli ve denetim izine yazılan birim kararıdır.",
     ("POST", "/v1/bos-kapsam/{tur}/{row_id}"): "Boş kapsamlı lokasyon veya org birimine sektör ve firma talebi açar. Onay ayrı karar ucundadır.",
     ("POST", "/v1/change-requests"): "Taraf değişim talebi açar. Onay ayrı karar ucundadır; kart bu uçta onaylı yazılmaz.",
     ("POST", "/v1/rule-requests"): "Nexus kural önerisini onay kuyruğuna bırakır. Yayın bu uçta yoktur; ana kart yazılmaz.",

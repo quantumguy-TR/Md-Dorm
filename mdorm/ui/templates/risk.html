@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Risk · {{ kayit.code }}{% endblock %}
+{% block body %}
+<p><a href="/risk">← Risk listesi</a></p>
+<h1>Risk · {{ kayit.code }}</h1>
+<p>{{ kayit.title_raw }} · {{ kayit.party_type }} · durum {{ kayit.status }}</p>
+<section class="card">
+  <h2>Geçerli seviye: {{ ad[durum.seviye] }}</h2>
+  {% if durum.kaynak == "KARAR" %}
+  <p>Karar: {{ durum.birim }} · {{ durum.karar_zamani[:16].replace('T', ' ') }}{% if durum.gecerlilik_bitis %} · {{ durum.gecerlilik_bitis }} tarihine kadar{% endif %}</p>
+  {% elif durum.kaynak == "SURESI_DOLDU" %}
+  <p class="error">Son kararın süresi doldu; yeniden karar gerekir.</p>
+  {% else %}
+  <p class="muted">Henüz birim kararı yok.</p>
+  {% endif %}
+</section>
+<section class="card">
+  <h2>Kural önerisi: {{ ad[oneri] }}</h2>
+  {% if bulgu %}
+  <ul>{% for b in bulgu %}<li>{{ b.agirlik }} · {{ b.aciklama }}</li>{% endfor %}</ul>
+  {% else %}
+  <p class="muted">Kurallar bir bulgu üretmedi.</p>
+  {% endif %}
+  <p class="muted">Kurallar sıralıdır, puan ve eşik kullanılmaz: kritik bulgu Yüksek, uyarı Orta, yalnız eksik bilgi Değerlendirilmedi önerir.</p>
+</section>
+{% if birim %}
+<form class="card" method="post" action="/risk/{{ kayit.id }}/karar">
+  <h2>Karar ver ({{ birim }})</h2>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label for="seviye">Seviye</label>
+  <select id="seviye" name="seviye">
+    {% for s in seviyeler %}<option value="{{ s }}"{% if s == oneri %} selected{% endif %}>{{ ad[s] }}</option>{% endfor %}
+  </select>
+  <label for="gerekce">Gerekçe (en az 10 karakter)</label>
+  <textarea id="gerekce" name="gerekce" required minlength="10" rows="3"></textarea>
+  <label for="gecerlilik_bitis">Geçerlilik bitişi (isteğe bağlı)</label>
+  <input id="gecerlilik_bitis" name="gecerlilik_bitis" type="date">
+  <div class="row"><button type="submit">Kararı kaydet</button></div>
+  <p class="muted">Karar değiştirilemez; yeni karar eskisinin yerine geçer ve denetim izine yazılır.</p>
+</form>
+{% endif %}
+<h2>Geçmiş</h2>
+{% if gecmis %}
+<table>
+  <thead><tr><th>Zaman</th><th>Tür</th><th>Seviye</th><th>Birim</th><th>Gerekçe</th></tr></thead>
+  <tbody>
+  {% for g in gecmis %}
+  <tr><td>{{ g.zaman.strftime('%d.%m.%Y %H:%M') }}</td><td>{{ "Kural" if g.tur == "KURAL" else "Karar" }}</td><td>{{ ad[g.seviye] }}</td>
+      <td>{{ g.birim or "" }}</td><td>{{ g.gerekce }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">Kayıt yok.</p>
+{% endif %}
+{% endblock %}

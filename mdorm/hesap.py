@@ -54,6 +54,9 @@ ROLES = {
     "kvkk": (["KVKK_SORUMLUSU"], "POZ-KVKK-01"),
     "kural_yazar": (["KURAL_SAHIBI"], "POZ-KURAL-YAZAR-01"),
     "kural_onay": (["BAGIMSIZ_GOZDEN_GECIREN"], "POZ-KURAL-ONAY-01"),
+    "risk_satinalma": (["RISK_SATINALMA"], "POZ-RISK-SATINALMA-01"),
+    "risk_finans": (["RISK_FINANS"], "POZ-RISK-FINANS-01"),
+    "hukuk": (["HUKUK"], "POZ-HUKUK-01"),
 }
 LOCK_AFTER = 5
 LOCK_MINUTES = 15
@@ -105,7 +108,7 @@ def create_user(
     """Hesap açar. Açan ve açılan hesap oturum denetim izine HESAP satırıyla düşer; aynı işlemde yazılır."""
     key = role.strip().lower()
     if key not in ROLES:
-        raise MdormError("ROL", "Rol yazar, onaylayici, is_okuma, bt, veri_yonetimi, kvkk, kural_yazar veya kural_onay olmalıdır.", 422)
+        raise MdormError("ROL", "Rol yazar, onaylayici, is_okuma, bt, veri_yonetimi, kvkk, kural_yazar, kural_onay, risk_satinalma, risk_finans veya hukuk olmalıdır.", 422)
     name = username.strip().lower()
     if not name or len(password) < 12:
         raise MdormError("SIFRE", "Kullanıcı adı ve en az 12 karakterlik parola gerekir.", 422)
@@ -313,7 +316,7 @@ def rol_ver(session: Session, actor: Principal, user_id: str, role: str, ip: str
 def set_role(session: Session, actor: Principal, user_id: str, role: str, ip: str, *, commit: bool = True) -> None:
     key = role.strip().lower()
     if key not in ROLES:
-        raise MdormError("ROL", "Rol yazar, onaylayici, is_okuma, bt, veri_yonetimi, kvkk, kural_yazar veya kural_onay olmalıdır.", 422)
+        raise MdormError("ROL", "Rol yazar, onaylayici, is_okuma, bt, veri_yonetimi, kvkk, kural_yazar, kural_onay, risk_satinalma, risk_finans veya hukuk olmalıdır.", 422)
     actor_name = actor.position_title or actor.sub
     if not actor.has("BT_YONETICISI"):
         _yetki(session, actor_name, ip, "Rolü yalnız BT yöneticisi verir.")
