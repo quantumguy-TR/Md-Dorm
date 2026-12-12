@@ -531,7 +531,10 @@ def parti(party_id: str, request: Request):
         if view.get("erisim_logu"):
             record_access(session, principal, f"party:{party_id}", bool(view.get("maskelendi")), snapshot, utcnow())
             session.commit()
-    return templates.TemplateResponse(request, "parti.html", _ctx(request, kayit=view))
+        from mdorm import sicil as _sicil
+
+        sicil_kaydi = _sicil.guncel(session, party_id) if snapshot["party"].get("party_type") == "TUZEL" else None
+    return templates.TemplateResponse(request, "parti.html", _ctx(request, kayit=view, sicil=sicil_kaydi))
 
 
 @router.get("/kurallar/yeni", response_class=HTMLResponse)
