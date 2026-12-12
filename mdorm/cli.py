@@ -134,6 +134,12 @@ def main(argv: list[str] | None = None) -> int:
     sicil_sub.add_parser("ozet")
     sicil_sub.add_parser("ayar")
     sicil_sub.add_parser("bakiye")
+    risk_p = sub.add_parser("risk")
+    risk_sub = risk_p.add_subparsers(dest="islem", required=True)
+    ri_hesap = risk_sub.add_parser("hesapla")
+    ri_hesap.add_argument("--azami", type=int, default=1000)
+    ri_hesap.add_argument("--party-id", action="append", default=[])
+    risk_sub.add_parser("ozet")
     nexus = sub.add_parser("nexus")
     nexus_sub = nexus.add_subparsers(dest="islem", required=True)
     baslik = nexus_sub.add_parser("basliklar")
@@ -231,6 +237,8 @@ def main(argv: list[str] | None = None) -> int:
         return _aktarim(args)
     if args.komut == "sicil":
         return _sicil(args)
+    if args.komut == "risk":
+        return _risk(args)
     return 2
 
 
@@ -327,6 +335,32 @@ def _sicil(args) -> int:
                        (SELECT coalesce(sum(spent_usd), 0) FROM apivom_budget_day) AS harcanan_usd
                 """)).mappings().one()
             sonuc = {k: str(v) for k, v in r.items()}
+    except MdormError as exc:
+        session.rollback()
+        print(exc.mesaj)
+        return 2
+    finally:
+        session.close()
+    print(json.dumps(sonuc, ensure_ascii=False))
+    return 0
+
+
+def _risk(args) -> int:
+    """Risk kural katmanı. Çıktıya yalnız sayılar yazılır."""
+    import json
+    from datetime import datetime, timezone
+
+    from mdorm import risk
+    from mdorm.errors import MdormError
+    from mdorm.security import Principal
+
+    _settings, session = _session()
+    actor = Principal("yerel-komut", "POZ-BT-01", "yerel-komut", ("BT_YONETICISI",), (), ())
+    try:
+        if args.islem == "hesapla":
+            sonuc = risk.hesapla(session, actor, datetime.now(timezone.utc), party_ids=args.party_id or None, azami=args.azami)
+        else:
+            sonuc = risk.ozet(session)
     except MdormError as exc:
         session.rollback()
         print(exc.mesaj)

@@ -13,6 +13,12 @@
   {% endfor %}
 </table>
 <p class="muted">Onaylayan pozisyon: {{ kayit.party.approved_by_position }}</p>
+{% if risk %}
+<h2>Risk</h2>
+<p>Geçerli seviye: <strong>{{ risk_ad[risk.seviye] }}</strong>{% if risk.birim %} · karar {{ risk.birim }}{% endif %}
+  {% if risk.kural_onerisi %} · kural önerisi {{ risk_ad[risk.kural_onerisi] }}{% endif %}
+  · <a href="/risk/{{ kayit.party.id }}">Risk ayrıntısı</a></p>
+{% endif %}
 {% if kayit.party.party_type == 'TUZEL' %}
 <h2>Ticaret sicili</h2>
 {% if sicil %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}İş ortağı riski{% endblock %}
+{% block body %}
+<h1>İş ortağı riski</h1>
+<p class="muted">Kurallar yalnız öneri üretir. Geçerli seviye Satınalma, Finans ya da Hukuk'un gerekçeli kararıdır; karar yoksa "Değerlendirilmedi" görünür.</p>
+<p>Kurala bakılan kayıt: {{ ozet.kurala_bakilan }} · karar verilen kayıt: {{ ozet.karar_verilen }}
+  {% for s, n in ozet.kural_onerisi.items() %} · öneri {{ ad[s] }}: {{ n }}{% endfor %}</p>
+<h2>Karar bekleyenler (kural önerisi Yüksek ya da Orta)</h2>
+{% if satirlar %}
+<table>
+  <thead><tr><th>Kod</th><th>Unvan</th><th>Tür</th><th>Kural önerisi</th><th>Hesap zamanı</th></tr></thead>
+  <tbody>
+  {% for s in satirlar %}
+  <tr>
+    <td><a href="/risk/{{ s.id }}">{{ s.code }}</a></td>
+    <td>{{ s.title_raw }}</td>
+    <td>{{ s.party_type }}</td>
+    <td>{{ ad[s.seviye] }}</td>
+    <td>{{ s.zaman.strftime('%d.%m.%Y %H:%M') }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">Karar bekleyen kayıt yok. Kurallar henüz çalıştırılmadıysa BT "risk hesapla" komutunu çalıştırır.</p>
+{% endif %}
+{% endblock %}

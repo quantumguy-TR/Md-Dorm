@@ -534,7 +534,12 @@ def parti(party_id: str, request: Request):
         from mdorm import sicil as _sicil
 
         sicil_kaydi = _sicil.guncel(session, party_id) if snapshot["party"].get("party_type") == "TUZEL" else None
-    return templates.TemplateResponse(request, "parti.html", _ctx(request, kayit=view, sicil=sicil_kaydi))
+        from mdorm import risk as _risk
+
+        risk_durum = _risk.guncel(session, party_id, utcnow())
+    return templates.TemplateResponse(
+        request, "parti.html", _ctx(request, kayit=view, sicil=sicil_kaydi, risk=risk_durum, risk_ad=_risk.SEVIYE_AD)
+    )
 
 
 @router.get("/kurallar/yeni", response_class=HTMLResponse)
@@ -1088,3 +1093,97 @@ def aktarim_kod_duzelt(
         session.commit()
     hedef = donus if donus.startswith("/aktarim/kodlar?") else f"/aktarim/kodlar?parti={parti}"
     return RedirectResponse(hedef, status_code=303)
+
+
+def _risk_gorur(principal) -> bool:
+    from mdorm import risk as _risk
+
+    return principal is not None and (principal.can_read_business() or _risk.karar_birimi(principal) is not None)
+
+
+def _risk_unvan(principal, party_type: str, unvan: str | None) -> str | None:
+    from mdorm.present import _gercek_tam, mask
+
+    if party_type == "GERCEK" and not _gercek_tam(principal):
+        return mask(unvan)
+    return unvan
+
+
+@router.get("/risk", response_class=HTMLResponse)
+def risk_liste(request: Request):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    if not _risk_gorur(principal):
+        return templates.TemplateResponse(request, "hata.html", _ctx(request, mesaj="Bu ekran risk kararı verenler içindir."), status_code=403)
+    from mdorm import risk as _risk
+
+    with _session(request) as session:
+        satirlar = _risk.bekleyenler(session, principal)
+        ozet = _risk.ozet(session)
+    for s in satirlar:
+        s["title_raw"] = _risk_unvan(principal, s["party_type"], s["title_raw"])
+    return templates.TemplateResponse(
+        request, "risk_liste.html", _ctx(request, satirlar=satirlar, ozet=ozet, ad=_risk.SEVIYE_AD)
+    )
+
+
+@router.get("/risk/{party_id}", response_class=HTMLResponse)
+def risk_kayit(party_id: str, request: Request):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    if not _risk_gorur(principal):
+        return templates.TemplateResponse(request, "hata.html", _ctx(request, mesaj="Kayıt yok."), status_code=404)
+    from mdorm import risk as _risk
+    from mdorm.party import utcnow as _now
+    from mdorm.scope import scope_matches as _can_see
+
+    with _session(request) as session:
+        p = session.execute(
+            text("SELECT id, code, party_type, status, title_raw, scope_sektor, scope_firma FROM party WHERE id = :p"), {"p": party_id}
+        ).mappings().one_or_none()
+        if p is None or not _can_see(principal, p["scope_sektor"], p["scope_firma"]):
+            return templates.TemplateResponse(request, "hata.html", _ctx(request, mesaj="Kayıt yok."), status_code=404)
+        now = _now()
+        durum = _risk.guncel(session, party_id, now)
+        bulgu = _risk.bulgular(session, party_id, now)
+        gecmis = _risk.gecmis(session, party_id)
+    kayit = dict(p)
+    kayit["title_raw"] = _risk_unvan(principal, p["party_type"], p["title_raw"])
+    return templates.TemplateResponse(
+        request,
+        "risk.html",
+        _ctx(request, kayit=kayit, durum=durum, bulgu=bulgu, oneri=_risk.oneri(bulgu), gecmis=gecmis, ad=_risk.SEVIYE_AD,
+             birim=_risk.karar_birimi(principal), csrf=principal.csrf, seviyeler=_risk.SEVIYELER),
+    )
+
+
+@router.post("/risk/{party_id}/karar")
+def risk_karar(
+    party_id: str,
+    request: Request,
+    csrf: str = Form(...),
+    seviye: str = Form(...),
+    gerekce: str = Form(...),
+    gecerlilik_bitis: str = Form(""),
+):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    _form_csrf(principal, csrf)
+    from datetime import date as _date
+
+    from mdorm import risk as _risk
+    from mdorm.party import utcnow as _now
+
+    try:
+        bitis = _date.fromisoformat(gecerlilik_bitis) if gecerlilik_bitis.strip() else None
+    except ValueError:
+        return RedirectResponse(f"/risk/{party_id}?hata=Tarih YYYY-AA-GG olmalıdır.", status_code=303)
+    try:
+        with _session(request) as session:
+            _risk.karar_ver(session, principal, _now(), party_id, seviye=seviye, gerekce=gerekce, gecerlilik_bitis=bitis)
+    except MdormError as exc:
+        return RedirectResponse(f"/risk/{party_id}?hata={exc.mesaj}", status_code=303)
+    return RedirectResponse(f"/risk/{party_id}", status_code=303)
