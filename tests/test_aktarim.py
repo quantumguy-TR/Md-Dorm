@@ -217,3 +217,80 @@ def test_baglanan_firma_kapsama_eklenir(client, tmp_path):
         assert aktarim.kapsam_onar(session, komut, NOW) == {"onarilan": 0}
         s, f = session.execute(text("SELECT scope_sektor, scope_firma FROM party WHERE id = :id"), {"id": pid}).one()
         assert set(zip(s, f)) == {(sektorler[0], firma[0]), (sektorler[1], firma[1])}
+
+
+def test_uretim_yukle_denetle_duzelt(client, tmp_path):
+    """Üretim ana verisi: malzeme, ürün ağacı ve satırı, rota ve satırı ara tabloya girer, çapraz denetlenir."""
+    from mdorm import aktarim, aktarim_uretim
+    from tests.test_guvenlik_053 import _login
+    from tests.test_kapsam_054 import _user as _kapsamli
+
+    komut = Principal("yerel-komut", "POZ-BT-01", "yerel-komut", ("BT_YONETICISI",), (), ())
+
+    def yaz(ad, metin):
+        yol = tmp_path / ad
+        yol.write_text(metin, encoding="utf-8")
+        return yol
+
+    with client.app.state.session_factory() as session:
+        firma, _sektor = _kapsam(session)
+        f = firma[0]
+        with pytest.raises(MdormError):
+            aktarim_uretim.yukle(session, OKUR, yaz("yetkisiz.csv", "kart_kodu;ad\nX;Y\n"), "malzeme", "logo", NOW, firma_no=f)
+        with pytest.raises(MdormError):
+            aktarim_uretim.yukle(session, komut, yaz("set.csv", "kart_kodu;ad\nX;Y\n"), "masraf_merkezi", "logo", NOW, firma_no=f)
+        m = aktarim_uretim.yukle(session, komut, yaz("malzeme_x.csv",
+            "firma_no;logicalref;kart_kodu;ad;kart_turu;aktif\n"
+            f"{f};1;M-001;HAM TUZ;10;1\n"
+            f"{f};2;M-002;RAFİNE TUZ;12;1\n"
+            f"{f};3;M-003;RAFİNE TUZ;12;0\n"          # aynı ad, farklı kod
+            f"{f};4;M-004;\"TORBA; 25 KG\";10;1\n"    # ad içinde ayraç
+            f"{f};5;M-005;;10;1\n"                    # ad boş
+            "999;6;M-006;PALET;10;1\n"), "malzeme", "logo", NOW)
+        assert m["durum"] == {"TEMIZ": 2, "SORUNLU": 4}
+        assert m["sorun"] == {"AD_COK_KOD": 2, "AD_BOS": 1, "FIRMA_YOK": 1}
+        assert session.execute(text("SELECT ad FROM aktarim_kod WHERE kod = 'M-004'")).scalar() == "TORBA; 25 KG"
+        u = aktarim_uretim.yukle(session, komut, yaz("urun_agaci_x.csv",
+            "firma_no;recete_kodu;ad;ana_urun_kodu;revizyon;aktif\n"
+            f"{f};R-1;RAFİNE TUZ REÇETESİ;M-002;1;1\n"
+            f"{f};R-2;OLMAYAN ÜRÜN;M-900;1;1\n"
+            f"{f};R-3;ANA ÜRÜNSÜZ;;1;1\n"), "urun_agaci", "logo", NOW)
+        assert u["durum"] == {"TEMIZ": 1, "SORUNLU": 2} and u["sorun"] == {"ANA_URUN_KARTSIZ": 1, "ANA_URUN_BOS": 1}
+        s = aktarim_uretim.yukle(session, komut, yaz("urun_agaci_satir_x.csv",
+            "firma_no;recete_kodu;revizyon;satir_no;bilesen_kodu;bilesen_adi;miktar;birim\n"
+            f"{f};R-1;1;1;M-001;HAM TUZ;1,05;KG\n"
+            f"{f};R-1;1;2;M-004;TORBA;0;AD\n"         # miktar sıfır
+            f"{f};R-1;1;3;M-777;YOK;2;AD\n"           # kartı yok
+            f"{f};R-9;1;1;M-001;HAM TUZ;1;KG\n"), "urun_agaci_satir", "logo", NOW)
+        assert s["durum"] == {"TEMIZ": 1, "SORUNLU": 3}
+        assert s["sorun"] == {"MIKTAR_GECERSIZ": 1, "BILESEN_KARTSIZ": 1, "UST_YOK": 1}
+        r = aktarim_uretim.yukle(session, komut, yaz("rota_x.csv", f"firma_no;rota_kodu;ad;aktif\n{f};RT-1;RAFİNASYON;1\n"), "rota", "logo", NOW)
+        rs = aktarim_uretim.yukle(session, komut, yaz("rota_satir_x.csv",
+            "firma_no;rota_kodu;sira;operasyon_kodu;operasyon_adi\n"
+            f"{f};RT-1;1;OP-10;YIKAMA\n{f};RT-1;2;OP-20;KURUTMA\n{f};RT-1;2;OP-20;KURUTMA\n{f};RT-8;1;OP-10;YIKAMA\n"), "rota_satir", "logo", NOW)
+        assert r["durum"] == {"TEMIZ": 1}
+        assert rs["durum"] == {"TEMIZ": 1, "SORUNLU": 3} and rs["sorun"] == {"KOD_TEKRAR": 2, "UST_YOK": 1}
+        sk = aktarim_uretim.yukle(session, komut, yaz("sabit_kiymet_x.csv", f"firma_no;kart_kodu;ad;kayit_kodu\n{f};SK-1;FORKLİFT;001\n{f};SK-1;FORKLİFT;002\n"), "sabit_kiymet", "logo", NOW)
+        assert sk["durum"] == {"TEMIZ": 2}
+        with pytest.raises(MdormError):
+            aktarim_uretim.yukle(session, komut, tmp_path / "rota_x.csv", "rota", "logo", NOW)
+        session.commit()
+        assert aktarim_uretim.sayilar(session)["malzeme"] == {"toplam": 6, "temiz": 2}
+        assert session.execute(text("SELECT count(*) FROM product WHERE code LIKE 'M-%'")).scalar() == 0
+        bos = session.execute(text("SELECT id FROM aktarim_kod WHERE kod = 'M-005'")).scalar()
+        kartsiz = session.execute(text("SELECT id FROM aktarim_kod WHERE veri_seti = 'urun_agaci_satir' AND kod = 'M-777'")).scalar()
+        parti_m, parti_s = m["parti"], s["parti"]
+    _kapsamli(client, "avb.uretim", "onaylayici", "tum", "tum")
+    avb = _login(client, "avb.uretim", "parola-kapsam-1")
+    alan = client.get("/anaveri/12")
+    assert alan.status_code == 200 and "Kaynaktan aktarılan" in alan.text
+    sayfa = client.get(f"/aktarim/kodlar?parti={parti_s}")
+    assert sayfa.status_code == 200 and "malzeme kartı yok" in sayfa.text and "bağlı olduğu kod R-1" in sayfa.text
+    duz = client.post("/aktarim/kodlar/duzelt", data={"satir_id": bos, "parti": parti_m, "csrf": avb["csrf"], "kod": "M-005", "ad": "ETİKET", "firma_no": f}, follow_redirects=False)
+    assert duz.status_code == 303
+    duz = client.post("/aktarim/kodlar/duzelt", data={"satir_id": kartsiz, "parti": parti_s, "csrf": avb["csrf"], "kod": "M-005", "ad": "ETİKET", "firma_no": f}, follow_redirects=False)
+    assert duz.status_code == 303
+    with client.app.state.session_factory() as session:
+        assert session.execute(text("SELECT durum FROM aktarim_kod WHERE id = :i"), {"i": bos}).scalar() == "TEMIZ"
+        satir = session.execute(text("SELECT durum, sorunlar FROM aktarim_kod WHERE id = :i"), {"i": kartsiz}).one()
+        assert satir.durum == "TEMIZ" and list(satir.sorunlar) == []

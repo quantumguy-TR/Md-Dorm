@@ -2,8 +2,8 @@
 {% block title %}Aktarım kodları · MDORM{% endblock %}
 {% block body %}
 <h1>Toplu aktarım ve veri temizliği</h1>
-<p><a href="/aktarim">İş ortakları</a> · <strong>Masraf merkezleri ve özel kodlar</strong></p>
-<p class="muted">Kaynak sistemlerden gelen masraf merkezi ve özel kod listeleri burada denetlenir ve düzeltilir. Asıl tablolara geçiş bu sürümde yoktur.</p>
+<p><a href="/aktarim">İş ortakları</a> · <strong>Masraf merkezleri, özel kodlar ve üretim verisi</strong></p>
+<p class="muted">Kaynak sistemlerden gelen masraf merkezi, özel kod ve üretim (malzeme kartı, ürün ağacı, rota, iş istasyonu, sabit kıymet) listeleri burada denetlenir ve düzeltilir. Asıl tablolara geçiş bu sürümde yoktur.</p>
 {% if not partiler %}
 <p>Henüz yüklenmiş dosya yok.</p>
 {% else %}
@@ -38,7 +38,7 @@
   <input type="hidden" name="satir_id" value="{{ s.id }}">
   <input type="hidden" name="parti" value="{{ parti }}">
   <input type="hidden" name="donus" value="/aktarim/kodlar?parti={{ parti }}&durum={{ durum }}&sorun={{ sorun }}&sayfa={{ sayfa }}">
-  <p><strong>Satır {{ s.sira }}</strong>{% if s.tur %} · tür {{ s.tur }}{% endif %}{% if s.aktif is not none %} · {{ "aktif" if s.aktif else "pasif" }}{% endif %}
+  <p><strong>Satır {{ s.sira }}</strong>{% if s.ust_kod %} · bağlı olduğu kod {{ s.ust_kod }}{% endif %}{% if s.tur %} · tür {{ s.tur }}{% endif %}{% if s.aktif is not none %} · {{ "aktif" if s.aktif else "pasif" }}{% endif %}
     {% for kod in s.sorunlar %}<span class="badge">{{ sorun_ad.get(kod, kod) }}</span> {% endfor %}</p>
   <label>Kod <input name="kod" value="{{ s.kod }}"></label>
   <label>Ad ya da açıklama <input name="ad" value="{{ s.ad }}"></label>

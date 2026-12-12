@@ -562,6 +562,10 @@ def duzelt_kod(session: Session, principal: Principal, satir_id: str, degisim: d
     row = session.execute(text("SELECT * FROM aktarim_kod WHERE id = :id FOR UPDATE"), {"id": satir_id}).mappings().one_or_none()
     if row is None:
         raise MdormError("SATIR_YOK", "Düzeltilecek satır yok.", 404)
+    if row["veri_seti"] not in KOD_SETLERI:
+        from mdorm import aktarim_uretim
+
+        return aktarim_uretim.duzelt(session, principal, row, degisim, now)
     alan = {"kod": row["kod"], "ad": row["ad"], "firma_no": row["firma_no"], "tur": row["tur"], "aktif": row["aktif"]}
     degisen = []
     for k in ("kod", "ad", "firma_no"):
