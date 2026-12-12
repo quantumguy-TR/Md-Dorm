@@ -159,13 +159,17 @@ def kaydet(router) -> None:
         if not ogeler:
             return RedirectResponse("/anaveri", status_code=303)
         sayilar = []
+        aktarilan = None
         if principal.can_read_business():
             with _session(request) as session:
                 for indeks, satir in enumerate(ogeler):
                     tablo, _sutun, suzgec = _SUZGEC[(sira, satir["oge"])]
                     sayilar.append({**satir, "indeks": indeks, "kayit": _say(session, principal, tablo, suzgec)})
+                if sira == 12:
+                    aktarilan = _uretim_aktarilan(session, principal)
         return templates.TemplateResponse(
-            request, "anaveri_alan.html", _ctx(request, alan=ogeler[0]["alan"], sira=sira, ogeler=sayilar, bos=not principal.can_read_business())
+            request, "anaveri_alan.html",
+            _ctx(request, alan=ogeler[0]["alan"], sira=sira, ogeler=sayilar, bos=not principal.can_read_business(), aktarilan=aktarilan),
         )
 
     @router.get("/anaveri/{sira}/{indeks}", response_class=HTMLResponse)
@@ -220,6 +224,17 @@ def kaydet(router) -> None:
             else:
                 govde = mask_tree(_duz(dict(row)), principal)
         return templates.TemplateResponse(request, "anaveri_detay.html", _ctx(request, sira=sira, indeks=indeks, oge=oge, govde=govde, row_id=row_id))
+
+
+def _uretim_aktarilan(session, principal):
+    """Kaynak sistemden ara tabloya alınan üretim kayıtlarının sayısı. Ara tabloyu yalnız tüm kapsamlı
+    ana veri birimi görür; başkasına sayı da gösterilmez."""
+    from mdorm import aktarim, aktarim_uretim
+
+    if not aktarim.gorur(principal):
+        return None
+    sayi = aktarim_uretim.sayilar(session)
+    return {oge: sayi.get(seti, {"toplam": 0, "temiz": 0}) for oge, seti in aktarim_uretim.OGE_SETI.items()}
 
 
 def _alan_adlari() -> list[tuple[int, str]]:

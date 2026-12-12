@@ -1051,11 +1051,11 @@ def aktarim_kod_sayfa(request: Request, parti: str = "", sorun: str = "", durum:
         return RedirectResponse("/giris", status_code=303)
     if not _aktarim_yetki(principal):
         return templates.TemplateResponse(request, "hata.html", _ctx(request, kod="YETKI", mesaj="Aktarım satırlarını tüm kapsamlı ana veri birimi görür ve düzeltir."), status_code=403)
-    from mdorm import aktarim
+    from mdorm import aktarim, aktarim_uretim
 
     sayfa = max(1, sayfa)
     with _session(request) as session:
-        partiler = [dict(r) for r in session.execute(text("SELECT id, veri_seti, kaynak, dosya, satir_sayisi, olusturma FROM aktarim_parti WHERE veri_seti <> 'is_ortagi' ORDER BY olusturma DESC LIMIT 100")).mappings().all()]
+        partiler = [dict(r) for r in session.execute(text("SELECT id, veri_seti, kaynak, dosya, satir_sayisi, olusturma FROM aktarim_parti WHERE veri_seti <> 'is_ortagi' ORDER BY olusturma DESC LIMIT 300")).mappings().all()]
         if not parti and partiler:
             parti = partiler[0]["id"]
         ozet = aktarim.kod_ozet(session, parti) if parti else None
@@ -1063,12 +1063,13 @@ def aktarim_kod_sayfa(request: Request, parti: str = "", sorun: str = "", durum:
         if parti:
             kosul = "parti_id = :p AND durum = :d" + (" AND :s = ANY (sorunlar)" if sorun else "")
             satirlar = [dict(r) for r in session.execute(
-                text(f"SELECT id, sira, firma_no, tur, kod, ad, aktif, sorunlar, durum FROM aktarim_kod WHERE {kosul} ORDER BY sira LIMIT 50 OFFSET :o"),
+                text(f"SELECT id, sira, firma_no, tur, kod, ust_kod, ad, aktif, sorunlar, durum FROM aktarim_kod WHERE {kosul} ORDER BY sira LIMIT 50 OFFSET :o"),
                 {"p": parti, "d": durum, "s": sorun, "o": (sayfa - 1) * 50},
             ).mappings().all()]
     return templates.TemplateResponse(request, "aktarim_kod.html", _ctx(
         request, partiler=partiler, parti=parti, ozet=ozet, satirlar=satirlar, sorun=sorun, durum=durum, sayfa=sayfa,
-        sorun_ad=aktarim.KOD_SORUNLARI, set_ad=aktarim.KOD_SETLERI, csrf=principal.csrf))
+        sorun_ad={**aktarim.KOD_SORUNLARI, **aktarim_uretim.URETIM_SORUNLARI},
+        set_ad={**aktarim.KOD_SETLERI, **aktarim_uretim.URETIM_SETLERI}, csrf=principal.csrf))
 
 
 @router.post("/aktarim/kodlar/duzelt")

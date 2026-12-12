@@ -9,15 +9,17 @@
 <p>Bu alanda öğe yok.</p>
 {% else %}
 <table>
-  <thead><tr><th>Öğe</th><th>Sentetik kayıt</th></tr></thead>
+  <thead><tr><th>Öğe</th><th>Sentetik kayıt</th>{% if aktarilan %}<th>Kaynaktan aktarılan</th><th>Temiz</th>{% endif %}</tr></thead>
   <tbody>
   {% for oge in ogeler %}
     <tr>
       <td><a href="/anaveri/{{ sira }}/{{ oge.indeks }}">{{ oge.oge }}</a></td>
       <td>{{ oge.kayit }}</td>
+      {% if aktarilan %}<td>{{ aktarilan.get(oge.oge, {}).get("toplam", 0) }}</td><td>{{ aktarilan.get(oge.oge, {}).get("temiz", 0) }}</td>{% endif %}
     </tr>
   {% endfor %}
   </tbody>
 </table>
+{% if aktarilan %}<p class="muted">Kaynaktan aktarılan kayıtlar ara tablodadır; <a href="/aktarim/kodlar">Aktarım</a> ekranında denetlenir ve düzeltilir. Ürün yaşam döngüsü malzeme kartlarının aktif ve pasif bilgisinden okunur. Asıl kayda geçiş bu sürümde yoktur.</p>{% endif %}
 {% endif %}
 {% endblock %}
