@@ -339,6 +339,7 @@ def terfi(session: Session, principal: Principal, parti: str, now: datetime, *, 
                     ),
                     {"party": party_id, "firma": firma, "sektor": sek},
                 )
+            _kapsam_genislet(session, principal, party_id, ciftler, now, f"Toplu aktarım: {p['kaynak']} firma bağı")
             baglanan += 1
         else:
             row = {
@@ -357,6 +358,71 @@ def terfi(session: Session, principal: Principal, parti: str, now: datetime, *, 
     append_audit(session, at=now, actor=principal.sub, position=principal.position_code, action="AKTARIM_TERFI",
                  object_ref=f"aktarim:{parti}", detail={"acilan": acilan, "baglanan": baglanan})
     return {"parti": parti, "acilan": acilan, "baglanan": baglanan, "kalan_ortak": max(0, len(gruplar) - (azami or len(gruplar))), **ozet_getir(session, parti)}
+
+
+def _kapsam_genislet(session: Session, principal: Principal, party_id: str, ciftler, now: datetime, neden: str) -> bool:
+    """Kayda bağlanan firma/sektör çiftini görünürlük kapsamına da ekler; yeni sürüm yazar.
+    Kapsam (scope_sektor, scope_firma) sıra sıra eşleşen iki dizidir."""
+    p = session.execute(
+        text("SELECT scope_sektor, scope_firma, version FROM party WHERE id = :id FOR UPDATE"), {"id": party_id}
+    ).mappings().one()
+    sektor, firma = list(p["scope_sektor"] or []), list(p["scope_firma"] or [])
+    var = set(zip(sektor, firma))
+    eklenen = [(s, f) for f, s in ciftler if len(str(s)) == 2 and (s, f) not in var]
+    if not eklenen:
+        return False
+    for s, f in eklenen:
+        sektor.append(s)
+        firma.append(f)
+        var.add((s, f))
+    surum = int(p["version"]) + 1
+    session.execute(
+        text("UPDATE party SET scope_sektor = :s, scope_firma = :f, version = :v WHERE id = :id"),
+        {"s": sektor, "f": firma, "v": surum, "id": party_id},
+    )
+    session.execute(
+        text(
+            """
+            INSERT INTO entity_version (
+              entity_type, entity_id, version, snapshot, diff, reason, changed_by, changed_by_position,
+              approved_by, approved_by_position, source, valid_from, recorded_at
+            ) VALUES (
+              'party', :id, :v, :snap, :diff, :neden, :kim, :poz, :kim, :poz, 'DIS_KAYNAK', :gun, :now
+            )
+            """
+        ),
+        {
+            "id": party_id, "v": surum,
+            "snap": Jsonb({"party_id": party_id, "version": surum, "scope_sektor": sektor, "scope_firma": firma}),
+            "diff": Jsonb({"kapsam_eklenen": [list(c) for c in eklenen]}),
+            "neden": neden, "kim": principal.sub, "poz": principal.position_code, "gun": now.date(), "now": now,
+        },
+    )
+    return True
+
+
+def kapsam_onar(session: Session, principal: Principal, now: datetime) -> dict:
+    """Firma bağı olup kapsamında o firma/sektör çifti bulunmayan iş ortaklarını onarır (0.1.152 öncesi terfiler)."""
+    eksik = session.execute(
+        text(
+            """
+            SELECT l.party_id, array_agg(l.firma_no || '|' || l.sektor ORDER BY l.firma_no, l.sektor) AS ciftler
+            FROM party_company_link l JOIN party p ON p.id = l.party_id
+            WHERE l.status = 'AKTIF' AND length(l.sektor) = 2
+              AND NOT EXISTS (
+                SELECT 1 FROM unnest(p.scope_sektor, p.scope_firma) AS k(s, f) WHERE k.s = l.sektor AND k.f = l.firma_no)
+            GROUP BY l.party_id ORDER BY l.party_id
+            """
+        )
+    ).mappings().all()
+    onarilan = 0
+    for r in eksik:
+        ciftler = [c.split("|") for c in r["ciftler"]]
+        onarilan += _kapsam_genislet(session, principal, r["party_id"], ciftler, now, "Kapsam onarımı: firma bağı kapsama eklendi")
+    if onarilan:
+        append_audit(session, at=now, actor=principal.sub, position=principal.position_code, action="AKTARIM_KAPSAM_ONAR",
+                     object_ref="aktarim:kapsam", detail={"onarilan": onarilan})
+    return {"onarilan": onarilan}
 
 
 # --- Kod listeleri: masraf merkezi ve özel kod -------------------------------------------------

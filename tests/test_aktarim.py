@@ -182,3 +182,38 @@ def test_kod_listeleri(client, tmp_path):
         assert aktarim.kod_ozet(session, parti2)["durum"] == {"TEMIZ": 2}
     ortak = client.get("/aktarim")
     assert ortak.status_code == 200 and "ozel_kod_x.csv" not in ortak.text
+
+
+def test_baglanan_firma_kapsama_eklenir(client, tmp_path):
+    """Var olan iş ortağına başka firmadan bağ eklenince kapsam da genişler; eski terfiler kapsam-onar ile onarılır."""
+    from mdorm import aktarim
+
+    komut = Principal("yerel-komut", "POZ-BT-01", "yerel-komut", ("BT_YONETICISI",), (), ())
+    v1, v2 = sentetik_vkn(), sentetik_vkn()
+    with client.app.state.session_factory() as session:
+        firma, _ = _kapsam(session)
+        sektorler = session.execute(text("SELECT code FROM ref_sector ORDER BY 1 LIMIT 2")).scalars().all()
+        a = _dosya(tmp_path, [["A1", firma[0], sektorler[0], "KAPSAM A.Ş.", v1], ["A2", firma[0], sektorler[0], "ONAR A.Ş.", v2]], "a.csv")
+        b = _dosya(tmp_path, [["B1", firma[1], sektorler[1], "KAPSAM A.Ş.", v1], ["B2", firma[1], sektorler[1], "ONAR A.Ş.", v2]], "b.csv")
+        pa = aktarim.yukle(session, komut, a, "logo", NOW)["parti"]
+        pb = aktarim.yukle(session, komut, b, "logo", NOW)["parti"]
+        session.commit()
+        aktarim.terfi(session, ONAYCI, pa, NOW)
+        aktarim.terfi(session, ONAYCI, pb, NOW)
+        session.commit()
+        kapsam = session.execute(
+            text("SELECT p.scope_sektor, p.scope_firma, p.version FROM party p JOIN party_identifier i ON i.party_id = p.id WHERE i.id_value = :v"),
+            {"v": v1},
+        ).one()
+        assert set(zip(kapsam[0], kapsam[1])) == {(sektorler[0], firma[0]), (sektorler[1], firma[1])}
+        assert kapsam[2] == 2
+        # 0.1.152 öncesi durumu taklit et: ikinci kaydın kapsamını tek çifte indir
+        pid = session.execute(text("SELECT party_id FROM party_identifier WHERE id_value = :v"), {"v": v2}).scalar()
+        session.execute(text("UPDATE party SET scope_sektor = :s, scope_firma = :f WHERE id = :id"),
+                        {"s": [sektorler[0]], "f": [firma[0]], "id": pid})
+        session.commit()
+        assert aktarim.kapsam_onar(session, komut, NOW) == {"onarilan": 1}
+        session.commit()
+        assert aktarim.kapsam_onar(session, komut, NOW) == {"onarilan": 0}
+        s, f = session.execute(text("SELECT scope_sektor, scope_firma FROM party WHERE id = :id"), {"id": pid}).one()
+        assert set(zip(s, f)) == {(sektorler[0], firma[0]), (sektorler[1], firma[1])}

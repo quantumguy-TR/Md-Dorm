@@ -113,6 +113,8 @@ def main(argv: list[str] | None = None) -> int:
     ak_kod.add_argument("--veri-seti", required=True, choices=["masraf_merkezi", "ozel_kod"])
     ak_kod.add_argument("--firma", default="")
     ak_kod.add_argument("--sektor-yer", action="store_true")
+    ak_onar = aktarim_sub.add_parser("kapsam-onar")
+    ak_onar.add_argument("--kuru", action="store_true", help="Yalnız sayar, yazmaz")
     ak_ozet = aktarim_sub.add_parser("ozet")
     ak_ozet.add_argument("--parti", required=True)
     nexus = sub.add_parser("nexus")
@@ -234,6 +236,13 @@ def _aktarim(args) -> int:
         elif args.islem == "yukle-kod":
             sonuc = aktarim.yukle_kod(session, actor, Path(args.dosya), args.veri_seti, args.kaynak, datetime.now(timezone.utc), firma_no=args.firma, sektor_yer=bool(args.sektor_yer))
             session.commit()
+        elif args.islem == "kapsam-onar":
+            sonuc = aktarim.kapsam_onar(session, actor, datetime.now(timezone.utc))
+            if args.kuru:
+                session.rollback()
+                sonuc = {"onarilacak": sonuc["onarilan"], "yazildi": False}
+            else:
+                session.commit()
         else:
             seti = session.execute(text("SELECT veri_seti FROM aktarim_parti WHERE id = :p"), {"p": args.parti}).scalar()
             sonuc = aktarim.ozet_getir(session, args.parti) if seti in (None, "is_ortagi") else aktarim.kod_ozet(session, args.parti)
