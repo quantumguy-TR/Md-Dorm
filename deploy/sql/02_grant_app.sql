@@ -173,6 +173,12 @@ BEGIN
   IF to_regclass('public.apivom_budget_hold') IS NOT NULL THEN
     GRANT SELECT, INSERT, UPDATE ON apivom_budget_hold TO mdorm_app;
   END IF;
+  -- 0073. Sicil kaydı yalnız eklenir.
+  IF to_regclass('public.party_sicil') IS NOT NULL THEN
+    GRANT SELECT, INSERT ON party_sicil, party_sicil_kisi TO mdorm_app;
+    REVOKE UPDATE ON party_sicil, party_sicil_kisi FROM mdorm_app;
+    GRANT SELECT, INSERT, UPDATE ON sicil_butce_gun TO mdorm_app;
+  END IF;
   IF to_regclass('public.apivom_evidence') IS NOT NULL THEN
     REVOKE UPDATE, DELETE, TRUNCATE ON apivom_evidence FROM mdorm_app;
   END IF;

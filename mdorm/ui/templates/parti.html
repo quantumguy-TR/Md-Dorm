@@ -13,4 +13,52 @@
   {% endfor %}
 </table>
 <p class="muted">Onaylayan pozisyon: {{ kayit.party.approved_by_position }}</p>
+{% if kayit.party.party_type == 'TUZEL' %}
+<h2>Ticaret sicili</h2>
+{% if sicil %}
+<p class="muted">Kaynak: {{ sicil.kaynak }} {{ sicil.kart }} · sorgu {{ sicil.sorgu_zamani.strftime('%d.%m.%Y %H:%M') }} · toplam {{ sicil.sorgu_sayisi }} sorgu</p>
+{% if sicil.bulunamadi %}<p class="chip warn">Sicilde kayıt bulunamadı</p>{% endif %}
+<table>
+  <tr><th>Unvan</th><td>{{ sicil.unvan }}</td><th>Merkez / Şube</th><td>{{ sicil.merkez_sube }}</td></tr>
+  <tr><th>Ticari işletme / şirket türü</th><td>{{ sicil.isletme_turu }}</td><th>Şubenin merkezinin MERSİS numarası</th><td>{{ sicil.sube_merkez_mersis or '-' }}</td></tr>
+  <tr><th>Firma nevi</th><td>{{ sicil.firma_nevi }}</td><th>Firma nevi alt grubu</th><td>{{ sicil.firma_nevi_alt }}</td></tr>
+  <tr><th>Ticaret sicil müdürlüğü</th><td>{{ sicil.sicil_mudurlugu }}</td><th>Kuruluş tescil tarihi</th><td>{{ sicil.kurulus_tescil.strftime('%d.%m.%Y') if sicil.kurulus_tescil else '-' }}</td></tr>
+  <tr><th>MERSİS numarası</th><td>{{ sicil.mersis_no }}</td><th>Terkin tescil tarihi</th><td>{{ sicil.terkin_tescil.strftime('%d.%m.%Y') if sicil.terkin_tescil else '-' }}</td></tr>
+  <tr><th>Sicil numarası</th><td>{{ sicil.sicil_no }}</td><th>Adres</th><td>{{ sicil.adres }}{% if sicil.ilce or sicil.il %} {{ sicil.ilce }}/{{ sicil.il }}{% endif %}</td></tr>
+  <tr><th>Vergi numarası</th><td>{{ sicil.vergi_no }}</td><th>Durumu</th><td>{{ sicil.durum }}</td></tr>
+  {% if sicil.sermaye or sicil.nace_ana %}<tr><th>Sermaye</th><td>{{ sicil.sermaye }}</td><th>Ana faaliyet (NACE)</th><td>{{ sicil.nace_ana }}</td></tr>{% endif %}
+  {% if sicil.vergi_dairesi or sicil.ise_baslama %}<tr><th>Vergi dairesi</th><td>{{ sicil.vergi_dairesi }}</td><th>İşe başlama tarihi</th><td>{{ sicil.ise_baslama.strftime('%d.%m.%Y') if sicil.ise_baslama else '-' }}</td></tr>{% endif %}
+  {% if sicil.faaliyet_konusu or sicil.internet_sitesi %}<tr><th>Amaç ve konu</th><td>{{ sicil.faaliyet_konusu }}</td><th>İnternet sitesi</th><td>{{ sicil.internet_sitesi }}</td></tr>{% endif %}
+  {% if sicil.iflas_konkordato or sicil.sube_sayisi %}<tr><th>İflas / konkordato</th><td>{{ sicil.iflas_konkordato or 'Yok' }}</td><th>Şube sayısı</th><td>{{ sicil.sube_sayisi or 0 }}</td></tr>{% endif %}
+</table>
+{% set yetkililer = sicil.kisiler | selectattr('tur', 'equalto', 'YETKILI') | list %}
+{% set ortaklar = sicil.kisiler | selectattr('tur', 'equalto', 'ORTAK') | list %}
+{% set denetciler = sicil.kisiler | selectattr('tur', 'equalto', 'DENETCI') | list %}
+<h3>Yetkilileri</h3>
+{% if yetkililer %}
+<table>
+  <tr><th>T.C. Kimlik / Pasaport / Vergi No</th><th>Adı Soyadı / Unvanı</th><th>Görevi</th><th>Temsil şekli</th><th>Yetki başlangıç</th><th>Yetki süresi</th><th>Müşterekler</th></tr>
+  {% for y in yetkililer %}
+  <tr><td>{{ y.kimlik_maskeli }}</td><td>{{ y.ad_unvan }}</td><td>{{ y.gorev }}</td><td>{{ y.temsil_sekli }}</td><td>{{ y.yetki_baslangic.strftime('%d.%m.%Y') if y.yetki_baslangic else '' }}</td><td>{{ y.yetki_suresi }}</td><td>{{ y.musterek or '-' }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">Yetkili bilgisi yok.</p>{% endif %}
+{% if ortaklar %}
+<h3>Ortakları</h3>
+<table>
+  <tr><th>Kimlik</th><th>Adı Soyadı / Unvanı</th><th>Pay</th></tr>
+  {% for o in ortaklar %}<tr><td>{{ o.kimlik_maskeli }}</td><td>{{ o.ad_unvan }}</td><td>{{ o.pay }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+{% if denetciler %}
+<h3>Denetçileri</h3>
+<table>
+  <tr><th>MERSİS / Kimlik</th><th>Adı Soyadı / Unvanı</th><th>Faaliyet dönemi</th></tr>
+  {% for d in denetciler %}<tr><td>{{ d.kimlik_maskeli }}</td><td>{{ d.ad_unvan }}</td><td>{{ d.yetki_baslangic.strftime('%d.%m.%Y') if d.yetki_baslangic else '' }} {{ d.yetki_suresi }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+{% else %}
+<p class="muted">Sicil kaydı henüz sorgulanmadı.</p>
+{% endif %}
+{% endif %}
 {% endblock %}

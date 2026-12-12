@@ -117,6 +117,18 @@ def main(argv: list[str] | None = None) -> int:
     ak_onar.add_argument("--kuru", action="store_true", help="Yalnız sayar, yazmaz")
     ak_ozet = aktarim_sub.add_parser("ozet")
     ak_ozet.add_argument("--parti", required=True)
+    sicil = sub.add_parser("sicil")
+    sicil_sub = sicil.add_subparsers(dest="islem", required=True)
+    si_sorgu = sicil_sub.add_parser("sorgula")
+    si_sorgu.add_argument("--kart", default="KART04", choices=["KART01", "KART02", "KART03", "KART04"])
+    si_sorgu.add_argument("--azami", type=int, default=10)
+    si_sorgu.add_argument("--party-id", action="append", default=[])
+    si_sorgu.add_argument("--yenile-gun", type=int, default=None)
+    si_sorgu.add_argument("--bekle", type=float, default=None)
+    si_sorgu.add_argument("--kaynak", default=None, choices=["TOBB", "APIVOM"])
+    sicil_sub.add_parser("ozet")
+    sicil_sub.add_parser("ayar")
+    sicil_sub.add_parser("bakiye")
     nexus = sub.add_parser("nexus")
     nexus_sub = nexus.add_subparsers(dest="islem", required=True)
     baslik = nexus_sub.add_parser("basliklar")
@@ -212,6 +224,8 @@ def main(argv: list[str] | None = None) -> int:
         return _nexus(args)
     if args.komut == "aktarim":
         return _aktarim(args)
+    if args.komut == "sicil":
+        return _sicil(args)
     return 2
 
 
@@ -246,6 +260,63 @@ def _aktarim(args) -> int:
         else:
             seti = session.execute(text("SELECT veri_seti FROM aktarim_parti WHERE id = :p"), {"p": args.parti}).scalar()
             sonuc = aktarim.ozet_getir(session, args.parti) if seti in (None, "is_ortagi") else aktarim.kod_ozet(session, args.parti)
+    except MdormError as exc:
+        session.rollback()
+        print(exc.mesaj)
+        return 2
+    finally:
+        session.close()
+    print(json.dumps(sonuc, ensure_ascii=False))
+    return 0
+
+
+def _sicil(args) -> int:
+    """Çıktıya yalnız sayılar yazılır; unvan, numara ve kişi yazılmaz."""
+    import json
+    from datetime import datetime, timezone
+
+    from sqlalchemy import text
+
+    from mdorm import sicil
+    from mdorm.errors import MdormError
+    from mdorm.security import Principal
+
+    _settings, session = _session()
+    actor = Principal("yerel-komut", "POZ-BT-01", "yerel-komut", ("BT_YONETICISI",), (), ())
+    try:
+        if args.islem == "sorgula":
+            sonuc = sicil.toplu_sorgu(session, actor, datetime.now(timezone.utc), kart=args.kart, azami=args.azami,
+                                      party_ids=args.party_id or None, yenile_gun=args.yenile_gun, bekle=args.bekle,
+                                      kaynak=args.kaynak)
+        elif args.islem == "ayar":
+            from mdorm import tobb
+
+            sonuc = tobb.ayar_oku().acik()
+        elif args.islem == "bakiye":
+            from mdorm import tobb
+
+            ayar = tobb.ayar_oku()
+            if not (ayar.etkin and ayar.hazir()):
+                sonuc = {"durum": "KAPALI" if not ayar.etkin else "ANAHTAR_YOK"}
+            else:
+                tasima = tobb.HttpTasima()
+                try:
+                    sonuc = tobb.bakiye(ayar, tasima)
+                finally:
+                    tasima.close()
+        else:
+            r = session.execute(text(
+                """
+                SELECT (SELECT count(*) FROM party WHERE party_type = 'TUZEL' AND status = 'AKTIF') AS tuzel,
+                       (SELECT count(DISTINCT party_id) FROM party_sicil) AS sicilli,
+                       (SELECT count(*) FROM party_sicil) AS sorgu,
+                       (SELECT count(*) FROM party_sicil WHERE bulunamadi) AS bulunamadi,
+                       (SELECT count(*) FROM party_sicil_kisi WHERE tur = 'YETKILI') AS yetkili,
+                       (SELECT count(*) FROM party_sicil_kisi WHERE tur = 'ORTAK') AS ortak,
+                       (SELECT coalesce(sum(harcanan), 0) FROM sicil_butce_gun WHERE kaynak = 'TOBB') AS harcanan_tl,
+                       (SELECT coalesce(sum(spent_usd), 0) FROM apivom_budget_day) AS harcanan_usd
+                """)).mappings().one()
+            sonuc = {k: str(v) for k, v in r.items()}
     except MdormError as exc:
         session.rollback()
         print(exc.mesaj)

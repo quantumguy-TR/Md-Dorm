@@ -1,6 +1,6 @@
 [project]
 name = "mdorm"
-version = "0.1.153.dev0"
+version = "0.1.154.dev0"
 description = "MDORM anaveri ve kural motoru — sentetik DEV dilimi"
 requires-python = ">=3.12"
 dependencies = [

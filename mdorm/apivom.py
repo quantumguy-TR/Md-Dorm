@@ -406,7 +406,9 @@ def query_card(
     golden: dict | None = None,
     kart_kodu: str | None = None,
     gate_budget: bool = True,
+    ham_dondur: bool = False,
 ) -> dict:
+    """ham_dondur: yanıtın açık gövdesi `ham_govde` anahtarıyla döner (yalnız sicil kaydı için; kanıta yazılmaz)."""
     card = kart_kodu or card_for(purpose, settings)
     if not settings.enabled:
         return _closed("KAPALI", card=card, purpose=purpose)
@@ -505,6 +507,7 @@ def query_card(
             "force": use_force,
             "resmi_kanit": False,
             "altin_degisti": False,
+            **({"ham_govde": payload} if ham_dondur else {}),
         },
     )
 
