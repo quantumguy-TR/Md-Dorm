@@ -1100,7 +1100,7 @@ def aktarim_uretim_sayfa(request: Request, say: str = ""):
 
 
 @router.post("/aktarim/uretim/terfi")
-def aktarim_uretim_terfi(request: Request, firma: str = Form(...), csrf: str = Form(...), sektor: str = Form("")):
+def aktarim_uretim_terfi(request: Request, firma: str = Form(...), csrf: str = Form(...), sektor: str = Form(""), recete: str = Form("")):
     principal = _principal(request)
     if principal is None:
         return RedirectResponse("/giris", status_code=303)
@@ -1108,7 +1108,7 @@ def aktarim_uretim_terfi(request: Request, firma: str = Form(...), csrf: str = F
     from mdorm import uretim_terfi
 
     with _session(request) as session:
-        uretim_terfi.terfi(session, principal, firma, utcnow(), sektor=sektor.strip(), azami=5000)
+        uretim_terfi.terfi(session, principal, firma, utcnow(), sektor=sektor.strip(), azami=5000, recete=recete == "1")
         session.commit()
     return RedirectResponse("/aktarim/uretim", status_code=303)
 
