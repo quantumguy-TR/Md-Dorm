@@ -362,10 +362,11 @@ def _sabit_kiymet(session: Session, principal: Principal, firma: str, now: datet
 
 
 def terfi(session: Session, principal: Principal, firma_no: str, now: datetime, *, sektor: str = "", kuru: bool = False,
-          azami: int | None = None, yetki_denetle: bool = True) -> dict:
+          azami: int | None = None, yetki_denetle: bool = True, recete: bool = True) -> dict:
     """Bir firmanın üretim verisini asıl kayda geçirir: malzeme, ürün ağacı, rota, sabit kıymet.
     kuru=True sayar, hiçbir şey yazmaz. azami yalnız malzeme adedini sınırlar; malzeme bitmeden
-    ürün ağacına geçilmez."""
+    ürün ağacına geçilmez. recete=False ürün ağaçlarını ara tabloda bırakır (satır türü teyidi
+    beklenirken malzeme, rota ve sabit kıymet geçebilsin diye)."""
     from mdorm.aktarim import _kodlar, _yetki
 
     if yetki_denetle:
@@ -388,7 +389,8 @@ def terfi(session: Session, principal: Principal, firma_no: str, now: datetime, 
         with session.begin_nested():
             sonuc["malzeme"] = _malzeme(session, principal, firma_no, sektor, now, yukleyen, azami)
             if sonuc["malzeme"]["kalan"] == 0:
-                sonuc["urun_agaci"] = _urun_agaci(session, principal, firma_no, now, yukleyen)
+                if recete:
+                    sonuc["urun_agaci"] = _urun_agaci(session, principal, firma_no, now, yukleyen)
                 sonuc["rota"] = _rota(session, principal, firma_no, now, yukleyen)
                 sonuc["sabit_kiymet"] = _sabit_kiymet(session, principal, firma_no, now, yukleyen)
             if kuru:

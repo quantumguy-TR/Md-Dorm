@@ -347,8 +347,13 @@ def test_uretim_terfi_tekil_kayit_firma_bagi(client, tmp_path):
         assert kuru["yazildi"] is False and kuru["malzeme"]["acilan"] == 4
         assert session.execute(text("SELECT count(*) FROM product WHERE code LIKE 'T-%'")).scalar() == 0
         assert session.execute(text("SELECT count(*) FROM aktarim_kod WHERE durum = 'TERFI'")).scalar() == 0
+        s0 = uretim_terfi.terfi(session, ONAYCI, f, NOW, recete=False)     # reçeteler bekletilir
+        session.commit()
+        assert "urun_agaci" not in s0 and s0["malzeme"]["acilan"] == 4 and s0["rota"]["acilan"] == 1
+        assert session.execute(text("SELECT count(*) FROM bom_header WHERE product_code LIKE 'T-%'")).scalar() == 0
         s1 = uretim_terfi.terfi(session, ONAYCI, f, NOW)
         session.commit()
+        s1["malzeme"], s1["rota"], s1["sabit_kiymet"] = s0["malzeme"], s0["rota"], s0["sabit_kiymet"]
         assert s1["malzeme"] == {"acilan": 4, "baglanan": 0, "birlestirme_adayi": 2, "kod_cakismasi": 0, "sabit_kiymet_karti": 1, "sorunlu_kalan": 1, "kalan": 0}
         assert s1["urun_agaci"] == {"acilan": 1, "satir": 1, "ana_urun_gecmedi": 0, "bileseni_eksik": 1, "girdisiz": 1, "sorunlu_kalan": 0, "turu_teyit_bekleyen_satir": 1}
         assert s1["rota"] == {"acilan": 1, "operasyon": 2, "kod_cakismasi": 0, "operasyonsuz": 0, "sorunlu_kalan": 0}
