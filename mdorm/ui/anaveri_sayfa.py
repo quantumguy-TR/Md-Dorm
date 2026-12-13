@@ -233,8 +233,12 @@ def _uretim_aktarilan(session, principal):
 
     if not aktarim.gorur(principal):
         return None
+    from mdorm import uretim_terfi
+
     sayi = aktarim_uretim.sayilar(session)
-    return {oge: sayi.get(seti, {"toplam": 0, "temiz": 0}) for oge, seti in aktarim_uretim.OGE_SETI.items()}
+    gecen = uretim_terfi.sayilar(session)
+    tablo = {"Ürün Ağacı": "bom_header", "Malzeme Kartı": "product", "Rota": "routing_header", "Ürün Yaşam Döngüsü": "product", "Duran Varlıklar": "fixed_asset"}
+    return {oge: {**sayi.get(seti, {"toplam": 0, "temiz": 0}), "asil": gecen.get(tablo[oge], 0)} for oge, seti in aktarim_uretim.OGE_SETI.items()}
 
 
 def _alan_adlari() -> list[tuple[int, str]]:

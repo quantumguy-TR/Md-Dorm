@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Üretim verisi geçişi · MDORM{% endblock %}
+{% block body %}
+<h1>Üretim verisini asıl kayda geçir</h1>
+<p><a href="/aktarim">İş ortakları</a> · <a href="/aktarim/kodlar">Masraf merkezleri, özel kodlar ve üretim verisi</a> · <strong>Üretim verisini asıl kayda geçir</strong></p>
+<p class="muted">Malzeme grup genelinde tek kayıt olur; firmalardaki Logo kartları ona bağlanır. Aynı kod başka bir adla zaten varsa satır ara tabloda kalır ve karar bekler. Yalnız "aynı ad farklı kod" sorunu taşıyan satır geçer ve birleştirme adayı olarak işaretlenir. Sabit kıymet firma önekiyle yazılır. Asıl kayıt silinmez: geçiş geri alınmaz. Yükleyen kişi geçiremez.</p>
+{% if not firmalar %}<p>Yüklenmiş üretim verisi yok.</p>{% else %}
+<table>
+  <thead><tr><th>Firma</th><th>Bekleyen satır</th><th>Geçen satır</th><th>Malzeme</th><th>Ürün ağacı</th><th>Rota</th><th>Sabit kıymet</th><th></th></tr></thead>
+  <tbody>
+  {% for f in firmalar %}
+    <tr>
+      <td>{{ f.firma_no }}</td><td>{{ f.bekleyen }}</td><td>{{ f.gecen }}</td>
+      {% for t in ["product", "bom_header", "routing_header", "fixed_asset"] %}<td>{{ gecen.get(f.firma_no, {}).get(t, 0) }}</td>{% endfor %}
+      <td>
+        <a href="/aktarim/uretim?say={{ f.firma_no }}">Önce say</a>
+        <form method="post" action="/aktarim/uretim/terfi" style="display:inline">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <input type="hidden" name="firma" value="{{ f.firma_no }}">
+          <label>Sektör <input name="sektor" size="2" value="{{ varsayilan.get(f.firma_no, diger) }}"></label>
+          <button type="submit">Asıl kayda geçir</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="muted">Malzeme her basışta en çok 5.000 kart geçer; malzeme bitince ürün ağacı, rota ve sabit kıymet geçer.</p>
+{% endif %}
+{% if sayim %}
+<div class="card">
+  <p><strong>{{ sayim.firma }} için sayım (hiçbir şey yazılmadı)</strong></p>
+  {% set adlar = {"acilan": "Açılacak kayıt", "baglanan": "Var olan kayda bağlanacak", "birlestirme_adayi": "Birleştirme adayı olarak geçecek", "kod_cakismasi": "Kod çakışması (kalır)", "sabit_kiymet_karti": "Sabit kıymet kartı (malzeme sayılmaz)", "sorunlu_kalan": "Sorunlu (kalır)", "kalan": "Sonraki basışa kalan", "satir": "Bileşen satırı", "ana_urun_gecmedi": "Ana ürünü geçmemiş (kalır)", "bileseni_eksik": "Bileşeni eksik ya da sorunlu (kalır)", "girdisiz": "Girdi satırı yok (kalır)", "turu_teyit_bekleyen_satir": "Türü teyit bekleyen satır (alınmaz)", "operasyon": "Operasyon", "operasyonsuz": "Operasyonu yok (kalır)", "iptal_kayit": "İptal edilmiş kayıt (alınmaz)"} %}
+  {% for baslik, anahtar in [("Malzeme", "malzeme"), ("Ürün ağacı", "urun_agaci"), ("Rota", "rota"), ("Sabit kıymet", "sabit_kiymet")] %}
+  {% if sayim.get(anahtar) %}
+  <p><strong>{{ baslik }}:</strong> {% for k, v in sayim[anahtar].items() %}{{ adlar.get(k, k) }}: {{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -294,3 +294,93 @@ def test_uretim_yukle_denetle_duzelt(client, tmp_path):
         assert session.execute(text("SELECT durum FROM aktarim_kod WHERE id = :i"), {"i": bos}).scalar() == "TEMIZ"
         satir = session.execute(text("SELECT durum, sorunlar FROM aktarim_kod WHERE id = :i"), {"i": kartsiz}).one()
         assert satir.durum == "TEMIZ" and list(satir.sorunlar) == []
+
+
+def test_uretim_terfi_tekil_kayit_firma_bagi(client, tmp_path):
+    """13 Aralık 2026: malzeme grup genelinde tekil kayıt + firma bağı; ürün ağacı, rota, sabit kıymet asıl kayda geçer."""
+    from mdorm import aktarim_uretim, uretim_terfi
+    from tests.test_guvenlik_053 import _login
+    from tests.test_kapsam_054 import _user as _kapsamli
+
+    komut = Principal("yerel-komut", "POZ-BT-01", "yerel-komut", ("BT_YONETICISI",), (), ())
+
+    def yukle(session, ad, seti, metin):
+        yol = tmp_path / ad
+        yol.write_text(metin, encoding="utf-8")
+        return aktarim_uretim.yukle(session, komut, yol, seti, "logo", NOW)
+
+    with client.app.state.session_factory() as session:
+        firma, _sektor = _kapsam(session)
+        f, g = firma[0], firma[1]
+        yukle(session, "m_f.csv", "malzeme",
+              "firma_no;logicalref;kart_kodu;ad;kart_turu;aktif;son_hareket_tarihi\n"
+              f"{f};1;T-HAM;HAM TUZ;10;1;2026-11-01\n"
+              f"{f};2;T-RAF;RAFİNE TUZ;12;1;2026-11-01\n"
+              f"{f};3;T-RAF2;RAFİNE TUZ;12;0;2020-01-01\n"     # aynı ad farklı kod: geçer, birleştirme adayı, durduruldu
+              f"{f};4;T-PAS;PASİF AMA HAREKETLİ;10;0;2026-10-01\n"
+              f"{f};5;T-FORK;FORKLİFT KARTI;4;1;\n"             # sabit kıymet kartı: malzeme sayılmaz
+              f"{f};6;T-BOS;;10;1;\n")                           # ad boş: kalır
+        yukle(session, "m_g.csv", "malzeme",
+              "firma_no;logicalref;kart_kodu;ad;kart_turu;aktif;son_hareket_tarihi\n"
+              f"{g};7;T-HAM;HAM TUZ;10;1;\n"                     # aynı kod aynı ad: var olan kayda bağlanır
+              f"{g};8;T-RAF;BAŞKA BİR ŞEY;10;1;\n")              # aynı kod farklı ad: çakışma, kalır
+        yukle(session, "ua.csv", "urun_agaci",
+              "firma_no;recete_kodu;ad;ana_urun_kodu;revizyon;aktif\n"
+              f"{f};R-TAM;RAFİNE REÇETE;T-RAF;1;1\n{f};R-EKSIK;EKSİK REÇETE;T-RAF2;1;1\n{f};R-BOS;GİRDİSİZ;T-RAF;1;1\n")
+        yukle(session, "uas.csv", "urun_agaci_satir",
+              "firma_no;recete_kodu;revizyon;satir_no;satir_turu;bilesen_kodu;bilesen_adi;miktar\n"
+              f"{f};R-TAM;1;1;0;T-HAM;HAM TUZ;1,05\n{f};R-TAM;1;2;4;T-RAF;RAFİNE TUZ;1\n{f};R-TAM;1;3;1;T-HAM;HAM TUZ;1\n"
+              f"{f};R-EKSIK;1;1;0;T-BOS;;2\n{f};R-BOS;1;1;4;T-RAF;RAFİNE TUZ;1\n")
+        yukle(session, "rt.csv", "rota", f"firma_no;rota_kodu;ad;aktif\n{f};RT-T1;RAFİNASYON;1\n")
+        yukle(session, "rts.csv", "rota_satir", f"firma_no;rota_kodu;sira;operasyon_kodu;operasyon_adi\n{f};RT-T1;1;OP-10;YIKAMA\n{f};RT-T1;2;OP-20;KURUTMA\n")
+        yukle(session, "sk.csv", "sabit_kiymet",
+              "firma_no;kart_kodu;ad;kayit_kodu;kayit_adi;kayit_iptal\n"
+              f"{f};255.01;FORKLİFT;001;FORKLİFT 3 TON;0\n{f};255.01;FORKLİFT;002;İPTAL;1\n{f};255.02;KAYITSIZ KART;;;\n")
+        session.commit()
+        with pytest.raises(MdormError):
+            uretim_terfi.terfi(session, DAR, f, NOW)
+        komut_avb = Principal("yerel-komut", "POZ-ANAVERI-09", "yerel-komut", ("ANA_VERI_BIRIMI",), (), (), kapsam=(("tum", "tum"),))
+        with pytest.raises(MdormError):
+            uretim_terfi.terfi(session, komut_avb, f, NOW)      # yükleyen geçiremez
+        kuru = uretim_terfi.terfi(session, ONAYCI, f, NOW, kuru=True)
+        session.commit()
+        assert kuru["yazildi"] is False and kuru["malzeme"]["acilan"] == 4
+        assert session.execute(text("SELECT count(*) FROM product WHERE code LIKE 'T-%'")).scalar() == 0
+        assert session.execute(text("SELECT count(*) FROM aktarim_kod WHERE durum = 'TERFI'")).scalar() == 0
+        s1 = uretim_terfi.terfi(session, ONAYCI, f, NOW)
+        session.commit()
+        assert s1["malzeme"] == {"acilan": 4, "baglanan": 0, "birlestirme_adayi": 2, "kod_cakismasi": 0, "sabit_kiymet_karti": 1, "sorunlu_kalan": 1, "kalan": 0}
+        assert s1["urun_agaci"] == {"acilan": 1, "satir": 1, "ana_urun_gecmedi": 0, "bileseni_eksik": 1, "girdisiz": 1, "sorunlu_kalan": 0, "turu_teyit_bekleyen_satir": 1}
+        assert s1["rota"] == {"acilan": 1, "operasyon": 2, "kod_cakismasi": 0, "operasyonsuz": 0, "sorunlu_kalan": 0}
+        assert s1["sabit_kiymet"] == {"acilan": 2, "iptal_kayit": 1, "sorunlu_kalan": 0}
+        yasam = dict(session.execute(text("SELECT product_code, life_state FROM product_lifecycle WHERE product_code LIKE 'T-%'")).all())
+        assert yasam == {"T-HAM": "AKTIF", "T-RAF": "AKTIF", "T-RAF2": "DURDURULDU", "T-PAS": "AKTIF"}
+        bom = session.execute(text("SELECT h.product_code, h.version_no, l.component_code, l.quantity FROM bom_header h JOIN bom_line l ON l.header_id = h.id WHERE h.product_code = 'T-RAF'")).one()
+        assert (bom.product_code, bom.version_no, bom.component_code, str(bom.quantity)) == ("T-RAF", 1, "T-HAM", "1.0500")
+        assert session.execute(text("SELECT count(*) FROM routing_operation o JOIN routing_header h ON h.id = o.header_id WHERE h.code = 'RT-T1'")).scalar() == 2
+        assert sorted(session.execute(text("SELECT code FROM fixed_asset WHERE code LIKE :k"), {"k": f"{f}-255.%"}).scalars()) == [f"{f}-255.01/001", f"{f}-255.02"]
+        onay = session.execute(text("SELECT status, requested_by, approved_by, scope_firma FROM product WHERE code = 'T-HAM'")).one()
+        assert (onay.status, onay.requested_by, onay.approved_by, list(onay.scope_firma)) == ("ONAYLI", "yerel-komut", "onayci", [f])
+        tekrar = uretim_terfi.terfi(session, ONAYCI, f, NOW)       # ikinci basış bir şey açmaz
+        assert tekrar["malzeme"]["acilan"] == 0 and tekrar["urun_agaci"]["acilan"] == 0 and tekrar["sabit_kiymet"]["acilan"] == 0
+        s2 = uretim_terfi.terfi(session, ONAYCI, g, NOW)
+        session.commit()
+        assert s2["malzeme"]["baglanan"] == 1 and s2["malzeme"]["kod_cakismasi"] == 1 and s2["malzeme"]["acilan"] == 0
+        assert session.execute(text("SELECT count(*) FROM product WHERE code = 'T-HAM'")).scalar() == 1
+        assert sorted(session.execute(text("SELECT scope_firma FROM product WHERE code = 'T-HAM'")).scalar()) == sorted([f, g])
+        assert session.execute(text("SELECT count(*) FROM uretim_firma_bag WHERE tablo = 'product' AND logo_kod = 'T-HAM'")).scalar() == 2
+        cakisan = session.execute(text("SELECT durum, sorunlar FROM aktarim_kod WHERE firma_no = :g AND kod = 'T-RAF'"), {"g": g}).one()
+        assert cakisan.durum == "SORUNLU" and "KOD_CAKISMA" in cakisan.sorunlar
+        gecen = session.execute(text("SELECT id, parti_id FROM aktarim_kod WHERE firma_no = :f AND kod = 'T-HAM' AND veri_seti = 'malzeme'"), {"f": f}).one()
+        with pytest.raises(MdormError):
+            from mdorm import aktarim
+            aktarim.duzelt_kod(session, ONAYCI, gecen.id, {"ad": "DEĞİŞTİ"}, NOW)
+        session.rollback()
+    _kapsamli(client, "avb.terfi", "onaylayici", "tum", "tum")
+    avb = _login(client, "avb.terfi", "parola-kapsam-1")
+    sayfa = client.get(f"/aktarim/uretim?say={f}")
+    assert sayfa.status_code == 200 and "hiçbir şey yazılmadı" in sayfa.text
+    bas = client.post("/aktarim/uretim/terfi", data={"firma": f, "csrf": avb["csrf"], "sektor": ""}, follow_redirects=False)
+    assert bas.status_code == 303
+    alan = client.get("/anaveri/12")
+    assert alan.status_code == 200 and "Asıl kayda geçen" in alan.text
