@@ -2,8 +2,8 @@
 {% block title %}Aktarım kodları · MDORM{% endblock %}
 {% block body %}
 <h1>Toplu aktarım ve veri temizliği</h1>
-<p><a href="/aktarim">İş ortakları</a> · <strong>Masraf merkezleri, özel kodlar ve üretim verisi</strong></p>
-<p class="muted">Kaynak sistemlerden gelen masraf merkezi, özel kod ve üretim (malzeme kartı, ürün ağacı, rota, iş istasyonu, sabit kıymet) listeleri burada denetlenir ve düzeltilir. Asıl tablolara geçiş bu sürümde yoktur.</p>
+<p><a href="/aktarim">İş ortakları</a> · <strong>Masraf merkezleri, özel kodlar ve üretim verisi</strong> · <a href="/aktarim/uretim">Üretim verisini asıl kayda geçir</a></p>
+<p class="muted">Kaynak sistemlerden gelen masraf merkezi, özel kod ve üretim (malzeme kartı, ürün ağacı, rota, iş istasyonu, sabit kıymet) listeleri burada denetlenir ve düzeltilir. Masraf merkezi ve özel kod için asıl tablolara geçiş bu sürümde yoktur; üretim verisi firma firma asıl kayda geçirilir.</p>
 {% if not partiler %}
 <p>Henüz yüklenmiş dosya yok.</p>
 {% else %}
@@ -18,7 +18,7 @@
 {% if ozet %}
 <div class="card">
   <p><strong>Durum:</strong>
-    {% for ad, etiket in [("SORUNLU", "Sorunlu"), ("TEMIZ", "Temiz"), ("ATLANDI", "Atlandı")] %}
+    {% for ad, etiket in [("SORUNLU", "Sorunlu"), ("TEMIZ", "Temiz"), ("TERFI", "Asıl kayda geçti"), ("ATLANDI", "Atlandı")] %}
     <a href="/aktarim/kodlar?parti={{ parti }}&durum={{ ad }}">{{ etiket }}: {{ ozet.durum.get(ad, 0) }}</a>{% if not loop.last %} · {% endif %}
     {% endfor %}
   </p>

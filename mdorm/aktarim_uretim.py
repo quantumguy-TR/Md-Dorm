@@ -39,6 +39,7 @@ URETIM_SORUNLARI = {
     "BILESEN_KARTSIZ": "Bileşenin aynı firmada malzeme kartı yok",
     "ANA_URUN_KARTSIZ": "Ürün ağacının ana ürününün aynı firmada malzeme kartı yok",
     "ANA_URUN_BOS": "Ürün ağacının ana ürünü boş",
+    "KOD_CAKISMA": "Aynı kod asıl kayıtta başka bir adla var; hangisinin geçerli olduğuna karar verilmeli",
 }
 # Ana veri > Üretim ekranındaki öğe -> ara tablodaki veri seti
 OGE_SETI = {
@@ -117,14 +118,14 @@ def _capraz(session: Session, parti: str, veri_seti: str) -> None:
     yükleme sırası malzeme, ürün ağacı, ürün ağacı satırı, rota, rota satırıdır."""
     for kod in _CAPRAZ_KODLARI:
         session.execute(
-            text("UPDATE aktarim_kod SET sorunlar = array_remove(sorunlar, :k) WHERE parti_id = :p AND durum <> 'ATLANDI' AND :k = ANY (sorunlar)"),
+            text("UPDATE aktarim_kod SET sorunlar = array_remove(sorunlar, :k) WHERE parti_id = :p AND durum NOT IN ('ATLANDI', 'TERFI') AND :k = ANY (sorunlar)"),
             {"k": kod, "p": parti},
         )
     kurallar = {
-        "KOD_TEKRAR": "(firma_no, ust_kod, tur, kod) IN (SELECT firma_no, ust_kod, tur, kod FROM aktarim_kod WHERE parti_id = :p AND durum <> 'ATLANDI' AND kod <> '' GROUP BY 1, 2, 3, 4 HAVING count(*) > 1)",
+        "KOD_TEKRAR": "(firma_no, ust_kod, tur, kod) IN (SELECT firma_no, ust_kod, tur, kod FROM aktarim_kod WHERE parti_id = :p AND durum NOT IN ('ATLANDI', 'TERFI') AND kod <> '' GROUP BY 1, 2, 3, 4 HAVING count(*) > 1)",
     }
     if veri_seti in ("malzeme", "is_istasyonu"):
-        kurallar["AD_COK_KOD"] = "(firma_no, ad_norm) IN (SELECT firma_no, ad_norm FROM aktarim_kod WHERE parti_id = :p AND durum <> 'ATLANDI' AND ad_norm <> '' GROUP BY 1, 2 HAVING count(DISTINCT kod) > 1)"
+        kurallar["AD_COK_KOD"] = "(firma_no, ad_norm) IN (SELECT firma_no, ad_norm FROM aktarim_kod WHERE parti_id = :p AND durum NOT IN ('ATLANDI', 'TERFI') AND ad_norm <> '' GROUP BY 1, 2 HAVING count(DISTINCT kod) > 1)"
     kartli = "EXISTS (SELECT 1 FROM aktarim_kod m WHERE m.veri_seti = 'malzeme' AND m.durum <> 'ATLANDI' AND m.firma_no = aktarim_kod.firma_no AND m.kod = aktarim_kod.{sutun})"
     if veri_seti == "urun_agaci" and _var(session, "malzeme"):
         kurallar["ANA_URUN_KARTSIZ"] = "ust_kod <> '' AND NOT " + kartli.format(sutun="ust_kod")
@@ -137,10 +138,10 @@ def _capraz(session: Session, parti: str, veri_seti: str) -> None:
         kurallar["UST_YOK"] = "NOT EXISTS (SELECT 1 FROM aktarim_kod u WHERE u.veri_seti = 'rota' AND u.durum <> 'ATLANDI' AND u.firma_no = aktarim_kod.firma_no AND u.kod = aktarim_kod.ust_kod)"
     for kod, kosul in kurallar.items():
         session.execute(
-            text(f"UPDATE aktarim_kod SET sorunlar = array_append(sorunlar, '{kod}') WHERE parti_id = :p AND durum <> 'ATLANDI' AND {kosul}"), {"p": parti}
+            text(f"UPDATE aktarim_kod SET sorunlar = array_append(sorunlar, '{kod}') WHERE parti_id = :p AND durum NOT IN ('ATLANDI', 'TERFI') AND {kosul}"), {"p": parti}
         )
     session.execute(
-        text("UPDATE aktarim_kod SET durum = CASE WHEN cardinality(sorunlar) = 0 THEN 'TEMIZ' ELSE 'SORUNLU' END WHERE parti_id = :p AND durum <> 'ATLANDI'"),
+        text("UPDATE aktarim_kod SET durum = CASE WHEN cardinality(sorunlar) = 0 THEN 'TEMIZ' ELSE 'SORUNLU' END WHERE parti_id = :p AND durum NOT IN ('ATLANDI', 'TERFI')"),
         {"p": parti},
     )
 
@@ -208,6 +209,8 @@ def duzelt(session: Session, principal: Principal, row, degisim: dict, now: date
     from mdorm.aktarim import _kodlar
 
     veri_seti = row["veri_seti"]
+    if row["durum"] == "TERFI":
+        raise MdormError("TERFI_EDILDI", "Asıl kayda geçmiş satır ara tabloda düzeltilmez.", 409)
     alan = {"kod": row["kod"], "ad": row["ad"], "firma_no": row["firma_no"], "ust_kod": row["ust_kod"], "miktar": (row["ham"] or {}).get("miktar", "")}
     degisen = []
     for k in ("kod", "ad", "firma_no"):

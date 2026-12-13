@@ -118,6 +118,9 @@ def main(argv: list[str] | None = None) -> int:
     ak_uretim.add_argument("--kaynak", required=True)
     ak_uretim.add_argument("--veri-seti", required=True, choices=["malzeme", "urun_agaci", "urun_agaci_satir", "rota", "rota_satir", "is_istasyonu", "sabit_kiymet"])
     ak_uretim.add_argument("--firma", default="")
+    ak_say = aktarim_sub.add_parser("uretim-terfi-say", help="Asıl kayda geçişi sayar, yazmaz; geçiş ekrandan yapılır")
+    ak_say.add_argument("--firma", required=True)
+    ak_say.add_argument("--sektor", default="")
     ak_onar = aktarim_sub.add_parser("kapsam-onar")
     ak_onar.add_argument("--kuru", action="store_true", help="Yalnız sayar, yazmaz")
     ak_ozet = aktarim_sub.add_parser("ozet")
@@ -268,6 +271,11 @@ def _aktarim(args) -> int:
 
             sonuc = aktarim_uretim.yukle(session, actor, Path(args.dosya), args.veri_seti, args.kaynak, datetime.now(timezone.utc), firma_no=args.firma)
             session.commit()
+        elif args.islem == "uretim-terfi-say":
+            from mdorm import uretim_terfi
+
+            sonuc = uretim_terfi.terfi(session, actor, args.firma, datetime.now(timezone.utc), sektor=args.sektor, kuru=True, yetki_denetle=False)
+            session.rollback()
         elif args.islem == "kapsam-onar":
             sonuc = aktarim.kapsam_onar(session, actor, datetime.now(timezone.utc))
             if args.kuru:

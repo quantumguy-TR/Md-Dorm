@@ -1056,10 +1056,11 @@ def aktarim_kod_sayfa(request: Request, parti: str = "", sorun: str = "", durum:
         return RedirectResponse("/giris", status_code=303)
     if not _aktarim_yetki(principal):
         return templates.TemplateResponse(request, "hata.html", _ctx(request, kod="YETKI", mesaj="Aktarım satırlarını tüm kapsamlı ana veri birimi görür ve düzeltir."), status_code=403)
-    from mdorm import aktarim, aktarim_uretim
+    from mdorm import aktarim, aktarim_uretim, uretim_terfi
 
     sayfa = max(1, sayfa)
     with _session(request) as session:
+        uretim_firmalar = uretim_terfi.firmalar(session)
         partiler = [dict(r) for r in session.execute(text("SELECT id, veri_seti, kaynak, dosya, satir_sayisi, olusturma FROM aktarim_parti WHERE veri_seti <> 'is_ortagi' ORDER BY olusturma DESC LIMIT 300")).mappings().all()]
         if not parti and partiler:
             parti = partiler[0]["id"]
@@ -1074,7 +1075,42 @@ def aktarim_kod_sayfa(request: Request, parti: str = "", sorun: str = "", durum:
     return templates.TemplateResponse(request, "aktarim_kod.html", _ctx(
         request, partiler=partiler, parti=parti, ozet=ozet, satirlar=satirlar, sorun=sorun, durum=durum, sayfa=sayfa,
         sorun_ad={**aktarim.KOD_SORUNLARI, **aktarim_uretim.URETIM_SORUNLARI},
-        set_ad={**aktarim.KOD_SETLERI, **aktarim_uretim.URETIM_SETLERI}, csrf=principal.csrf))
+        set_ad={**aktarim.KOD_SETLERI, **aktarim_uretim.URETIM_SETLERI}, csrf=principal.csrf, uretim_firmalar=uretim_firmalar))
+
+
+@router.get("/aktarim/uretim", response_class=HTMLResponse)
+def aktarim_uretim_sayfa(request: Request, say: str = ""):
+    """Üretim verisinin asıl kayda geçişi: firma başına durum, isteğe bağlı sayım (yazmaz)."""
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    if not _aktarim_yetki(principal):
+        return templates.TemplateResponse(request, "hata.html", _ctx(request, kod="YETKI", mesaj="Aktarım satırlarını tüm kapsamlı ana veri birimi görür ve düzeltir."), status_code=403)
+    from mdorm import uretim_terfi
+
+    with _session(request) as session:
+        firmalar = uretim_terfi.firmalar(session)
+        gecen = {}
+        for firma, tablo, adet in session.execute(text("SELECT firma_no, tablo, count(DISTINCT hedef_id) FROM uretim_firma_bag GROUP BY 1, 2")).all():
+            gecen.setdefault(firma, {})[tablo] = adet
+        sayim = uretim_terfi.terfi(session, principal, say, utcnow(), kuru=True) if say else None
+        session.rollback()
+    return templates.TemplateResponse(request, "aktarim_uretim.html", _ctx(
+        request, firmalar=firmalar, gecen=gecen, sayim=sayim, varsayilan=uretim_terfi.SEKTOR_VARSAYILAN, diger=uretim_terfi.SEKTOR_DIGER, csrf=principal.csrf))
+
+
+@router.post("/aktarim/uretim/terfi")
+def aktarim_uretim_terfi(request: Request, firma: str = Form(...), csrf: str = Form(...), sektor: str = Form("")):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    _form_csrf(principal, csrf)
+    from mdorm import uretim_terfi
+
+    with _session(request) as session:
+        uretim_terfi.terfi(session, principal, firma, utcnow(), sektor=sektor.strip(), azami=5000)
+        session.commit()
+    return RedirectResponse("/aktarim/uretim", status_code=303)
 
 
 @router.post("/aktarim/kodlar/duzelt")
