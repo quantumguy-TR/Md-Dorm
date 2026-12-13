@@ -143,6 +143,10 @@ def main(argv: list[str] | None = None) -> int:
     ri_hesap.add_argument("--azami", type=int, default=1000)
     ri_hesap.add_argument("--party-id", action="append", default=[])
     risk_sub.add_parser("ozet")
+    olcum_p = sub.add_parser("olcum")
+    olcum_sub = olcum_p.add_subparsers(dest="islem", required=True)
+    ol_esleme = olcum_sub.add_parser("esleme")
+    ol_esleme.add_argument("--azami", type=int, default=5000)
     nexus = sub.add_parser("nexus")
     nexus_sub = nexus.add_subparsers(dest="islem", required=True)
     baslik = nexus_sub.add_parser("basliklar")
@@ -242,6 +246,17 @@ def main(argv: list[str] | None = None) -> int:
         return _sicil(args)
     if args.komut == "risk":
         return _risk(args)
+    if args.komut == "olcum":
+        import json
+
+        from mdorm import esleme_olcum
+
+        _settings, session = _session()
+        try:
+            print(json.dumps(esleme_olcum.olc(session, azami=args.azami), ensure_ascii=False))
+        finally:
+            session.close()
+        return 0
     return 2
 
 
