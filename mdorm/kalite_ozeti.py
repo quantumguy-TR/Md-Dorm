@@ -83,13 +83,16 @@ SET_ADI = {"is_ortagi": "İş ortağı", **KOD_SETLERI, **URETIM_SETLERI, **FINA
 SET_ALANI = {"is_ortagi": "İş ortağı", "masraf_merkezi": "Yönetim", "ozel_kod": "Yönetim", **{k: "Üretim" for k in URETIM_SETLERI}, **{k: "Finans" for k in FINANS_SETLERI}}
 _SET_SIRASI = list(SET_ADI)
 
+# (anahtar, ad, gereken tablo, sayım sorgusu). Sorgular sabittir; dışarıdan değer almaz.
 _ASIL = (
-    ("party", "İş ortağı (tekil kayıt)"),
-    ("party_logo_link", "İş ortağı firma bağı"),
-    ("product", "Malzeme / ürün"),
-    ("bom_header", "Ürün ağacı"),
-    ("routing_header", "Rota"),
-    ("fixed_asset", "Sabit kıymet"),
+    ("party", "İş ortağı (tekil kayıt)", "party", "SELECT count(*) FROM party"),
+    ("party_company_link", "İş ortağı firma bağı", "party_company_link", "SELECT count(*) FROM party_company_link"),
+    ("product", "Malzeme / ürün", "product", "SELECT count(*) FROM product"),
+    ("bom_header_guncel", "Ürün ağacı (güncel sürüm)", "uretim_firma_bag",
+     "SELECT count(DISTINCT hedef_id) FROM uretim_firma_bag WHERE tablo = 'bom_header'"),
+    ("bom_header", "Ürün ağacı (eski sürümler dahil)", "bom_header", "SELECT count(*) FROM bom_header"),
+    ("routing_header", "Rota", "routing_header", "SELECT count(*) FROM routing_header"),
+    ("fixed_asset", "Sabit kıymet", "fixed_asset", "SELECT count(*) FROM fixed_asset"),
 )
 
 _ONBELLEK_SN = 60.0
@@ -99,15 +102,14 @@ _onbellek: dict[str, tuple[float, dict]] = {}
 router = APIRouter(tags=["kalite"])
 
 
-def _puan(sayac: dict[str, int], satir: int, denetimler: tuple[str, ...]) -> dict:
-    """sayac: boyut -> o boyutta en az bir sorunu olan satır sayısı."""
-    olculen = {SORUN_BOYUTU[k] for k in denetimler if k in SORUN_BOYUTU}
+def _puan(sayac: dict[str, int], payda: dict[str, int]) -> dict:
+    """sayac: boyut -> o boyutta en az bir sorunu olan satır sayısı.
+    payda: boyut -> o boyutun ölçüldüğü satır sayısı. Boyut yalnız ölçüldüğü satırlara bölünür:
+    güncellik yalnız finans verisinde ölçülürken bütün satırlara bölünürse olduğundan iyi görünür."""
     boyut: dict[str, float | None] = {}
     for ad in BOYUTLAR:
-        if ad not in olculen or satir <= 0:
-            boyut[ad] = None
-        else:
-            boyut[ad] = round(100.0 * (satir - sayac.get(ad, 0)) / satir, 2)
+        olculen = payda.get(ad, 0)
+        boyut[ad] = round(100.0 * (olculen - sayac.get(ad, 0)) / olculen, 2) if olculen > 0 else None
     if all(v is None for v in boyut.values()):
         return {"boyutlar": boyut, "skor": None, "bant": None, "olculmeyen": list(BOYUTLAR)}
     sonuc = quality_score(boyut, AGIRLIK, ESIK)
@@ -119,13 +121,14 @@ class _Toplam:
         self.durum = {"TEMIZ": 0, "SORUNLU": 0, "TERFI": 0, "ATLANDI": 0}
         self.boyut: dict[str, int] = {}
         self.sorun: dict[str, int] = {}
-        self.denetim: set[str] = set()
+        self.payda: dict[str, int] = {}
 
     def ekle(self, durum: str, sorunlar: list[str], adet: int, denetimler: tuple[str, ...]) -> None:
         self.durum[durum] = self.durum.get(durum, 0) + adet
         if durum == "ATLANDI":
             return
-        self.denetim.update(denetimler)
+        for ad in {SORUN_BOYUTU[k] for k in denetimler if k in SORUN_BOYUTU}:
+            self.payda[ad] = self.payda.get(ad, 0) + adet
         for kod in sorunlar:
             self.sorun[kod] = self.sorun.get(kod, 0) + adet
         for ad in {SORUN_BOYUTU[k] for k in sorunlar if k in SORUN_BOYUTU}:
@@ -140,7 +143,7 @@ class _Toplam:
                 "terfi": self.durum["TERFI"], "atlandi": self.durum["ATLANDI"]}
 
     def ozet(self) -> dict:
-        return {**self.sayilar(), **_puan(self.boyut, self.satir, tuple(self.denetim))}
+        return {**self.sayilar(), **_puan(self.boyut, self.payda)}
 
 
 def _var(session: Session, tablo: str) -> bool:
@@ -191,14 +194,15 @@ def hesapla(session: Session, now: datetime | None = None) -> dict:
         })
 
     asil = []
-    for tablo, ad in _ASIL:
+    for anahtar, ad, tablo, sorgu in _ASIL:
         if _var(session, tablo):
-            asil.append({"tablo": tablo, "ad": ad, "sayi": int(session.execute(text(f"SELECT count(*) FROM {tablo}")).scalar() or 0)})  # noqa: S608 (sabit ad)
+            asil.append({"tablo": anahtar, "ad": ad, "sayi": int(session.execute(text(sorgu)).scalar() or 0)})
 
     notlar = [
         "Ölçüm, Logo'dan MD-DORM'a yüklenmiş satırlar üzerindedir; yüklenmemiş veri puanda yoktur.",
         "Doğruluk (dış kaynakla karşılaştırma) hiçbir veri setinde ölçülmüyor. Güncellik yalnız finans verisinde ölçülüyor. Ölçülmeyen boyut puana katılmaz.",
         "Asıl kayda geçen satırlar temiz sayılır. Atlanan satırlar puana katılmaz.",
+        "Genel satırda her boyut yalnız o boyutun ölçüldüğü veri setlerinin satırlarına bölünür.",
     ]
     if tanimsiz:
         notlar.append("Kalite boyutuna bağlanmamış sorun türleri var: " + ", ".join(sorted(tanimsiz)) + ".")
