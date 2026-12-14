@@ -23,13 +23,14 @@ from mdorm.api_belge import router as belge_router
 from mdorm.api_draft import router as draft_router
 from mdorm.api_extra import router as extra_router
 from mdorm.api_katalog import router as katalog_router
-from mdorm.clm_gate import ClmDogrulayiciGate, ClmServiceGate, DailyCap, RateGate
+from mdorm.clm_gate import ClmDogrulayiciGate, ClmServiceGate, DailyCap, NexusOkuyucuGate, RateGate
 from mdorm.altin_aday import router as altin_router
 from mdorm.ilerleme_api import router as ilerleme_router
 from mdorm.clm_taraf import router as clm_router
+from mdorm.kalite_ozeti import router as kalite_router
 from mdorm.config import Settings, get_settings
 from mdorm.db import assert_runtime_db, make_engine, make_session_factory
-from mdorm.clm_gate import clm_path_allowed
+from mdorm.clm_gate import clm_path_allowed, nexus_okuyucu_yolu
 from mdorm.api import identify
 from mdorm.errors import ConfigError, MdormError
 from mdorm.security import TokenService
@@ -67,6 +68,15 @@ def _clm_blocked(request: Request):
     token = _bearer_or_cookie(request)
     if not token:
         return None
+    nexus = getattr(request.app.state, "nexus_okuyucu", None)
+    if nexus is not None and nexus.match(token) is not None:
+        if nexus_okuyucu_yolu(request.method, request.url.path):
+            return None
+        response = JSONResponse(
+            {"kod": "YETKI", "mesaj": "Nexus okuyucu belirteci yalnız kalite özetini okur.", "ayrintilar": {}},
+            status_code=403,
+        )
+        return apply_security_headers(response, request)
     matched = request.app.state.clm_service.match(token)
     if matched is None:
         gate = getattr(request.app.state, "clm_dogrulayici", None)
@@ -271,6 +281,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if app.state.clm_service.same_secret(app.state.clm_dogrulayici):
         engine.dispose()
         raise ConfigError("CLM okuyucu ve doğrulayıcı aynı belirteci kullanamaz.")
+    app.state.nexus_okuyucu = NexusOkuyucuGate(settings)
+    if app.state.nexus_okuyucu.same_secret(app.state.clm_service) or app.state.nexus_okuyucu.same_secret(app.state.clm_dogrulayici):
+        engine.dispose()
+        raise ConfigError("Nexus okuyucu belirteci CLM belirteçleriyle aynı olamaz.")
+    app.state.nexus_okuyucu_rate = RateGate(settings.nexus_okuyucu_rate_per_minute)
     app.state.clm_rate = RateGate(settings.clm_rate_per_minute)
     app.state.yazma_rate = RateGate(settings.clm_rate_per_minute)
     app.state.clm_dogrula_rate = RateGate(settings.clm_dogrulayici_rate_per_minute)
@@ -280,6 +295,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(hesap_router)
     app.include_router(anaveri_router)
     app.include_router(clm_router)
+    app.include_router(kalite_router)
     app.include_router(altin_router)
     app.include_router(ilerleme_router)
     app.include_router(extra_router)
