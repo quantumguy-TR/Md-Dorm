@@ -2,16 +2,37 @@
 {% block title %}Sözleşmeler{% endblock %}
 {% block body %}
 <section class="card">
-  <h1>Sözleşme kartları</h1>
-  <p>PDF alımı ve madde önerisi taslaktır. Alanlar kendiliğinden kesinleşmez. CLM ürünü seçilmedi.</p>
+  <h1>Sözleşmeler</h1>
+  <p>Sözleşmelerin asıl kaydı BP-CLM'dedir; MD-DORM bu kayıtları salt okunur gösterir. Düzenleme, taraf rolleri ve belge BP-CLM ekranındadır.</p>
+  {% if clm_hata %}
+  <p class="chip warn">BP-CLM bağlantısı: {{ clm_hata }}</p>
+  {% elif clm %}
+  <p class="muted">Toplam {{ clm.ozet.toplam }} sözleşme · görünen {{ clm.ozet.gorunen }} · tarafı MD-DORM'a bağlı {{ clm.ozet.bagli_sozlesme }} · rolü teyit bekleyen taraf satırı {{ clm.ozet.rol_teyit_bekleyen }}</p>
+  <form method="get" action="/sozlesmeler">
+    <input type="text" name="ara" value="{{ ara }}" placeholder="Sözleşme no, başlık ya da taraf">
+    <label><input type="checkbox" name="bagli" value="1" {% if yalniz_bagli %}checked{% endif %}> Yalnız MD-DORM'a bağlı</label>
+    <button type="submit">Süz</button>
+  </form>
+  <table>
+    <tr><th>Sözleşme no</th><th>Başlık</th><th>Tür</th><th>Durum</th><th>Başlangıç</th><th>Bitiş</th><th>Taraflar</th></tr>
+    {% for s in clm.sozlesmeler %}
+    <tr>
+      <td><a href="{{ clm_url }}/#/sozlesme/{{ s.id }}" target="_blank" rel="noopener">{{ s.no }}</a></td>
+      <td>{{ s.baslik }}</td><td>{{ s.tur }}</td><td>{{ s.durum }}</td><td>{{ s.baslangic }}</td><td>{{ s.bitis }}</td>
+      <td>{% for t in s.taraflar %}<div>{{ t.rol }}{% if t.biz %} (grup){% endif %}: {% if t.mdorm_id %}<a href="/partiler/{{ t.mdorm_id }}">{{ t.ad or t.mdorm_kod }}</a>{% else %}{{ t.ad or '-' }} <span class="muted">· MD-DORM'a bağlı değil</span>{% endif %}{% if t.teyit_bekliyor %} <span class="chip warn">rol teyit bekliyor</span>{% endif %}</div>{% endfor %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">Gösterilecek sözleşme yok.</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
   {% if kartlar %}
+  <h2>MD-DORM sözleşme kartı taslakları</h2>
   <ul>
     {% for kart in kartlar %}
     <li><a href="/sozlesmeler/{{ kart.id }}">{{ kart.code }}</a> · {{ kart.type_code }} · {{ kart.status }}</li>
     {% endfor %}
   </ul>
-  {% else %}
-  <p>Gösterilecek kart yok.</p>
   {% endif %}
 </section>
 {% endblock %}

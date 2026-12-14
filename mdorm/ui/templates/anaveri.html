@@ -2,7 +2,7 @@
 {% block title %}Ana veri · MDORM{% endblock %}
 {% block body %}
 <h1>Ana veri</h1>
-<p class="muted">On üç alan. Sentetik satırlar SENTETİK damgası taşır. Bu ekran yazmaz ve canlı kaynağa bağlanmaz.</p>
+<p class="muted">On üç alan. Sayılar MD-DORM asıl tablolarından gelir; kaynaktan aktarılıp henüz asıl kayda geçmemiş satırlar Aktarım ekranındadır. Hukuk alanına BP-CLM sözleşmeleri salt okunur eklenir. Bu ekran yazmaz.</p>
 {% if bos %}
 <p class="error">Bu rol ana veri kaydı görmez.</p>
 {% elif not alanlar %}
@@ -13,6 +13,7 @@
   <a class="card" href="/anaveri/{{ alan.sira }}">
     <h2>{{ alan.ad }}</h2>
     <p>{{ alan.adet }} kayıt</p>
+    {% if alan.not %}<p class="muted">{{ alan.not }}</p>{% endif %}
   </a>
   {% endfor %}
 </div>

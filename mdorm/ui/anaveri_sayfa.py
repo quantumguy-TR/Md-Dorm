@@ -139,8 +139,14 @@ def kaydet(router) -> None:
         alanlar = []
         if principal.can_read_business():
             with _session(request) as session:
+                clm_adet = _clm_adet(request, session, principal)
                 for sira, ad in _alan_adlari():
-                    alanlar.append({"sira": sira, "ad": ad, "adet": _alan_adet(session, principal, sira)})
+                    adet = _alan_adet(session, principal, sira)
+                    alan = {"sira": sira, "ad": ad, "adet": adet}
+                    if sira == 13 and clm_adet:
+                        alan["adet"] = adet + clm_adet
+                        alan["not"] = f"{clm_adet} sözleşme BP-CLM'den salt okunur"
+                    alanlar.append(alan)
         partiler, kuyruk = _nexus_ozet(request)
         return templates.TemplateResponse(
             request,
@@ -284,6 +290,22 @@ def _say(session, principal, tablo: str, suzgec: str) -> int:
     where = suzgec if not ek else f"({suzgec}) AND ({ek})"
     rows = session.execute(text(f"SELECT * FROM {tablo} WHERE {where}"), params).mappings().all()
     return sum(1 for row in rows if _gorunur(session, principal, tablo, dict(row)))
+
+
+def _clm_adet(request: Request, session, principal) -> int:
+    """Hukuk alanına BP-CLM sözleşmeleri eklenir; CLM yoksa 0."""
+    from mdorm import clm_okuma
+
+    try:
+        con = clm_okuma.baglan(request.app.state.settings.clm_db_path)
+    except Exception:
+        return 0
+    try:
+        return int(clm_okuma.liste(con, session, principal)["ozet"]["gorunen"])
+    except Exception:
+        return 0
+    finally:
+        con.close()
 
 
 def _alan_adet(session, principal, sira: int) -> int:
