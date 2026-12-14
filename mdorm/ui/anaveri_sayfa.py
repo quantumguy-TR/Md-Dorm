@@ -173,6 +173,8 @@ def kaydet(router) -> None:
                     sayilar.append({**satir, "indeks": indeks, "kayit": _say(session, principal, tablo, suzgec)})
                 if sira == 12:
                     aktarilan = _uretim_aktarilan(session, principal)
+                elif sira == 1:
+                    aktarilan = _finans_aktarilan(session, principal)
         return templates.TemplateResponse(
             request, "anaveri_alan.html",
             _ctx(request, alan=ogeler[0]["alan"], sira=sira, ogeler=sayilar, bos=not principal.can_read_business(), aktarilan=aktarilan),
@@ -245,6 +247,15 @@ def _uretim_aktarilan(session, principal):
     gecen = uretim_terfi.sayilar(session)
     tablo = {"Ürün Ağacı": "bom_header", "Malzeme Kartı": "product", "Rota": "routing_header", "Ürün Yaşam Döngüsü": "product", "Duran Varlıklar": "fixed_asset"}
     return {oge: {**sayi.get(seti, {"toplam": 0, "temiz": 0}), "asil": gecen.get(tablo[oge], 0)} for oge, seti in aktarim_uretim.OGE_SETI.items()}
+
+
+def _finans_aktarilan(session, principal):
+    """Logo'dan ara tabloya alınan finans kayıtları; yalnız tüm kapsamlı ana veri birimi görür."""
+    from mdorm import aktarim, aktarim_finans
+
+    if not aktarim.gorur(principal):
+        return None
+    return aktarim_finans.sayilar(session)
 
 
 def _alan_adlari() -> list[tuple[int, str]]:
