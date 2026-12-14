@@ -182,7 +182,7 @@ def test_idempotency_maske_ve_esik(client):
         json={"yontem": "YENI", "esik": 0.8},
         headers=_baslik(client, pozisyon="POZ-MDM-UZMAN-01", key="esik"),
     )
-    assert esik.status_code == 409 and esik.json()["kod"] == "PARAMETRE_KATALOGU_YOK"
+    assert esik.status_code == 422 and esik.json()["kod"] == "ESIK"
     with client.app.state.session_factory() as session:
         esik_deger = session.execute(text("SELECT esik FROM altin_aday WHERE id = :id"), {"id": ilk.json()["aday_id"]}).scalar()
     assert esik_deger is None

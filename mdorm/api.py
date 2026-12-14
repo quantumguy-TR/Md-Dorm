@@ -600,9 +600,14 @@ def trust(principal: Principal = Depends(get_principal)):
 
 
 @router.get("/matches")
-def matches(principal: Principal = Depends(get_principal)):
+def matches(session: Session = Depends(get_session), principal: Principal = Depends(get_principal)):
     _guard_business(principal)
-    require_topic("Mükerrer eşlemede otomatik öneri ve inceleme eşikleri")
+    from mdorm import esleme_esik
+
+    esikler = esleme_esik.guncel(session)
+    if not esikler:
+        require_topic("Mükerrer eşlemede otomatik öneri ve inceleme eşikleri")
+    return {"esikler": esikler}
 
 
 @router.get("/integration-catalog")

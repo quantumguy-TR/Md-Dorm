@@ -28,7 +28,7 @@ GET_ALLOW = {
     ("GET", "/v1/refdata/firms"): "Firma referansı ortak sözlüktür. Kiracı kaydı değildir.",
     ("GET", "/v1/refdata/account-codes/parse"): "Hesap kodu ayrıştırması sözlüktür. Kiracı kartı taşımaz.",
     ("GET", "/v1/refdata/{list_code}"): "Yapılandırılabilir liste sözlüktür. Kiracı kartı taşımaz.",
-    ("GET", "/v1/matches"): "Eşik konusu eksikliği döner. Kiracı kaydı listelemez.",
+    ("GET", "/v1/matches"): "Yalnız grup geneli eşik kararını döner (0077). Kiracı kaydı listelemez.",
     ("GET", "/v1/rulesets/current"): "Yayındaki kural kümesinin kimliğidir. Kiracı kartı taşımaz.",
     ("GET", "/v1/logo/read-rest/{name}"): "Logo okuma fikstürü adıyla açılır. Canlı kiracı kartı değildir.",
     ("GET", "/v1/taslak/sozlesme-entegrasyon/olay-esleme"): "Olay eşleme taslağı sabit listedir. Kiracı kartı taşımaz.",

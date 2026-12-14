@@ -6,7 +6,6 @@ Kimlik yanıtta maskelidir. Kişi adı denetime yazılmaz. Eşik uydurulmaz.
 from __future__ import annotations
 
 import csv
-import difflib
 import hashlib
 import io
 import os
@@ -27,7 +26,7 @@ from mdorm.auditlog import append_audit
 from mdorm.dosya_acl import access_is_private, reddet_reparse_zinciri
 from mdorm.errors import MdormError
 from mdorm.jsonutil import canonical, sha256_text
-from mdorm.party import _GRUP_ICI_NOTE, _new_id, _next_code, require_topic, utcnow
+from mdorm.party import _GRUP_ICI_NOTE, _new_id, _next_code, utcnow
 from mdorm.present import mask
 from mdorm.scope import can_see, principal_pairs, scope_matches
 from mdorm.security import Principal
@@ -227,8 +226,9 @@ def _tam_eslesme(session: Session, govde: dict, principal: Principal, kapsam: tu
     return found
 
 
-# Unvan benzerliği: veritabanı en yakın adayları üçlü harf benzerliğiyle (pg_trgm) seçer,
-# kesin skor yalnız bu ön eleme üzerinde hesaplanır. Bütün taraflar belleğe çekilmez.
+# Unvan benzerliği: veritabanı en yakın adayları üçlü harf benzerliğiyle (pg_trgm) seçer.
+# Skor pg_trgm similarity'dir (0.1.160'tan beri; eşik ölçümüyle aynı ölçek) ve bant
+# esleme_esik kararından gelir. Bütün taraflar belleğe çekilmez.
 _UNVAN_ON_ELEME = 200
 
 
@@ -239,7 +239,8 @@ def _unvan_skor(session: Session, govde: dict, principal: Principal) -> list[dic
     rows = session.execute(
         text(
             """
-            SELECT id, title_norm, scope_sektor, scope_firma
+            SELECT id, title_norm, scope_sektor, scope_firma,
+                   similarity(title_norm, CAST(:hedef AS text)) AS oran
             FROM party
             WHERE status = 'AKTIF' AND party_type = :tur AND title_norm IS NOT NULL
             ORDER BY title_norm <-> CAST(:hedef AS text), id
@@ -248,14 +249,19 @@ def _unvan_skor(session: Session, govde: dict, principal: Principal) -> list[dic
         ),
         {"tur": govde["tur"], "hedef": hedef, "ust": _UNVAN_ON_ELEME},
     ).mappings()
+    from mdorm import esleme_esik
+
+    esik = esleme_esik.guncel(session).get(govde["tur"])
     skorlar: list[dict] = []
     for row in rows:
         if not can_see(principal, row["scope_sektor"], row["scope_firma"]):
             continue
-        oran = difflib.SequenceMatcher(None, hedef, row["title_norm"] or "").ratio()
+        oran = float(row["oran"] or 0.0)
         if oran <= 0:
             continue
-        skorlar.append({"mdorm_id": row["id"], "skor": round(oran, 4), "esik": None})
+        # Eşik çağrıdan alınmaz (esik alanı boş kalır); bant 0077 kararından gelir.
+        bant = esleme_esik.siniflandir(esik, oran) if esik else None
+        skorlar.append({"mdorm_id": row["id"], "skor": round(oran, 4), "esik": None, "bant": bant})
     skorlar.sort(key=lambda item: item["skor"], reverse=True)
     return skorlar[:5]
 
@@ -466,7 +472,7 @@ def oneri_yaz(session: Session, principal: Principal, aday_id: str, body: dict, 
     if not isinstance(body, dict):
         raise MdormError("BICIM", "Gövde eksik.", 422)
     if "esik" in body:
-        require_topic("Mükerrer eşlemede otomatik öneri ve inceleme eşikleri")
+        raise MdormError("ESIK", "Eşik çağrıda verilmez; 14.12.2026 kararındaki eşikler kullanılır.", 422)
     yontem = body.get("yontem")
     if yontem not in _YONTEM:
         raise MdormError("BICIM", "Gövde eksik.", 422)
