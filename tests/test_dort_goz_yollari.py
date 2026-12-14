@@ -34,6 +34,7 @@ SQL_PATTERNS = {
 
 
 WRITE_ALLOWLIST = {
+    ("POST", "/v1/parties/{party_id}/kimlik-dogrulama"): "Bireysel kimlik doğrulama sonucunu ekler; ana kartı değiştirmez, satır değiştirilemez ve denetim izine yazılır.",
     ("POST", "/risk/{party_id}/karar"): "Risk kararı ana kartı değiştirmez; yalnız eklenen, gerekçeli ve denetim izine yazılan birim kararıdır.",
     ("POST", "/v1/bos-kapsam/{tur}/{row_id}"): "Boş kapsamlı lokasyon veya org birimine sektör ve firma talebi açar. Onay ayrı karar ucundadır.",
     ("POST", "/v1/change-requests"): "Taraf değişim talebi açar. Onay ayrı karar ucundadır; kart bu uçta onaylı yazılmaz.",

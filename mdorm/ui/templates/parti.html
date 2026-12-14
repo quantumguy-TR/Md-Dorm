@@ -19,7 +19,22 @@
   {% if risk.kural_onerisi %} · kural önerisi {{ risk_ad[risk.kural_onerisi] }}{% endif %}
   · <a href="/risk/{{ kayit.party.id }}">Risk ayrıntısı</a></p>
 {% endif %}
-{% if kayit.party.party_type == 'TUZEL' %}
+{% set yol_ad = {'SICIL': 'Ticaret sicili', 'SICIL_SORGUSU_GEREKIR': 'Sicil sorgusu bekleniyor', 'SAHIS_ISLETMESI': 'Şahıs işletmesi (ticaret sicilinde kayıtlı)', 'BIREYSEL': 'Bireysel kişi (kimlik doğrulaması)'} %}
+{% if kayit.party.party_type == 'GERCEK' and akis %}
+<h2>Kimlik ve sicil yolu</h2>
+<p>{{ yol_ad.get(akis.yol, akis.yol) }}{% if akis.yol == 'BIREYSEL' %} · doğrulama: {{ akis.dogrulama }}{% endif %}</p>
+{% if dogrulama %}
+<table>
+  <tr><th>Yöntem</th><td>{{ dogrulama.yontem }} {{ dogrulama.saglayici }}</td><th>Sonuç</th><td>{{ dogrulama.sonuc }}</td></tr>
+  <tr><th>Ad soyad eşleşti</th><td>{{ '-' if dogrulama.ad_soyad_eslesti is none else ('Evet' if dogrulama.ad_soyad_eslesti else 'Hayır') }}</td><th>Doğum tarihi eşleşti</th><td>{{ '-' if dogrulama.dogum_tarihi_eslesti is none else ('Evet' if dogrulama.dogum_tarihi_eslesti else 'Hayır') }}</td></tr>
+  <tr><th>Kimlik kartı geçerli</th><td>{{ '-' if dogrulama.kimlik_karti_gecerli is none else ('Evet' if dogrulama.kimlik_karti_gecerli else 'Hayır') }}</td><th>Yabancı kimlik</th><td>{{ 'Evet' if dogrulama.yabanci_kimlik else 'Hayır' }}</td></tr>
+  <tr><th>Adres kodu (UAVT)</th><td>{{ dogrulama.uavt_kodu or '-' }}</td><th>İl / ilçe</th><td>{{ dogrulama.il }} {{ dogrulama.ilce }}</td></tr>
+  <tr><th>Hukuki dayanak</th><td>{{ dogrulama.dayanak }}</td><th>Tarih</th><td>{{ dogrulama.zaman.strftime('%d.%m.%Y %H:%M') }}</td></tr>
+</table>
+<p class="muted">Veri en azlığı: anne/baba adı, doğum yeri, medeni hal ve kimlik kartı seri numarası saklanmaz.</p>
+{% endif %}
+{% endif %}
+{% if kayit.party.party_type == 'TUZEL' or sicil %}
 <h2>Ticaret sicili</h2>
 {% if sicil %}
 <p class="muted">Kaynak: {{ sicil.kaynak }} {{ sicil.kart }} · sorgu {{ sicil.sorgu_zamani.strftime('%d.%m.%Y %H:%M') }} · toplam {{ sicil.sorgu_sayisi }} sorgu</p>
@@ -36,16 +51,27 @@
   {% if sicil.vergi_dairesi or sicil.ise_baslama %}<tr><th>Vergi dairesi</th><td>{{ sicil.vergi_dairesi }}</td><th>İşe başlama tarihi</th><td>{{ sicil.ise_baslama.strftime('%d.%m.%Y') if sicil.ise_baslama else '-' }}</td></tr>{% endif %}
   {% if sicil.faaliyet_konusu or sicil.internet_sitesi %}<tr><th>Amaç ve konu</th><td>{{ sicil.faaliyet_konusu }}</td><th>İnternet sitesi</th><td>{{ sicil.internet_sitesi }}</td></tr>{% endif %}
   {% if sicil.iflas_konkordato or sicil.sube_sayisi %}<tr><th>İflas / konkordato</th><td>{{ sicil.iflas_konkordato or 'Yok' }}</td><th>Şube sayısı</th><td>{{ sicil.sube_sayisi or 0 }}</td></tr>{% endif %}
+  <tr><th>Kayıt türü</th><td>{{ {'SIRKET': 'Şirket', 'SAHIS_ISLETMESI': 'Şahıs işletmesi'}.get(sicil.kayit_turu, '-') }}</td><th>Adres kodu (UAVT)</th><td>{{ sicil.uavt_kodu or '-' }}{% if sicil.mahalle or sicil.posta_kodu %} · {{ sicil.mahalle }} {{ sicil.posta_kodu }}{% endif %}</td></tr>
+  <tr><th>Sermaye (tutar)</th><td>{% if sicil.sermaye_tutar is not none %}{{ '{:,.2f}'.format(sicil.sermaye_tutar) }} {{ sicil.sermaye_para_birimi }}{% else %}-{% endif %}</td><th>NACE kodları</th><td>{{ sicil.nace_kodlari | join(', ') if sicil.nace_kodlari else '-' }}</td></tr>
 </table>
+{% if sicil.ortaklik_notu %}<p class="muted">{{ sicil.ortaklik_notu }}</p>{% endif %}
+{% set serh_ad = {'IFLAS': 'İflas', 'KONKORDATO': 'Konkordato', 'TASFIYE': 'Tasfiye', 'KAYYIM': 'Kayyım', 'TEDBIR': 'Tedbir', 'REHIN': 'Rehin', 'HACIZ': 'Haciz', 'VELAYET': 'Velayet', 'VESAYET': 'Vesayet', 'YASAL_DANISMANLIK': 'Yasal danışmanlık', 'DIGER': 'Diğer'} %}
+<h3>Hukuki durum şerhleri</h3>
+{% if sicil.serhler %}
+<table>
+  <tr><th>Tür</th><th>Açıklama</th><th>Karar tarihi</th><th>Mühlet bitişi</th><th>Mahkeme / daire</th><th>Durum</th></tr>
+  {% for r in sicil.serhler %}<tr><td><span class="chip warn">{{ serh_ad.get(r.tur, r.tur) }}</span></td><td>{{ r.aciklama }}</td><td>{{ r.karar_tarihi.strftime('%d.%m.%Y') if r.karar_tarihi else '' }}</td><td>{{ r.muhlet_bitis.strftime('%d.%m.%Y') if r.muhlet_bitis else '' }}</td><td>{{ r.mahkeme }}</td><td>{{ r.durum }}</td></tr>{% endfor %}
+</table>
+{% else %}<p class="muted">Şerh yok{% if sicil.kart and sicil.kart != 'KART04' %} (yalnız Şirket Kartı 04 şerh getirir){% endif %}.</p>{% endif %}
 {% set yetkililer = sicil.kisiler | selectattr('tur', 'equalto', 'YETKILI') | list %}
 {% set ortaklar = sicil.kisiler | selectattr('tur', 'equalto', 'ORTAK') | list %}
 {% set denetciler = sicil.kisiler | selectattr('tur', 'equalto', 'DENETCI') | list %}
 <h3>Yetkilileri</h3>
 {% if yetkililer %}
 <table>
-  <tr><th>T.C. Kimlik / Pasaport / Vergi No</th><th>Adı Soyadı / Unvanı</th><th>Görevi</th><th>Temsil şekli</th><th>Yetki başlangıç</th><th>Yetki süresi</th><th>Müşterekler</th></tr>
+  <tr><th>T.C. Kimlik / Pasaport / Vergi No</th><th>Adı Soyadı / Unvanı</th><th>Görevi</th><th>Temsil şekli</th><th>Yetki başlangıç</th><th>Yetki bitiş / süre</th><th>Yetki kapsamı</th><th>Müşterekler</th></tr>
   {% for y in yetkililer %}
-  <tr><td>{{ y.kimlik_maskeli }}</td><td>{{ y.ad_unvan }}</td><td>{{ y.gorev }}</td><td>{{ y.temsil_sekli }}</td><td>{{ y.yetki_baslangic.strftime('%d.%m.%Y') if y.yetki_baslangic else '' }}</td><td>{{ y.yetki_suresi }}</td><td>{{ y.musterek or '-' }}</td></tr>
+  <tr><td>{{ y.kimlik_maskeli }}</td><td>{{ y.ad_unvan }}</td><td>{{ y.gorev }}</td><td>{{ y.temsil_sekli }}{% if y.teyit_gerekir %} <span class="chip warn">İmza sirküleri / TTSG ilanıyla teyit gerekir</span>{% endif %}</td><td>{{ y.yetki_baslangic.strftime('%d.%m.%Y') if y.yetki_baslangic else '' }}</td><td>{{ y.yetki_bitis.strftime('%d.%m.%Y') if y.yetki_bitis else y.yetki_suresi }}</td><td>{{ y.yetki_kapsami or '-' }}</td><td>{{ y.musterek or '-' }}</td></tr>
   {% endfor %}
 </table>
 {% else %}<p class="muted">Yetkili bilgisi yok.</p>{% endif %}
@@ -54,6 +80,21 @@
 <table>
   <tr><th>Kimlik</th><th>Adı Soyadı / Unvanı</th><th>Pay</th></tr>
   {% for o in ortaklar %}<tr><td>{{ o.kimlik_maskeli }}</td><td>{{ o.ad_unvan }}</td><td>{{ o.pay }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+{% set mumessiller = sicil.kisiler | selectattr('tur', 'equalto', 'MUMESSIL') | list %}
+{% if mumessiller %}
+<h3>Ticari mümessil / vekil</h3>
+<table>
+  <tr><th>Kimlik</th><th>Adı Soyadı</th><th>Görevi</th><th>Yetki başlangıç</th><th>Yetki bitiş / süre</th><th>Yetki kapsamı</th></tr>
+  {% for y in mumessiller %}<tr><td>{{ y.kimlik_maskeli }}</td><td>{{ y.ad_unvan }}</td><td>{{ y.gorev }}</td><td>{{ y.yetki_baslangic.strftime('%d.%m.%Y') if y.yetki_baslangic else '' }}</td><td>{{ y.yetki_bitis.strftime('%d.%m.%Y') if y.yetki_bitis else y.yetki_suresi }}</td><td>{{ y.yetki_kapsami or '-' }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+{% if sicil.subeler %}
+<h3>Şubeleri</h3>
+<table>
+  <tr><th>MERSİS</th><th>Unvan</th><th>Sicil no</th><th>Adres</th><th>Durum</th><th>Kuruluş</th><th>Terkin</th></tr>
+  {% for b in sicil.subeler %}<tr><td>{{ b.mersis_no }}</td><td>{{ b.unvan }}</td><td>{{ b.sicil_no }} {{ b.sicil_mudurlugu }}</td><td>{{ b.adres }} {{ b.ilce }}/{{ b.il }}</td><td>{{ b.durum }}</td><td>{{ b.kurulus_tescil.strftime('%d.%m.%Y') if b.kurulus_tescil else '' }}</td><td>{{ b.terkin_tescil.strftime('%d.%m.%Y') if b.terkin_tescil else '' }}</td></tr>{% endfor %}
 </table>
 {% endif %}
 {% if denetciler %}
