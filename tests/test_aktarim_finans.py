@@ -60,20 +60,23 @@ def test_finans_yukle_denetle(client, tmp_path):
             f"{f};P1;CEK;ALINAN;PORTFOY;2026-01-05;1000,00;TRY;SENTETİK BANKA;C1;2026-01-05\n"   # vadesi geçmiş portföyde
             f"{f};P2;CEK;ALINAN;TAHSILDE;2027-01-05;500;TRY;;C1;2026-12-01\n"                     # banka adı boş
             f"{f};P3;SENET;ALINAN;KAPALI;2026-10-01;0;TRY;;C2;2026-10-01\n"                       # tutar sıfır
-            f"{f};P4;SENET;VERILEN;PORTFOY;2027-02-01;250;TRY;;C3;2026-12-01\n"), "cek_senet", "logo", NOW)
+            f"{f};P4;SENET;VERILEN;PORTFOY;2027-02-01;250;TRY;;C3;2026-12-01\n"
+            f"{f};P4;SENET;ALINAN;TAHSILDE;2027-02-01;250;TRY;;C3;2026-12-01\n"), "cek_senet", "logo", NOW)  # aynı no, farklı yön: tekrar değil
         assert c["sorun"] == {"VADE_GECMIS_PORTFOY": 1, "BANKA_ADI_BOS": 1, "TUTAR_GECERSIZ": 1}
         t = aktarim_finans.yukle(session, KOMUT, yaz("teminat.csv",
             "firma_no;kod;ad;kategori;yon;banka_kodu;baslangic;bitis;tutar;doviz;acik\n"
             f"{f};T1;KESİN TEMİNAT;MEKTUP;VERILEN;B01;2026-01-01;2027-01-01;100000;TRY;1\n"
             f"{f};T2;GEÇİCİ TEMİNAT;MEKTUP;ALINAN;B01;2025-01-01;2026-01-01;5000;TRY;1\n"   # süresi geçmiş açık
             f"{f};T3;SÜRESİZ;MEKTUP;VERILEN;B01;2026-01-01;;7000;TRY;1\n"                  # bitiş boş
-            f"{f};T4;İPOTEK;IPOTEK;ALINAN;;2026-01-01;2030-01-01;900000;TRY;1\n"), "teminat", "logo", NOW)
-        assert t["durum"] == {"TEMIZ": 2, "SORUNLU": 2} and t["sorun"] == {"SURESI_GECMIS_ACIK": 1, "BITIS_BOS": 1}
+            f"{f};T4;İPOTEK;IPOTEK;ALINAN;;2026-01-01;2030-01-01;900000;TRY;1\n"
+            f"{f};T5;BANKASIZ;MEKTUP;ALINAN;;2026-01-01;2030-01-01;900;XEU;1\n"), "teminat", "logo", NOW)
+        assert t["durum"] == {"TEMIZ": 2, "SORUNLU": 3}
+        assert t["sorun"] == {"SURESI_GECMIS_ACIK": 1, "BITIS_BOS": 1, "BANKA_BOS": 1, "DOVIZ_GECERSIZ": 1}
         session.commit()
         sayi = aktarim_finans.sayilar(session)
         assert sayi["Bankalar"] == {"toplam": 2, "temiz": 1, "asil": 0}
-        assert sayi["POSlar"]["toplam"] == 1 and sayi["Çekler"]["toplam"] == 2 and sayi["Senetler"]["toplam"] == 2
-        assert sayi["Teminat Mektupları"]["toplam"] == 3 and sayi["İpotek"] == {"toplam": 1, "temiz": 1, "asil": 0}
+        assert sayi["POSlar"]["toplam"] == 1 and sayi["Çekler"]["toplam"] == 2 and sayi["Senetler"]["toplam"] == 3
+        assert sayi["Teminat Mektupları"]["toplam"] == 4 and sayi["İpotek"] == {"toplam": 1, "temiz": 1, "asil": 0}
         assert session.execute(text("SELECT count(*) FROM bank_master WHERE code = 'B01'")).scalar() == 0
         bos = session.execute(text("SELECT id FROM aktarim_kod WHERE veri_seti = 'banka' AND kod = 'B02'")).scalar()
         parti_b = b["parti"]

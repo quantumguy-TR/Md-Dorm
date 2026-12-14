@@ -52,7 +52,9 @@ FINANS_SORUNLARI = {
     "BITIS_BOS": "Teminatın bitiş tarihi boş",
     "SURESI_GECMIS_ACIK": "Bitiş tarihi geçmiş ama teminat açık",
     "TARIH_GECERSIZ": "Tarih okunamadı (YYYY-AA-GG beklenir)",
+    "BANKA_BOS": "Teminat mektubunda banka bağı boş",
 }
+_ESKI_DOVIZ = {"XEU", "DEM", "FRF", "ITL", "NLG", "ATS", "BEF", "ESP", "TRL"}
 # Ana veri > Finans ekranındaki öğe -> (veri seti, kategori; boş = hepsi)
 OGE_SETI = {
     "Bankalar": ("banka", ""),
@@ -127,7 +129,7 @@ def _sorun(veri_seti: str, alan: dict, firmalar: set, bugun: date) -> list[str]:
     if veri_seti in KATEGORILER and alan["tur"] not in KATEGORILER[veri_seti]:
         sorun.append("KATEGORI_GECERSIZ")
     doviz = k.get("doviz", "")
-    if doviz and not (len(doviz) == 3 and doviz.isalpha()):
+    if doviz and (not (len(doviz) == 3 and doviz.isalpha()) or doviz.upper() in _ESKI_DOVIZ):
         sorun.append("DOVIZ_GECERSIZ")
     tarihler = {ad: _tarih(k.get(ad, "")) for ad in ("son_hareket", "vade", "baslangic", "bitis")}
     if any(v == "HATA" for v in tarihler.values()):
@@ -157,6 +159,8 @@ def _sorun(veri_seti: str, alan: dict, firmalar: set, bugun: date) -> list[str]:
     if veri_seti == "teminat":
         bitis = tarihler["bitis"]
         acik = k.get("acik", "") in {"1", "evet", "true"}
+        if alan["tur"] == "MEKTUP" and not alan["ust_kod"]:
+            sorun.append("BANKA_BOS")
         if bitis is None:
             sorun.append("BITIS_BOS")
         elif bitis != "HATA" and acik and bitis < bugun:
@@ -173,8 +177,10 @@ def _capraz(session: Session, parti: str, veri_seti: str) -> None:
             text("UPDATE aktarim_kod SET sorunlar = array_remove(sorunlar, :k) WHERE parti_id = :p AND durum NOT IN ('ATLANDI', 'TERFI') AND :k = ANY (sorunlar)"),
             {"k": kod, "p": parti},
         )
+    # Logo'da çek/senet portföy numarası kategori + yön ile, teminat kodu yön ile birlikte tekildir.
+    anahtar = "firma_no, tur, coalesce(ham->>'yon', ''), kod" if veri_seti in ("cek_senet", "teminat") else "firma_no, tur, kod"
     kurallar = {
-        "KOD_TEKRAR": "(firma_no, tur, kod) IN (SELECT firma_no, tur, kod FROM aktarim_kod WHERE parti_id = :p AND durum NOT IN ('ATLANDI', 'TERFI') AND kod <> '' GROUP BY 1, 2, 3 HAVING count(*) > 1)",
+        "KOD_TEKRAR": f"({anahtar}) IN (SELECT {anahtar} FROM aktarim_kod WHERE parti_id = :p AND durum NOT IN ('ATLANDI', 'TERFI') AND kod <> '' GROUP BY 1, 2, 3{', 4' if veri_seti in ('cek_senet', 'teminat') else ''} HAVING count(*) > 1)",
     }
     if veri_seti == "banka_hesabi":
         kurallar["IBAN_TEKRAR"] = (
