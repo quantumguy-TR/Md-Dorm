@@ -15,10 +15,15 @@
       <td><strong>{{ f.gecebilir }}</strong></td>
       <td>{{ f.sabit_kiymet_karti + f.karar }}{% if f.sabit_kiymet_karti or f.karar %}<br><span class="muted">{{ f.sabit_kiymet_karti }} sabit kıymet kartı (malzeme sayılmaz), {{ f.karar }} karar bekleyen</span>{% endif %}</td>
       <td>{{ f.recete }}</td>
-      {% for t in ["product", "bom_header", "routing_header", "fixed_asset"] %}<td>{{ gecen.get(f.firma_no, {}).get(t, 0) }}{% if t == "bom_header" and f.teyit %}<br><span class="muted">{{ f.teyit }} reçete teyit bekliyor (eksik olabilir)</span>{% endif %}</td>{% endfor %}
+      {% for t in ["product", "bom_header", "routing_header", "fixed_asset"] %}<td>{{ gecen.get(f.firma_no, {}).get(t, 0) }}{% if t == "bom_header" and f.teyit %}<br><span class="muted">{{ f.teyit }} reçete eksik satırla geçti</span>
+        <br><a href="/aktarim/uretim?tamamla_say={{ f.firma_no }}">Önce say</a>
+        <form method="post" action="/aktarim/uretim/recete-tamamla" style="display:inline">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="firma" value="{{ f.firma_no }}">
+          <button type="submit">Yeni sürümle tamamla</button>
+        </form>{% endif %}</td>{% endfor %}
       <td>
         <a href="/aktarim/uretim?say={{ f.firma_no }}">Önce say</a>
-        {% if f.gecebilir %}
+        {% if f.gecebilir or (recete_teyitli and f.recete) %}
         <form method="post" action="/aktarim/uretim/terfi" style="display:inline">
           <input type="hidden" name="csrf" value="{{ csrf }}">
           <input type="hidden" name="firma" value="{{ f.firma_no }}">
@@ -39,7 +44,13 @@
   </tbody>
 </table>
 <p class="muted">Malzeme her basışta en çok 5.000 kart geçer; malzeme bitince rota ve sabit kıymet geçer. "Basmakla geçmeyecek" satırlar ara tabloda kalır: sabit kıymet kartları sabit kıymet olarak ayrıca geçer, karar bekleyenler <a href="/aktarim/kodlar">üretim verisi</a> ekranında düzeltilir.</p>
-<p class="muted">{% if recete_teyitli %}Ürün ağaçları yalnız kutu işaretlenirse geçer.{% else %}Ürün ağaçları şu an geçirilemez: Logo satır türü 1 ve 3'ün anlamı üretimce teyit edilene kadar bekletiliyor. Asıl kayda geçmiş reçetelerden "teyit bekliyor" denenler bu satırlar alınmadan geçti; teyit gelince eksik satırlarla yeni reçete sürümü açılır.{% endif %}</p>
+<p class="muted">Ürün ağacında Logo satır türü 0 ve 1 (yarı mamul girdisi) bileşen sayılır; tür 3 (yan ürün) ve tür 4 (çıktı) bileşen değildir (üretim cevabı, 14.12.2026). {% if recete_teyitli %}Ürün ağaçları yalnız kutu işaretlenirse geçer; bileşeni eksik ya da satırı sorunlu reçete kalır.{% else %}Ürün ağaçları şu an geçirilemez.{% endif %} "Eksik satırla geçti" denen reçeteler için "Yeni sürümle tamamla" tüm bileşenleriyle yeni bir reçete sürümü açar; eski sürüm silinmez.</p>
+{% endif %}
+{% if tamamla %}
+<div class="card">
+  <p><strong>{{ tamamla.firma }} için reçete tamamlama sayımı (hiçbir şey yazılmadı)</strong></p>
+  <p>Yeni sürümü açılacak reçete: {{ tamamla.acilan }} · Yeni sürümdeki bileşen satırı: {{ tamamla.satir }} · Eskiye göre eklenen satır: {{ tamamla.eklenen_satir }} · Bileşeni eksik ya da sorunlu (kalır): {{ tamamla.bileseni_eksik }} · Türü bilinmeyen satırı var (kalır): {{ tamamla.turu_bilinmeyen }}</p>
+</div>
 {% endif %}
 {% if sayim %}
 <div class="card">

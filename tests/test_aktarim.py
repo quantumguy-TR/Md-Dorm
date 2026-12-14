@@ -296,7 +296,7 @@ def test_uretim_yukle_denetle_duzelt(client, tmp_path):
         assert satir.durum == "TEMIZ" and list(satir.sorunlar) == []
 
 
-def test_uretim_terfi_tekil_kayit_firma_bagi(client, tmp_path):
+def test_uretim_terfi_tekil_kayit_firma_bagi(client, tmp_path, monkeypatch):
     """13 Aralık 2026: malzeme grup genelinde tekil kayıt + firma bağı; ürün ağacı, rota, sabit kıymet asıl kayda geçer."""
     from mdorm import aktarim_uretim, uretim_terfi
     from tests.test_guvenlik_053 import _login
@@ -351,8 +351,12 @@ def test_uretim_terfi_tekil_kayit_firma_bagi(client, tmp_path):
         session.commit()
         assert "urun_agaci" not in s0 and s0["malzeme"]["acilan"] == 4 and s0["rota"]["acilan"] == 1
         assert session.execute(text("SELECT count(*) FROM bom_header WHERE product_code LIKE 'T-%'")).scalar() == 0
+        # 14 Aralık sabahındaki durum: tür 1 bileşen sayılmadan geçen reçete eksik kalır, sonra yeni sürümle tamamlanır
+        monkeypatch.setattr(uretim_terfi, "BILESEN_TURLERI", frozenset({"0"}))
+        monkeypatch.setattr(uretim_terfi, "CIKTI_TURLERI", frozenset({"4"}))
         s1 = uretim_terfi.terfi(session, ONAYCI, f, NOW)
         session.commit()
+        monkeypatch.undo()
         s1["malzeme"], s1["rota"], s1["sabit_kiymet"] = s0["malzeme"], s0["rota"], s0["sabit_kiymet"]
         assert s1["malzeme"] == {"acilan": 4, "baglanan": 0, "birlestirme_adayi": 2, "kod_cakismasi": 0, "sabit_kiymet_karti": 1, "sorunlu_kalan": 1, "kalan": 0}
         assert s1["urun_agaci"] == {"acilan": 1, "satir": 1, "ana_urun_gecmedi": 0, "bileseni_eksik": 1, "girdisiz": 1, "sorunlu_kalan": 0, "turu_teyit_bekleyen_satir": 1}
@@ -393,11 +397,30 @@ def test_uretim_terfi_tekil_kayit_firma_bagi(client, tmp_path):
         assert satir[f]["son"]["detail"]["malzeme"]["acilan"] == 0
         assert session.execute(text("SELECT teyit_bekleyen_satir FROM uretim_firma_bag WHERE tablo = 'bom_header' AND logo_kod = 'R-TAM'")).scalar() == 1
     sayfa = client.get("/aktarim/uretim")
-    assert "Geçecek satır kalmadı" in sayfa.text and "reçete teyit bekliyor" in sayfa.text and "Son basış" in sayfa.text
-    assert 'name="recete"' not in sayfa.text
+    assert "Geçecek satır kalmadı" in sayfa.text and "reçete eksik satırla geçti" in sayfa.text and "Son basış" in sayfa.text
+    assert 'name="recete"' in sayfa.text
+    with client.app.state.session_factory() as session:
+        with pytest.raises(MdormError):
+            uretim_terfi.recete_tamamla(session, komut_avb, f, NOW)      # yükleyen tamamlayamaz
+        kuru = uretim_terfi.recete_tamamla(session, ONAYCI, f, NOW, kuru=True)
+        session.commit()
+        assert (kuru["acilan"], kuru["satir"], kuru["eklenen_satir"], kuru["yazildi"]) == (1, 2, 1, False)
+        assert session.execute(text("SELECT count(*) FROM bom_header WHERE product_code = 'T-RAF'")).scalar() == 1
+    assert "reçete tamamlama sayımı" in client.get(f"/aktarim/uretim?tamamla_say={f}").text
+    tamam = client.post("/aktarim/uretim/recete-tamamla", data={"firma": f, "csrf": avb["csrf"]}, follow_redirects=False)
+    assert tamam.status_code == 303
+    with client.app.state.session_factory() as session:
+        surumler = session.execute(text(
+            "SELECT h.version_no, count(l.id), sum(l.quantity) FROM bom_header h JOIN bom_line l ON l.header_id = h.id WHERE h.product_code = 'T-RAF' GROUP BY 1 ORDER BY 1")).all()
+        assert [(v, n, str(q)) for v, n, q in surumler] == [(1, 1, "1.0500"), (2, 2, "2.0500")]
+        bag = session.execute(text(
+            "SELECT b.teyit_bekleyen_satir, h.version_no FROM uretim_firma_bag b JOIN bom_header h ON h.id = b.hedef_id WHERE b.tablo = 'bom_header' AND b.logo_kod = 'R-TAM'")).one()
+        assert tuple(bag) == (0, 2)
+        assert uretim_terfi.recete_tamamla(session, ONAYCI, f, NOW)["acilan"] == 0      # ikinci kez bir şey açmaz
+        session.rollback()
     bas = client.post("/aktarim/uretim/terfi", data={"firma": f, "csrf": avb["csrf"], "sektor": ""}, follow_redirects=False)
     assert bas.status_code == 303
     kutu = client.post("/aktarim/uretim/terfi", data={"firma": f, "csrf": avb["csrf"], "sektor": "", "recete": "1"}, follow_redirects=False)
-    assert kutu.status_code == 409
+    assert kutu.status_code == 303
     alan = client.get("/anaveri/12")
     assert alan.status_code == 200 and "Asıl kayda geçen" in alan.text
