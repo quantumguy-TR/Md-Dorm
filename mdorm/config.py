@@ -49,6 +49,9 @@ class Settings(BaseSettings):
     nexus_key: SecretStr | None = None
     nexus_key_file: str | None = None
     clm_anon_audit_per_minute: int = Field(default=10, ge=1, le=1000)
+    # BP-CLM veritabanı (SQLite). MD-DORM yalnız okur (mode=ro). Boşsa Sözleşmeler sekmesi bağlantı yok der.
+    clm_db_path: str | None = None
+    clm_ui_url: str = "https://clm.koyuncu.com"
     auth_local: bool = False
     auth_local_loopback: bool = False
     https_enabled: bool = False

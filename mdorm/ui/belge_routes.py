@@ -39,12 +39,36 @@ def liste(request: Request):
                 """
             )
         ).mappings().all()
-    visible = [
-        {"id": row["id"], "code": row["code"], "type_code": row["type_code"], "status": row["status"]}
-        for row in rows
-        if contract_visible(principal, row["scope_sektor"], row["scope_firma"])
-    ][:40]
-    return templates.TemplateResponse(request, "sozlesme_liste.html", _ctx(request, kartlar=visible))
+        visible = [
+            {"id": row["id"], "code": row["code"], "type_code": row["type_code"], "status": row["status"]}
+            for row in rows
+            if contract_visible(principal, row["scope_sektor"], row["scope_firma"])
+        ][:40]
+        # BP-CLM sözleşmeleri: asıl kayıt BP-CLM'de, MD-DORM salt okunur okur.
+        from mdorm import clm_okuma
+        from mdorm.present import _gercek_tam
+
+        ayar = request.app.state.settings
+        ara = request.query_params.get("ara", "")
+        yalniz_bagli = request.query_params.get("bagli") == "1"
+        clm, clm_hata = None, None
+        if principal.can_read_business():
+            try:
+                con = clm_okuma.baglan(ayar.clm_db_path)
+                try:
+                    clm = clm_okuma.liste(con, session, principal, ara=ara, yalniz_bagli=yalniz_bagli,
+                                          gercek_tam=_gercek_tam(principal))
+                finally:
+                    con.close()
+            except MdormError as exc:
+                clm_hata = exc.mesaj
+            except Exception:
+                clm_hata = "BP-CLM veritabanı okunamadı."
+    return templates.TemplateResponse(
+        request, "sozlesme_liste.html",
+        _ctx(request, kartlar=visible, clm=clm, clm_hata=clm_hata, clm_url=request.app.state.settings.clm_ui_url.rstrip("/"),
+             ara=ara, yalniz_bagli=yalniz_bagli),
+    )
 
 
 @router.get("/sozlesmeler/{contract_id}", response_class=HTMLResponse)
