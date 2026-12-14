@@ -20,6 +20,7 @@
   {% endfor %}
   </tbody>
 </table>
-{% if aktarilan %}<p class="muted">Kaynaktan aktarılan kayıtlar ara tablodadır; <a href="/aktarim/kodlar">Aktarım</a> ekranında denetlenir ve düzeltilir. Ürün yaşam döngüsü malzeme kartlarının aktif ve pasif bilgisinden okunur. Asıl kayda geçiş <a href="/aktarim/uretim">Üretim verisini asıl kayda geçir</a> ekranından firma firma yapılır.</p>{% endif %}
+{% if aktarilan and sira == 1 %}<p class="muted">Kaynaktan aktarılan kayıtlar Logo'dan yalnız okunarak alınmıştır ve ara tablodadır; <a href="/aktarim/kodlar">Aktarım</a> ekranında denetlenir ve düzeltilir. Asıl kayda geçiş sonraki sürümdedir.</p>
+{% elif aktarilan %}<p class="muted">Kaynaktan aktarılan kayıtlar ara tablodadır; <a href="/aktarim/kodlar">Aktarım</a> ekranında denetlenir ve düzeltilir. Ürün yaşam döngüsü malzeme kartlarının aktif ve pasif bilgisinden okunur. Asıl kayda geçiş <a href="/aktarim/uretim">Üretim verisini asıl kayda geçir</a> ekranından firma firma yapılır.</p>{% endif %}
 {% endif %}
 {% endblock %}

@@ -118,6 +118,11 @@ def main(argv: list[str] | None = None) -> int:
     ak_uretim.add_argument("--kaynak", required=True)
     ak_uretim.add_argument("--veri-seti", required=True, choices=["malzeme", "urun_agaci", "urun_agaci_satir", "rota", "rota_satir", "is_istasyonu", "sabit_kiymet"])
     ak_uretim.add_argument("--firma", default="")
+    ak_finans = aktarim_sub.add_parser("yukle-finans")
+    ak_finans.add_argument("--dosya", required=True)
+    ak_finans.add_argument("--kaynak", required=True)
+    ak_finans.add_argument("--veri-seti", required=True, choices=["banka", "banka_hesabi", "kasa", "cek_senet", "teminat"])
+    ak_finans.add_argument("--firma", default="")
     ak_say = aktarim_sub.add_parser("uretim-terfi-say", help="Asıl kayda geçişi sayar, yazmaz; geçiş ekrandan yapılır")
     ak_say.add_argument("--firma", required=True)
     ak_say.add_argument("--sektor", default="")
@@ -285,6 +290,11 @@ def _aktarim(args) -> int:
             from mdorm import aktarim_uretim
 
             sonuc = aktarim_uretim.yukle(session, actor, Path(args.dosya), args.veri_seti, args.kaynak, datetime.now(timezone.utc), firma_no=args.firma)
+            session.commit()
+        elif args.islem == "yukle-finans":
+            from mdorm import aktarim_finans
+
+            sonuc = aktarim_finans.yukle(session, actor, Path(args.dosya), args.veri_seti, args.kaynak, datetime.now(timezone.utc), firma_no=args.firma)
             session.commit()
         elif args.islem == "uretim-terfi-say":
             from mdorm import uretim_terfi
