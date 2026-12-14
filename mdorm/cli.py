@@ -148,6 +148,12 @@ def main(argv: list[str] | None = None) -> int:
     ri_hesap.add_argument("--azami", type=int, default=1000)
     ri_hesap.add_argument("--party-id", action="append", default=[])
     risk_sub.add_parser("ozet")
+    kisi_p = sub.add_parser("kisi", help="Tekil kişi kartı ile kurum (yetkili/ortak) bağı")
+    kisi_sub = kisi_p.add_subparsers(dest="islem", required=True)
+    ki_oner = kisi_sub.add_parser("oner", help="Sicilden bağ önerisi üretir (onay ekrandan)")
+    ki_oner.add_argument("--kuru", action="store_true", help="Yalnız sayar, yazmaz")
+    ki_den = kisi_sub.add_parser("yetki-denetle", help="Süresi dolan bağları PASIF yapar (günlük görev)")
+    ki_den.add_argument("--kuru", action="store_true", help="Yalnız sayar, yazmaz")
     olcum_p = sub.add_parser("olcum")
     olcum_sub = olcum_p.add_subparsers(dest="islem", required=True)
     ol_esleme = olcum_sub.add_parser("esleme")
@@ -251,6 +257,28 @@ def main(argv: list[str] | None = None) -> int:
         return _sicil(args)
     if args.komut == "risk":
         return _risk(args)
+    if args.komut == "kisi":
+        import json
+
+        from datetime import datetime, timezone
+
+        from mdorm import kisi_kurum
+        from mdorm.security import Principal
+
+        _settings, session = _session()
+        actor = Principal("yerel-komut", "POZ-BT-01", "yerel-komut", ("BT_YONETICISI",), (), ())
+        try:
+            simdi = datetime.now(timezone.utc)
+            sonuc = kisi_kurum.oner(session, actor, simdi) if args.islem == "oner" else kisi_kurum.yetki_denetle(session, actor, simdi)
+            if args.kuru:
+                session.rollback()
+                sonuc = {**sonuc, "yazildi": False}
+            else:
+                session.commit()
+            print(json.dumps(sonuc, ensure_ascii=False))
+        finally:
+            session.close()
+        return 0
     if args.komut == "olcum":
         import json
 

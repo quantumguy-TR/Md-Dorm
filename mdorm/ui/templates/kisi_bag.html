@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Kişi-kurum bağları · MDORM{% endblock %}
+{% block body %}
+<section class="card">
+<h1>Kişi-kurum bağları</h1>
+<p>Bir gerçek kişi tek kişi kartıdır; şirketlerdeki imza yetkilisi, ortak, mümessil ve denetçi rolleri bağ olarak tutulur. Öneri, şirketin güncel sicilindeki ad ve maskeli TCKN deseni tek kişi kartıyla uyuştuğunda üretilir. Öneriyi üreten kullanıcı onaylayamaz. Yetki bitiş tarihi geçen bağ kendiliğinden pasif olur; kişinin bireysel müşteri rolü etkilenmez.</p>
+{% if sonuc %}<p class="chip">Son öneri turu: {{ sonuc.replace('oneri-', '') }} yeni öneri</p>{% endif %}
+<p class="muted">{% for d, n in ozet.items() %}{{ durum_ad.get(d, d) }} {{ n }}{% if not loop.last %} · {% endif %}{% else %}Henüz bağ yok.{% endfor %}</p>
+<form method="post" action="/kisi-bag/oner">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button type="submit">Sicilden öneri üret</button>
+</form>
+<h2>Onay bekleyen öneriler</h2>
+<table>
+  <tr><th>Kişi</th><th>Kurum</th><th>Rol</th><th>Temsil</th><th>Yetki bitiş</th><th>Pay %</th><th>Eşleşme</th><th></th></tr>
+  {% for o in oneriler %}
+  <tr>
+    <td><a href="/partiler/{{ o.kisi_party_id }}">{{ o.kisi_ad or '-' }}</a></td>
+    <td><a href="/partiler/{{ o.kurum_party_id }}">{{ o.kurum_ad }}</a></td>
+    <td>{{ rol_ad.get(o.rol, o.rol) }}</td><td>{{ o.temsil_sekli or '-' }}</td>
+    <td>{{ o.yetki_bitis.strftime('%d.%m.%Y') if o.yetki_bitis else '-' }}</td><td>{{ o.pay_yuzde if o.pay_yuzde is not none else '-' }}</td>
+    <td>{{ o.eslesme }}</td>
+    <td>
+      <form method="post" action="/kisi-bag/karar" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="bag_id" value="{{ o.id }}"><input type="hidden" name="karar" value="AKTIF"><button type="submit">Onayla</button></form>
+      <form method="post" action="/kisi-bag/karar" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="bag_id" value="{{ o.id }}"><input type="hidden" name="karar" value="REDDEDILDI"><button type="submit">Reddet</button></form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8">Onay bekleyen öneri yok.</td></tr>
+  {% endfor %}
+</table>
+</section>
+{% endblock %}
