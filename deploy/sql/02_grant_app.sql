@@ -184,6 +184,11 @@ BEGIN
     GRANT SELECT, INSERT ON party_sicil_serh, party_sicil_sube, party_kimlik_dogrulama TO mdorm_app;
     REVOKE UPDATE, DELETE, TRUNCATE ON party_sicil_serh, party_sicil_sube, party_kimlik_dogrulama FROM mdorm_app;
   END IF;
+  -- 0081. Kişi-kurum bağı ve durum olayları yalnız eklenir.
+  IF to_regclass('public.kisi_kurum_bag') IS NOT NULL THEN
+    GRANT SELECT, INSERT ON kisi_kurum_bag, kisi_kurum_bag_olay TO mdorm_app;
+    REVOKE UPDATE, DELETE, TRUNCATE ON kisi_kurum_bag, kisi_kurum_bag_olay FROM mdorm_app;
+  END IF;
   -- 0075. Risk satırları yalnız eklenir.
   IF to_regclass('public.party_risk') IS NOT NULL THEN
     GRANT SELECT, INSERT ON party_risk TO mdorm_app;

@@ -55,6 +55,7 @@ from mdorm.outbox import consume_simulated
 from mdorm.party import utcnow
 from mdorm.sozlesme_kart import approve_contract_card
 from mdorm.security import Principal
+from mdorm.scope import has_tum
 from pathlib import Path
 
 router = APIRouter(prefix="/v1")
@@ -554,5 +555,89 @@ def post_kimlik_dogrulama(party_id: str, body: dict, session: Session = Depends(
     from mdorm import kimlik_dogrulama
 
     sonuc = kimlik_dogrulama.kaydet(session, principal, party_id, body, utcnow())
+    session.commit()
+    return sonuc
+
+
+@router.get("/parties/{party_id}/kurum-baglari")
+def get_kurum_baglari(party_id: str, session: Session = Depends(get_session), principal: Principal = Depends(get_principal)):
+    _guard_business(principal)
+    _party_kapsam(session, principal, party_id)
+    from mdorm import kisi_kurum
+    from mdorm.present import _gercek_tam
+
+    tam = _gercek_tam(principal)
+    out = []
+    for b in kisi_kurum.baglar(session, party_id, utcnow().date()):
+        out.append({"id": b["id"], "rol": b["rol"], "durum": b["durum"], "etkin": b["etkin"], "taraf": b["taraf"],
+                    "kisi_party_id": b["kisi_party_id"], "kurum_party_id": b["kurum_party_id"],
+                    "kisi_ad": b["kisi_ad"] if tam else None, "kurum_ad": b["kurum_ad"],
+                    "temsil_sekli": b["temsil_sekli"], "yetki_baslangic": b["yetki_baslangic"], "yetki_bitis": b["yetki_bitis"],
+                    "pay_yuzde": b["pay_yuzde"], "eslesme": b["eslesme"], "neden": b["neden"]})
+    return {"baglar": out}
+
+
+@router.post("/kisi-bag/oner")
+def post_kisi_bag_oner(body: dict, session: Session = Depends(get_session), principal: Principal = Depends(get_principal)):
+    from mdorm import kisi_kurum
+
+    kurum = (body or {}).get("kurum_party_id") or None
+    if kurum:
+        _party_kapsam(session, principal, kurum)
+    elif not has_tum(principal):
+        raise MdormError("YETKI", "Tüm kurumlar için öneriyi grup geneli kapsamlı kullanıcı üretir.", 403)
+    sonuc = kisi_kurum.oner(session, principal, utcnow(), kurum_party_id=kurum)
+    session.commit()
+    return sonuc
+
+
+@router.post("/kisi-bag/{bag_id}/karar")
+def post_kisi_bag_karar(bag_id: str, body: dict, session: Session = Depends(get_session), principal: Principal = Depends(get_principal)):
+    from mdorm import kisi_kurum
+
+    kisi = session.execute(text("SELECT kisi_party_id FROM kisi_kurum_bag WHERE id = :b"), {"b": bag_id}).scalar()
+    if kisi is None:
+        raise MdormError("YOK", "Bağ yok.", 404)
+    _party_kapsam(session, principal, kisi)
+    sonuc = kisi_kurum.karar(session, principal, bag_id, str((body or {}).get("karar") or ""), utcnow(), neden=str((body or {}).get("neden") or ""))
+    session.commit()
+    return sonuc
+
+
+@router.post("/kisi-bag/capraz-dogrula")
+def post_kisi_capraz(body: dict, session: Session = Depends(get_session), principal: Principal = Depends(get_principal)):
+    from mdorm import kisi_kurum
+
+    body = body or {}
+    kurum = session.execute(
+        text("SELECT s.party_id FROM party_sicil_kisi k JOIN party_sicil s ON s.id = k.sicil_id WHERE k.id = :k"),
+        {"k": str(body.get("sicil_kisi_id") or "")},
+    ).scalar()
+    if kurum is None:
+        raise MdormError("YOK", "Sicil satırı yok.", 404)
+    _party_kapsam(session, principal, kurum)
+    sonuc = kisi_kurum.capraz_dogrula(session, principal, str(body.get("sicil_kisi_id")), str(body.get("tckn") or ""),
+                                      str(body.get("ad_soyad") or ""), utcnow(), dayanak_ref=str(body.get("dayanak_ref") or ""))
+    session.commit()
+    return sonuc
+
+
+@router.post("/kisi-bag/yetki-denetle")
+def post_kisi_yetki_denetle(session: Session = Depends(get_session), principal: Principal = Depends(get_principal)):
+    from mdorm import kisi_kurum
+
+    if not has_tum(principal):
+        raise MdormError("YETKI", "Yetki süresi denetimini grup geneli kapsamlı kullanıcı çalıştırır.", 403)
+    sonuc = kisi_kurum.yetki_denetle(session, principal, utcnow())
+    session.commit()
+    return sonuc
+
+
+@router.post("/parties/{party_id}/bireysel-musteri")
+def post_bireysel_musteri(party_id: str, session: Session = Depends(get_session), principal: Principal = Depends(get_principal)):
+    _party_kapsam(session, principal, party_id)
+    from mdorm import kisi_kurum
+
+    sonuc = kisi_kurum.bireysel_musteri(session, principal, party_id, utcnow())
     session.commit()
     return sonuc

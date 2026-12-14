@@ -543,9 +543,20 @@ def parti(party_id: str, request: Request):
         from mdorm import risk as _risk
 
         risk_durum = _risk.guncel(session, party_id, utcnow())
+        from mdorm import kisi_kurum as _kk
+        from mdorm.present import _gercek_tam
+
+        kurum_baglari = _kk.baglar(session, party_id, utcnow().date())
+        if not _gercek_tam(principal):
+            for b in kurum_baglari:
+                if b["taraf"] == "kurum":
+                    b["kisi_ad"] = ""
+        bireysel = tur == "GERCEK" and session.execute(
+            text("SELECT 1 FROM party_role WHERE party_id = :p AND role_type = 'BIREYSEL_MUSTERI'"), {"p": party_id}
+        ).first() is not None
     return templates.TemplateResponse(
         request, "parti.html", _ctx(request, kayit=view, sicil=sicil_kaydi, risk=risk_durum, risk_ad=_risk.SEVIYE_AD,
-                                    akis=akis, dogrulama=dogrulama)
+                                    akis=akis, dogrulama=dogrulama, kurum_baglari=kurum_baglari, bireysel_musteri=bireysel)
     )
 
 
@@ -1284,3 +1295,64 @@ def risk_karar(
     except MdormError as exc:
         return RedirectResponse(f"/risk/{party_id}?hata={exc.mesaj}", status_code=303)
     return RedirectResponse(f"/risk/{party_id}", status_code=303)
+
+
+def _kisi_bag_yetki(principal) -> bool:
+    from mdorm import kisi_kurum
+    from mdorm.scope import has_tum
+
+    return principal is not None and bool(set(principal.roles) & kisi_kurum.KARAR_ROLLERI) and has_tum(principal)
+
+
+@router.get("/kisi-bag", response_class=HTMLResponse)
+def kisi_bag_sayfa(request: Request, sonuc: str = ""):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    if not _kisi_bag_yetki(principal):
+        return templates.TemplateResponse(request, "hata.html", _ctx(request, kod="YETKI", mesaj="Kişi-kurum bağ önerilerini grup geneli kapsamlı ana veri birimi ya da KVKK sorumlusu görür."), status_code=403)
+    from mdorm import kisi_kurum
+    from mdorm.present import _gercek_tam, mask
+
+    with _session(request) as session:
+        oneriler = kisi_kurum.oneriler(session)
+        ozet = dict(session.execute(text(
+            "SELECT o.durum, count(*) FROM kisi_kurum_bag b JOIN LATERAL (SELECT durum FROM kisi_kurum_bag_olay WHERE bag_id = b.id ORDER BY zaman DESC, id DESC LIMIT 1) o ON true GROUP BY 1"
+        )).all())
+    if not _gercek_tam(principal):
+        for o in oneriler:
+            o["kisi_ad"] = mask(o["kisi_ad"] or "") or ""
+    return templates.TemplateResponse(request, "kisi_bag.html", _ctx(
+        request, oneriler=oneriler, ozet=ozet, sonuc=sonuc, rol_ad=kisi_kurum.ROL_AD, durum_ad=kisi_kurum.DURUM_AD, csrf=principal.csrf))
+
+
+@router.post("/kisi-bag/oner")
+def kisi_bag_oner(request: Request, csrf: str = Form(...)):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    _form_csrf(principal, csrf)
+    if not _kisi_bag_yetki(principal):
+        return RedirectResponse("/kisi-bag", status_code=303)
+    from mdorm import kisi_kurum
+
+    with _session(request) as session:
+        s = kisi_kurum.oner(session, principal, utcnow())
+        session.commit()
+    return RedirectResponse(f"/kisi-bag?sonuc=oneri-{s['oneri']}", status_code=303)
+
+
+@router.post("/kisi-bag/karar")
+def kisi_bag_karar(request: Request, bag_id: str = Form(...), karar: str = Form(...), csrf: str = Form(...)):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    _form_csrf(principal, csrf)
+    if not _kisi_bag_yetki(principal):
+        return RedirectResponse("/kisi-bag", status_code=303)
+    from mdorm import kisi_kurum
+
+    with _session(request) as session:
+        kisi_kurum.karar(session, principal, bag_id, karar, utcnow())
+        session.commit()
+    return RedirectResponse("/kisi-bag", status_code=303)

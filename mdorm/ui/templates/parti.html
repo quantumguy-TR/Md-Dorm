@@ -34,6 +34,23 @@
 <p class="muted">Veri en azlığı: anne/baba adı, doğum yeri, medeni hal ve kimlik kartı seri numarası saklanmaz.</p>
 {% endif %}
 {% endif %}
+{% if bireysel_musteri %}<p class="chip">Bireysel müşteri</p>{% endif %}
+{% if kurum_baglari %}
+<h2>{{ 'Kurumlardaki rolleri' if kayit.party.party_type == 'GERCEK' else 'Bağlı kişiler (yetkili, ortak)' }}</h2>
+<table>
+  <tr><th>{{ 'Kurum' if kayit.party.party_type == 'GERCEK' else 'Kişi' }}</th><th>Rol</th><th>Temsil</th><th>Yetki başlangıç</th><th>Yetki bitiş</th><th>Pay %</th><th>Durum</th></tr>
+  {% for b in kurum_baglari %}
+  <tr>
+    <td>{% if b.taraf == 'kisi' %}<a href="/partiler/{{ b.kurum_party_id }}">{{ b.kurum_ad }}</a>{% else %}<a href="/partiler/{{ b.kisi_party_id }}">{{ b.kisi_ad or 'Gerçek kişi (maskeli)' }}</a>{% endif %}</td>
+    <td>{{ b.rol_ad }}</td><td>{{ b.temsil_sekli or '-' }}</td>
+    <td>{{ b.yetki_baslangic.strftime('%d.%m.%Y') if b.yetki_baslangic else '-' }}</td>
+    <td>{{ b.yetki_bitis.strftime('%d.%m.%Y') if b.yetki_bitis else '-' }}</td>
+    <td>{{ b.pay_yuzde if b.pay_yuzde is not none else '-' }}</td>
+    <td>{{ b.etkin_ad }}{% if b.etkin != b.durum %} <span class="chip warn">yetki süresi dolmuş</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
 {% if kayit.party.party_type == 'TUZEL' or sicil %}
 <h2>Ticaret sicili</h2>
 {% if sicil %}

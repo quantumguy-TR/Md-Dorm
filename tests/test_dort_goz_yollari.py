@@ -1,7 +1,8 @@
 """Yazma uçları dört gözden geçer ya da gerekçeli izin listesindedir.
 
 party.py içindeki party_role INSERT yalnız _replace_children fonksiyonundadır.
-O satır, dört gözden geçmiş taraf talebinin çocuk kaydıdır.
+O satır, dört gözden geçmiş taraf talebinin çocuk kaydıdır. Tek istisna kisi_kurum.bireysel_musteri:
+yalnız BIREYSEL_MUSTERI rolünü ekler (silmez, kimlik ve unvanı değiştirmez), denetim izine yazılır (0.1.169).
 """
 
 import ast
@@ -21,7 +22,7 @@ MARKERS = frozenset({
 SQL_OWNERS = {
     "location": set(),
     "contract_card": {"create_contract_card"},
-    "party_role": {"_replace_children"},
+    "party_role": {"_replace_children", "bireysel_musteri"},
     "life_state": {"approve_life_transition"},
 }
 
@@ -34,6 +35,11 @@ SQL_PATTERNS = {
 
 
 WRITE_ALLOWLIST = {
+    ("POST", "/v1/kisi-bag/oner"): "Sicil satırından kişi-kurum bağ ÖNERİSİ ekler; ana kartı değiştirmez, bağ onayı ayrı karardır.",
+    ("POST", "/v1/kisi-bag/{bag_id}/karar"): "Öneri bağını onaylar ya da reddeder; ana kartı değiştirmez, olay satırı eklenir ve denetim izine yazılır.",
+    ("POST", "/v1/kisi-bag/capraz-dogrula"): "İbraz edilen kimliği sicil deseniyle karşılaştırıp sonuç satırı ekler; TCKN saklanmaz, ana kart değişmez.",
+    ("POST", "/v1/kisi-bag/yetki-denetle"): "Süresi dolan bağlara PASIF olayı ekler; ana kartı değiştirmez, denetim izine yazılır.",
+    ("POST", "/v1/parties/{party_id}/bireysel-musteri"): "Gerçek kişi kartına bireysel müşteri rolü ekler; kimlik ve unvan değişmez, denetim izine yazılır.",
     ("POST", "/v1/parties/{party_id}/kimlik-dogrulama"): "Bireysel kimlik doğrulama sonucunu ekler; ana kartı değiştirmez, satır değiştirilemez ve denetim izine yazılır.",
     ("POST", "/risk/{party_id}/karar"): "Risk kararı ana kartı değiştirmez; yalnız eklenen, gerekçeli ve denetim izine yazılan birim kararıdır.",
     ("POST", "/v1/bos-kapsam/{tur}/{row_id}"): "Boş kapsamlı lokasyon veya org birimine sektör ve firma talebi açar. Onay ayrı karar ucundadır.",
@@ -124,6 +130,8 @@ WRITE_ALLOWLIST = {
     ("POST", "/kullanicilar/rol"): "HTML rol verme. Ana kart yazmaz. Bu uç ana kartın dört göz yoluna bağlı değildir.",
     ("POST", "/kullanicilar/kapat"): "HTML hesap kapatma. Ana kart yazmaz. Bu uç ana kartın dört göz yoluna bağlı değildir.",
     ("POST", "/kullanicilar/sifirla"): "HTML parola sıfırlama. Ana kart yazmaz. Bu uç ana kartın dört göz yoluna bağlı değildir.",
+    ("POST", "/kisi-bag/oner"): "Sicilden kişi-kurum bağ ÖNERİSİ ekler; ana kartı değiştirmez. Onay ayrı karardır.",
+    ("POST", "/kisi-bag/karar"): "Dört göz kendi içindedir: öneriyi üreten onaylayamaz (DORT_GOZ); olay satırı eklenir. tests/test_kisi_kurum.py sınar.",
     ("POST", "/aktarim/kodlar/duzelt"): "Kod listesi ara tablo satırını düzeltir. Asıl tabloya yazmaz; terfi bu sürümde yoktur.",
     ("POST", "/aktarim/duzelt"): "Ara tablo satırını düzeltir. Ana kart yazmaz; kart terfiyle açılır.",
     ("POST", "/aktarim/terfi"): "Dört göz kendi içindedir: dosyayı yükleyen terfi ettiremez (DORT_GOZ). tests/test_aktarim.py sınar.",
