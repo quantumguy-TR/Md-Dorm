@@ -1108,6 +1108,42 @@ def aktarim_uretim_sayfa(request: Request, say: str = "", tamamla_say: str = "")
         recete_teyitli=uretim_terfi.RECETE_TEYITLI, tamamla=tamamla, csrf=principal.csrf))
 
 
+@router.get("/aktarim/uretim/karar", response_class=HTMLResponse)
+def aktarim_uretim_karar_sayfa(request: Request, firma: str = ""):
+    """Kod çakışması yüzünden karar bekleyen malzeme satırları: firmadaki ad ile grup kaydındaki ad yan yana."""
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    if not _aktarim_yetki(principal):
+        return templates.TemplateResponse(request, "hata.html", _ctx(request, kod="YETKI", mesaj="Aktarım satırlarını tüm kapsamlı ana veri birimi görür ve düzeltir."), status_code=403)
+    from mdorm import uretim_terfi
+
+    with _session(request) as session:
+        firmalar = [f for f in uretim_terfi.firmalar(session) if f["cakisma"]]
+        secili = firma or (firmalar[0]["firma_no"] if firmalar else "")
+        liste = uretim_terfi.karar_listesi(session, secili) if secili else None
+        session.rollback()
+    return templates.TemplateResponse(request, "aktarim_uretim_karar.html", _ctx(
+        request, firmalar=firmalar, liste=liste, varsayilan=uretim_terfi.SEKTOR_VARSAYILAN, diger=uretim_terfi.SEKTOR_DIGER, csrf=principal.csrf))
+
+
+@router.post("/aktarim/uretim/karar")
+async def aktarim_uretim_karar(request: Request):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    form = await request.form()
+    _form_csrf(principal, str(form.get("csrf", "")))
+    from mdorm import uretim_terfi
+
+    firma = str(form.get("firma", ""))
+    kararlar = {k[6:]: str(v) for k, v in form.items() if k.startswith("karar-") and str(v) in (uretim_terfi.KARAR_BAGLA, uretim_terfi.KARAR_AYRI)}
+    with _session(request) as session:
+        uretim_terfi.karar_ver(session, principal, firma, kararlar, utcnow(), sektor=str(form.get("sektor", "")).strip())
+        session.commit()
+    return RedirectResponse(f"/aktarim/uretim/karar?firma={firma}" if firma.isalnum() else "/aktarim/uretim/karar", status_code=303)
+
+
 @router.post("/aktarim/uretim/recete-tamamla")
 def aktarim_uretim_recete_tamamla(request: Request, firma: str = Form(...), csrf: str = Form(...)):
     principal = _principal(request)

@@ -127,6 +127,7 @@ WRITE_ALLOWLIST = {
     ("POST", "/aktarim/kodlar/duzelt"): "Kod listesi ara tablo satırını düzeltir. Asıl tabloya yazmaz; terfi bu sürümde yoktur.",
     ("POST", "/aktarim/duzelt"): "Ara tablo satırını düzeltir. Ana kart yazmaz; kart terfiyle açılır.",
     ("POST", "/aktarim/terfi"): "Dört göz kendi içindedir: dosyayı yükleyen terfi ettiremez (DORT_GOZ). tests/test_aktarim.py sınar.",
+    ("POST", "/aktarim/uretim/karar"): "Dört göz kendi içindedir: üretim dosyasını yükleyen kod çakışması kararı veremez (DORT_GOZ); kayıt isteyen ve onaylayan ayrı yazılır. tests/test_aktarim.py sınar.",
     ("POST", "/aktarim/uretim/recete-tamamla"): "Dört göz kendi içindedir: üretim dosyasını yükleyen reçete sürümü açamaz (DORT_GOZ); kayıt isteyen ve onaylayan ayrı yazılır. tests/test_aktarim.py sınar.",
     ("POST", "/aktarim/uretim/terfi"): "Dört göz kendi içindedir: üretim dosyasını yükleyen asıl kayda geçiremez (DORT_GOZ); kayıt isteyen ve onaylayan ayrı yazılır. tests/test_aktarim.py sınar.",
     ("POST", "/kullanicilar/kapsam"): "HTML kapsam verme. Ana kart yazmaz. Bu uç ana kartın dört göz yoluna bağlı değildir.",
