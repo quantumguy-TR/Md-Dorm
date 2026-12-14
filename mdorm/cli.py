@@ -154,6 +154,11 @@ def main(argv: list[str] | None = None) -> int:
     ki_oner.add_argument("--kuru", action="store_true", help="Yalnız sayar, yazmaz")
     ki_den = kisi_sub.add_parser("yetki-denetle", help="Süresi dolan bağları PASIF yapar (günlük görev)")
     ki_den.add_argument("--kuru", action="store_true", help="Yalnız sayar, yazmaz")
+    grup_p = sub.add_parser("grup", help="Grup firma listesi (Vergi No + MERSİS/ticaret sicili Excel'i)")
+    grup_sub = grup_p.add_subparsers(dest="islem", required=True)
+    gr_yukle = grup_sub.add_parser("yukle-liste", help="Grup şirket önerisi + sicil/şube/yetkili kaydı; onay /grup-sirket ekranından")
+    gr_yukle.add_argument("--dosya", required=True)
+    gr_yukle.add_argument("--kuru", action="store_true", help="Yalnız sayar, yazmaz")
     olcum_p = sub.add_parser("olcum")
     olcum_sub = olcum_p.add_subparsers(dest="islem", required=True)
     ol_esleme = olcum_sub.add_parser("esleme")
@@ -275,6 +280,28 @@ def main(argv: list[str] | None = None) -> int:
                 sonuc = {**sonuc, "yazildi": False}
             else:
                 session.commit()
+            print(json.dumps(sonuc, ensure_ascii=False))
+        finally:
+            session.close()
+        return 0
+    if args.komut == "grup":
+        import json
+        from datetime import datetime, timezone
+
+        from mdorm import grup_listesi
+        from mdorm.security import Principal
+
+        liste = grup_listesi.oku(args.dosya)
+        _settings, session = _session()
+        actor = Principal("yerel-komut:grup-listesi", "POZ-VERI-YON-01", "yerel-komut", ("VERI_YONETIMI",), (), ())
+        try:
+            sonuc = grup_listesi.yukle(session, actor, liste, datetime.now(timezone.utc), dosya_adi=Path(args.dosya).name)
+            if args.kuru:
+                session.rollback()
+                sonuc = {**sonuc, "yazildi": False}
+            else:
+                session.commit()
+                sonuc = {**sonuc, "yazildi": True}
             print(json.dumps(sonuc, ensure_ascii=False))
         finally:
             session.close()

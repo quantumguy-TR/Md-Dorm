@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MARK = "KAPSAMTARAMA9"
 GET_ALLOW = {
     ("GET", "/kisi-bag"): "Öneri listesini yalnız grup geneli (tum/tum) kapsamlı ana veri birimi ya da KVKK sorumlusu açar; başkası 403 alır.",
+    ("GET", "/grup-sirket"): "Grup şirket listesini yalnız Veri Yönetimi açar; VKN gösterilmez (yalnız maskeli gerekçe), başkası 403 alır.",
     ("GET", "/risk"): "Karar bekleyen liste risk.bekleyenler içinde kapsam çiftleriyle süzülür; kapsam dışı kayıt dönmez.",
     ("GET", "/v1/health"): "Sağlık ucu kiracı kaydı taşımaz. Kapsam süzgeci bu uçta aranmaz.",
     ("GET", "/v1/gaps"): "Boşluk dizini sabit metindir. Kiracı kaydı yoktur.",
