@@ -47,6 +47,10 @@ class Settings(BaseSettings):
     clm_dogrulayici_rate_per_minute: int = Field(default=30, ge=1, le=1000)
     clm_rate_per_minute: int = Field(default=60, ge=1, le=1000)
     nexus_key: SecretStr | None = None
+    # Nexus kalite özeti okuyucusu: yalnız GET /api/v1/kalite-ozeti. Varsayılan kapalıdır.
+    nexus_okuyucu_token_enabled: bool = False
+    nexus_okuyucu_token_file: str | None = None
+    nexus_okuyucu_rate_per_minute: int = Field(default=12, ge=1, le=1000)
     nexus_key_file: str | None = None
     clm_anon_audit_per_minute: int = Field(default=10, ge=1, le=1000)
     # BP-CLM veritabanı (SQLite). MD-DORM yalnız okur (mode=ro). Boşsa Sözleşmeler sekmesi bağlantı yok der.

@@ -171,6 +171,53 @@ class ClmDogrulayiciGate:
         return None
 
 
+class NexusOkuyucuGate:
+    """Nexus kalite özeti okuyucusu. Tek uç, yalnız GET. Belirteç ayrı dosyadadır, değeri yazdırılmaz."""
+
+    YOL = "/api/v1/kalite-ozeti"
+    ROL = "NEXUS_KALITE_OKUYUCU"
+
+    def __init__(self, settings: Settings, acl_reader=None):
+        self.enabled = False
+        self._token = ""
+        self.principal: Principal | None = None
+        token, _parsed = _load_service_token(
+            settings,
+            getattr(settings, "nexus_okuyucu_token_enabled", False),
+            getattr(settings, "nexus_okuyucu_token_file", None),
+            acl_reader,
+            "Nexus okuyucu belirteci",
+        )
+        if not token:
+            return
+        self._token = token
+        self.principal = Principal(
+            sub="svc-nexus-kalite", position_code="POZ-SVC-NEXUS-KALITE", position_title="Nexus kalite okuyucu",
+            roles=(self.ROL,), sektor=(), firma=(),
+        )
+        self.enabled = True
+
+    def __repr__(self) -> str:
+        return f"NexusOkuyucuGate(enabled={self.enabled})"
+
+    def match(self, token: str) -> Principal | None:
+        if not self.enabled or self.principal is None:
+            return None
+        if _same(token, self._token):
+            return self.principal
+        return None
+
+    def same_secret(self, other) -> bool:
+        if not self.enabled or not getattr(other, "enabled", False):
+            return False
+        return _same(self._token, other._token)
+
+
+def nexus_okuyucu_yolu(method: str, path: str) -> bool:
+    text = path.split("?", 1)[0].rstrip("/")
+    return method in {"GET", "HEAD"} and text == NexusOkuyucuGate.YOL
+
+
 def dogrulama_yolu(method: str, path: str) -> bool:
     text = path.split("?", 1)[0].rstrip("/")
     if not text.startswith("/api/v1/taraf/"):

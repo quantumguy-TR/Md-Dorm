@@ -91,7 +91,10 @@ def _session_user(request: Request, session_id: str) -> Principal:
 
 
 def _checked(request: Request, principal: Principal) -> Principal:
-    from mdorm.clm_gate import aday_gonderen_yolu, clm_path_allowed, dogrulama_yolu
+    from mdorm.clm_gate import aday_gonderen_yolu, clm_path_allowed, dogrulama_yolu, nexus_okuyucu_yolu
+
+    if principal.has("NEXUS_KALITE_OKUYUCU") and not nexus_okuyucu_yolu(request.method, request.url.path):
+        raise MdormError("YETKI", "Nexus okuyucu belirteci yalnız kalite özetini okur.", 403)
 
     if principal.has("CLM_DOGRULAYICI") and not dogrulama_yolu(request.method, request.url.path):
         raise MdormError("YETKI", "CLM_DOGRULAYICI yalnız doğrulama uçlarını kullanır.", 403)
@@ -111,6 +114,10 @@ def identify(request: Request) -> Principal:
         matched = request.app.state.clm_service.match(bearer)
         if matched is None:
             gate = getattr(request.app.state, "clm_dogrulayici", None)
+            if gate is not None:
+                matched = gate.match(bearer)
+        if matched is None:
+            gate = getattr(request.app.state, "nexus_okuyucu", None)
             if gate is not None:
                 matched = gate.match(bearer)
         if matched is not None:
