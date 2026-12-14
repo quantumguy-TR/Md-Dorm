@@ -1079,7 +1079,7 @@ def aktarim_kod_sayfa(request: Request, parti: str = "", sorun: str = "", durum:
 
 
 @router.get("/aktarim/uretim", response_class=HTMLResponse)
-def aktarim_uretim_sayfa(request: Request, say: str = ""):
+def aktarim_uretim_sayfa(request: Request, say: str = "", tamamla_say: str = ""):
     """Üretim verisinin asıl kayda geçişi: firma başına durum, isteğe bağlı sayım (yazmaz)."""
     principal = _principal(request)
     if principal is None:
@@ -1094,10 +1094,25 @@ def aktarim_uretim_sayfa(request: Request, say: str = ""):
         for firma, tablo, adet in session.execute(text("SELECT firma_no, tablo, count(DISTINCT hedef_id) FROM uretim_firma_bag GROUP BY 1, 2")).all():
             gecen.setdefault(firma, {})[tablo] = adet
         sayim = uretim_terfi.terfi(session, principal, say, utcnow(), kuru=True) if say else None
+        tamamla = uretim_terfi.recete_tamamla(session, principal, tamamla_say, utcnow(), kuru=True) if tamamla_say else None
         session.rollback()
     return templates.TemplateResponse(request, "aktarim_uretim.html", _ctx(
         request, firmalar=firmalar, gecen=gecen, sayim=sayim, varsayilan=uretim_terfi.SEKTOR_VARSAYILAN, diger=uretim_terfi.SEKTOR_DIGER,
-        recete_teyitli=uretim_terfi.RECETE_TEYITLI, csrf=principal.csrf))
+        recete_teyitli=uretim_terfi.RECETE_TEYITLI, tamamla=tamamla, csrf=principal.csrf))
+
+
+@router.post("/aktarim/uretim/recete-tamamla")
+def aktarim_uretim_recete_tamamla(request: Request, firma: str = Form(...), csrf: str = Form(...)):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    _form_csrf(principal, csrf)
+    from mdorm import uretim_terfi
+
+    with _session(request) as session:
+        uretim_terfi.recete_tamamla(session, principal, firma, utcnow())
+        session.commit()
+    return RedirectResponse(f"/aktarim/uretim#f{firma}" if firma.isalnum() else "/aktarim/uretim", status_code=303)
 
 
 @router.post("/aktarim/uretim/terfi")
