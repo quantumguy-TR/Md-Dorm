@@ -44,6 +44,7 @@ Sonuç sunucuda 60 saniye bellekte tutulur. Nexus birkaç dakikada bir sorup ken
 - `satir` = temiz + sorunlu + terfi (asıl kayda geçen). Atlanan satır puana katılmaz.
 - Boyut değeri = o boyutta hiç sorunu olmayan satırların yüzdesi. `null` = bu veri setinde o boyutu ölçen denetim yok; sıfır değildir.
 - `skor` = ölçülen boyutların D8 ağırlıklı ortalaması (ağırlık ölçülen boyutlar arasında yeniden dağılır). `bant`: `YESIL` (90 üstü), `SARI` (75-90), `KIRMIZI` (75 altı). Hiç satır yoksa `skor` ve `bant` `null`.
+- Genel satırda her boyut yalnız o boyutun ölçüldüğü veri setlerinin satırlarına bölünür.
 - `alan`: İş ortağı, Yönetim, Üretim, Finans; tanımsız veri seti "Diğer".
 - Ölçüm yalnız Logo'dan MD-DORM'a yüklenmiş satırlar üzerindedir.
 

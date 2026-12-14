@@ -69,8 +69,25 @@ def test_hesap_boyut_ve_bant(client, tmp_path):
     assert masraf["boyutlar"]["tamlik"] == 75.0 and masraf["boyutlar"]["teklik"] == 50.0
     assert masraf["boyutlar"]["dogruluk"] is None and masraf["bant"] == "KIRMIZI"
     assert ozet["genel"]["satir"] == 9 and ozet["genel"]["sorunlu"] == 7
+    # Genel satırda boyut yalnız ölçüldüğü satırlara bölünür: geçerlilik masraf merkezinde de (FIRMA_YOK) ölçülür,
+    # 9 satırda 1 sorun; tutarlılık 9 satırda 4 sorun (iş ortağında 2, masraf merkezinde aynı kod iki adla 2).
+    assert ozet["genel"]["boyutlar"]["gecerlilik"] == round(100 * 8 / 9, 2)
+    assert ozet["genel"]["boyutlar"]["tutarlilik"] == round(100 * 5 / 9, 2)
+    assert ozet["genel"]["boyutlar"]["guncellik"] is None
     assert {a["tablo"] for a in ozet["asil_kayit"]} >= {"party", "product", "fixed_asset"}
     assert GIZLI_UNVAN not in str(ozet) and "BETA" not in str(ozet)
+
+
+def test_genel_boyut_yalniz_olculdugu_satirlara_bolunur():
+    """Güncellik yalnız finans setinde ölçülür; genel değer finans satırlarına bölünmelidir (14.12.2026 düzeltmesi)."""
+    genel = kalite_ozeti._Toplam()
+    genel.ekle("TERFI", [], 1000, kalite_ozeti.DENETIMLER["is_ortagi"])
+    genel.ekle("TEMIZ", [], 80, kalite_ozeti.DENETIMLER["kasa"])
+    genel.ekle("SORUNLU", ["HAREKETSIZ"], 20, kalite_ozeti.DENETIMLER["kasa"])
+    boyut = genel.ozet()["boyutlar"]
+    assert boyut["guncellik"] == 80.0            # 1100 satıra bölünseydi 98,18 çıkardı
+    assert boyut["tamlik"] == 100.0 and boyut["dogruluk"] is None
+    assert boyut["tutarlilik"] == 100.0          # yalnız iş ortağında ölçülür: 1000 / 1000
 
 
 def test_her_sorun_kodu_bir_boyuta_bagli():
