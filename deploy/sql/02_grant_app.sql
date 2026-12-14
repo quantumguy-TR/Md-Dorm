@@ -184,6 +184,11 @@ BEGIN
     GRANT SELECT, INSERT ON party_risk TO mdorm_app;
     REVOKE UPDATE, DELETE, TRUNCATE ON party_risk FROM mdorm_app;
   END IF;
+  -- 0077. Eşleme eşikleri yalnız göçle eklenir; uygulama okur.
+  IF to_regclass('public.esleme_esik') IS NOT NULL THEN
+    GRANT SELECT ON esleme_esik TO mdorm_app;
+    REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON esleme_esik FROM mdorm_app;
+  END IF;
   IF to_regclass('public.apivom_evidence') IS NOT NULL THEN
     REVOKE UPDATE, DELETE, TRUNCATE ON apivom_evidence FROM mdorm_app;
   END IF;

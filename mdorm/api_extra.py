@@ -31,7 +31,7 @@ from mdorm.domain import (
 from mdorm.domain import approve_retention
 from mdorm.dsar import act, add_proof, open_request, overdue, review
 from mdorm.errors import MdormError
-from mdorm.engines import decide_duplicate, evaluate_dmn, import_dmn, quality_score, similarity
+from mdorm.engines import evaluate_dmn, import_dmn, quality_score
 from mdorm.golden import approve_example_parameter, save_example_parameter
 from mdorm.gtin import assign_gtin, configure_prefix, validate_gtin
 from mdorm.logo_read import read_rest, read_sql, save_fixture, save_mapping
@@ -52,7 +52,7 @@ from mdorm.masterdata import (
     unmerge,
 )
 from mdorm.outbox import consume_simulated
-from mdorm.party import require_topic, utcnow
+from mdorm.party import utcnow
 from mdorm.sozlesme_kart import approve_contract_card
 from mdorm.security import Principal
 from pathlib import Path
@@ -197,15 +197,15 @@ def post_quality(body: dict, principal: Principal = Depends(get_principal)):
 
 
 @router.post("/matches/decide")
-def post_match(body: dict, principal: Principal = Depends(get_principal)):
+def post_match(body: dict, session: Session = Depends(get_session), principal: Principal = Depends(get_principal)):
     _guard_business(principal)
-    score = similarity(body.get("left") or "", body.get("right") or "")
-    try:
-        decision = decide_duplicate(score, body.get("auto"), body.get("review"))
-    except Exception:
-        require_topic("Mükerrer eşlemede otomatik öneri ve inceleme eşikleri")
-        raise
-    return {"benzerlik": score, "karar": decision}
+    from mdorm import esleme_esik
+
+    if "auto" in body or "review" in body:
+        raise MdormError("ESIK", "Eşik çağrıda verilmez; 14.12.2026 kararındaki eşikler kullanılır.", 422)
+    tur = body.get("tur") or "TUZEL"
+    sonuc = esleme_esik.karar(session, tur, body.get("left") or "", body.get("right") or "")
+    return {"benzerlik": sonuc["benzerlik"], "karar": sonuc["karar"], "tur": tur, "esik_kimlik": sonuc["esik_kimlik"]}
 
 
 @router.post("/products/{product_id}/categories")
