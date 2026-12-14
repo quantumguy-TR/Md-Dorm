@@ -385,7 +385,19 @@ def test_uretim_terfi_tekil_kayit_firma_bagi(client, tmp_path):
     avb = _login(client, "avb.terfi", "parola-kapsam-1")
     sayfa = client.get(f"/aktarim/uretim?say={f}")
     assert sayfa.status_code == 200 and "hiçbir şey yazılmadı" in sayfa.text
+    with client.app.state.session_factory() as session:
+        satir = {r["firma_no"]: r for r in uretim_terfi.firmalar(session)}
+        # f: yalnız sabit kıymet kartı, adı boş kart ve iki sorunlu reçete kaldı; g: kod çakışması karar bekliyor
+        assert (satir[f]["gecebilir"], satir[f]["sabit_kiymet_karti"], satir[f]["karar"], satir[f]["recete"], satir[f]["teyit"]) == (0, 1, 2, 2, 1)
+        assert (satir[g]["gecebilir"], satir[g]["karar"]) == (0, 1)
+        assert satir[f]["son"]["detail"]["malzeme"]["acilan"] == 0
+        assert session.execute(text("SELECT teyit_bekleyen_satir FROM uretim_firma_bag WHERE tablo = 'bom_header' AND logo_kod = 'R-TAM'")).scalar() == 1
+    sayfa = client.get("/aktarim/uretim")
+    assert "Geçecek satır kalmadı" in sayfa.text and "reçete teyit bekliyor" in sayfa.text and "Son basış" in sayfa.text
+    assert 'name="recete"' not in sayfa.text
     bas = client.post("/aktarim/uretim/terfi", data={"firma": f, "csrf": avb["csrf"], "sektor": ""}, follow_redirects=False)
     assert bas.status_code == 303
+    kutu = client.post("/aktarim/uretim/terfi", data={"firma": f, "csrf": avb["csrf"], "sektor": "", "recete": "1"}, follow_redirects=False)
+    assert kutu.status_code == 409
     alan = client.get("/anaveri/12")
     assert alan.status_code == 200 and "Asıl kayda geçen" in alan.text
