@@ -3,7 +3,8 @@
 {% block body %}
 <section class="card">
   <h1>Sözleşmeler</h1>
-  <p>Sözleşmelerin asıl kaydı BP-CLM'dedir; MD-DORM bu kayıtları salt okunur gösterir. Düzenleme, taraf rolleri ve belge BP-CLM ekranındadır.</p>
+  <p>Sözleşmelerin asıl kaydı BP-CLM'dedir; MD-DORM bu kayıtları salt okunur gösterir. Satıra tıklayınca sözleşme BP-CLM ekranında yeni sekmede açılır; düzenleme, taraf rolleri ve belge oradadır. Taraf adı MD-DORM'daki iş ortağı kartını açar.</p>
+  <p><a class="button" href="{{ clm_url }}/" target="_blank" rel="noopener">BP-CLM ekranını aç</a></p>
   {% if clm_hata %}
   <p class="chip warn">BP-CLM bağlantısı: {{ clm_hata }}</p>
   {% elif clm %}
@@ -17,8 +18,11 @@
     <tr><th>Sözleşme no</th><th>Başlık</th><th>Tür</th><th>Durum</th><th>Başlangıç</th><th>Bitiş</th><th>Taraflar</th></tr>
     {% for s in clm.sozlesmeler %}
     <tr>
-      <td><a href="{{ clm_url }}/#/sozlesme/{{ s.id }}" target="_blank" rel="noopener">{{ s.no }}</a></td>
-      <td>{{ s.baslik }}</td><td>{{ s.tur }}</td><td>{{ s.durum }}</td><td>{{ s.baslangic }}</td><td>{{ s.bitis }}</td>
+      {% set ac = clm_url ~ "/#/sozlesme/" ~ s.id %}
+      <td><a href="{{ ac }}" target="_blank" rel="noopener" title="BP-CLM'de aç">{{ s.no }}</a></td>
+      <td><a href="{{ ac }}" target="_blank" rel="noopener" title="BP-CLM'de aç">{{ s.baslik or '-' }}</a></td>
+      <td><a href="{{ ac }}" target="_blank" rel="noopener">{{ s.tur }}</a></td><td><a href="{{ ac }}" target="_blank" rel="noopener">{{ s.durum }}</a></td>
+      <td><a href="{{ ac }}" target="_blank" rel="noopener">{{ s.baslangic }}</a></td><td><a href="{{ ac }}" target="_blank" rel="noopener">{{ s.bitis }}</a></td>
       <td>{% for t in s.taraflar %}<div>{{ t.rol }}{% if t.biz %} (grup){% endif %}: {% if t.mdorm_id %}<a href="/partiler/{{ t.mdorm_id }}">{{ t.ad or t.mdorm_kod }}</a>{% else %}{{ t.ad or '-' }} <span class="muted">· MD-DORM'a bağlı değil</span>{% endif %}{% if t.teyit_bekliyor %} <span class="chip warn">rol teyit bekliyor</span>{% endif %}</div>{% endfor %}</td>
     </tr>
     {% else %}

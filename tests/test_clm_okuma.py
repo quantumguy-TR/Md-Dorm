@@ -82,6 +82,7 @@ def test_sekme_ekrani(client, tmp_path):
         assert r.status_code == 200, r.text
         assert "NX-SZL-0000AAAA" in r.text and "/#/sozlesme/CTR-1" in r.text and "rol teyit bekliyor" in r.text
         assert "BPCLM üzerine kurulmamıştır" not in r.text
+        assert r.text.count("/#/sozlesme/CTR-1") >= 6 and "BP-CLM ekranını aç" in r.text
         r = client.get("/anaveri")
         assert r.status_code == 200, r.text
         assert "sözleşme BP-CLM&#39;den salt okunur" in r.text or "sözleşme BP-CLM'den salt okunur" in r.text
