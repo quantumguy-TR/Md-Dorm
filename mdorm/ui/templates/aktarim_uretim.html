@@ -5,28 +5,41 @@
 <p><a href="/aktarim">İş ortakları</a> · <a href="/aktarim/kodlar">Masraf merkezleri, özel kodlar ve üretim verisi</a> · <strong>Üretim verisini asıl kayda geçir</strong></p>
 <p class="muted">Malzeme grup genelinde tek kayıt olur; firmalardaki Logo kartları ona bağlanır. Aynı kod başka bir adla zaten varsa satır ara tabloda kalır ve karar bekler. Yalnız "aynı ad farklı kod" sorunu taşıyan satır geçer ve birleştirme adayı olarak işaretlenir. Sabit kıymet firma önekiyle yazılır. Asıl kayıt silinmez: geçiş geri alınmaz. Yükleyen kişi geçiremez.</p>
 {% if not firmalar %}<p>Yüklenmiş üretim verisi yok.</p>{% else %}
+{% set ozet = {"acilan": "açılan", "baglanan": "var olan kayda bağlanan", "kod_cakismasi": "kod çakışması", "kalan": "sonraki basışa kalan", "satir": "bileşen satırı", "operasyon": "operasyon"} %}
 <table>
-  <thead><tr><th>Firma</th><th>Bekleyen satır</th><th>Geçen satır</th><th>Malzeme</th><th>Ürün ağacı</th><th>Rota</th><th>Sabit kıymet</th><th></th></tr></thead>
+  <thead><tr><th>Firma</th><th>Şimdi geçebilecek</th><th>Basmakla geçmeyecek</th><th>Bekleyen ürün ağacı</th><th>Asıl kayıtta: malzeme</th><th>Ürün ağacı</th><th>Rota</th><th>Sabit kıymet</th><th></th></tr></thead>
   <tbody>
   {% for f in firmalar %}
-    <tr>
-      <td>{{ f.firma_no }}</td><td>{{ f.bekleyen }}</td><td>{{ f.gecen }}</td>
-      {% for t in ["product", "bom_header", "routing_header", "fixed_asset"] %}<td>{{ gecen.get(f.firma_no, {}).get(t, 0) }}</td>{% endfor %}
+    <tr id="f{{ f.firma_no }}">
+      <td>{{ f.firma_no }}</td>
+      <td><strong>{{ f.gecebilir }}</strong></td>
+      <td>{{ f.sabit_kiymet_karti + f.karar }}{% if f.sabit_kiymet_karti or f.karar %}<br><span class="muted">{{ f.sabit_kiymet_karti }} sabit kıymet kartı (malzeme sayılmaz), {{ f.karar }} karar bekleyen</span>{% endif %}</td>
+      <td>{{ f.recete }}</td>
+      {% for t in ["product", "bom_header", "routing_header", "fixed_asset"] %}<td>{{ gecen.get(f.firma_no, {}).get(t, 0) }}{% if t == "bom_header" and f.teyit %}<br><span class="muted">{{ f.teyit }} reçete teyit bekliyor (eksik olabilir)</span>{% endif %}</td>{% endfor %}
       <td>
         <a href="/aktarim/uretim?say={{ f.firma_no }}">Önce say</a>
+        {% if f.gecebilir %}
         <form method="post" action="/aktarim/uretim/terfi" style="display:inline">
           <input type="hidden" name="csrf" value="{{ csrf }}">
           <input type="hidden" name="firma" value="{{ f.firma_no }}">
           <label>Sektör <input name="sektor" size="2" value="{{ varsayilan.get(f.firma_no, diger) }}"></label>
-          <label><input type="checkbox" name="recete" value="1"> Ürün ağaçlarını da geçir</label>
+          {% if recete_teyitli %}<label><input type="checkbox" name="recete" value="1"> Ürün ağaçlarını da geçir</label>{% endif %}
           <button type="submit">Asıl kayda geçir</button>
         </form>
+        {% else %}<span class="muted">Geçecek satır kalmadı.</span>{% endif %}
+        {% if f.son %}
+        <p class="muted">Son basış {{ f.son.at.strftime("%d.%m.%Y %H:%M") }} UTC:
+          {% for baslik, anahtar in [("malzeme", "malzeme"), ("ürün ağacı", "urun_agaci"), ("rota", "rota"), ("sabit kıymet", "sabit_kiymet")] %}{% if f.son.detail.get(anahtar) %}
+          {{ baslik }} {% for k, v in f.son.detail[anahtar].items() if k in ozet and v %}{{ v }} {{ ozet[k] }}{% if not loop.last %}, {% endif %}{% else %}değişmedi{% endfor %}{% if not loop.last %};{% endif %}
+          {% endif %}{% endfor %}</p>
+        {% endif %}
       </td>
     </tr>
   {% endfor %}
   </tbody>
 </table>
-<p class="muted">Malzeme her basışta en çok 5.000 kart geçer; malzeme bitince rota ve sabit kıymet geçer. Ürün ağaçları yalnız kutu işaretlenirse geçer: Logo satır türü 1 ve 3'ün anlamı teyit edilene kadar işaretlemeyin, çünkü bu satırlar bileşen olarak alınmaz ve geçiş geri alınmaz.</p>
+<p class="muted">Malzeme her basışta en çok 5.000 kart geçer; malzeme bitince rota ve sabit kıymet geçer. "Basmakla geçmeyecek" satırlar ara tabloda kalır: sabit kıymet kartları sabit kıymet olarak ayrıca geçer, karar bekleyenler <a href="/aktarim/kodlar">üretim verisi</a> ekranında düzeltilir.</p>
+<p class="muted">{% if recete_teyitli %}Ürün ağaçları yalnız kutu işaretlenirse geçer.{% else %}Ürün ağaçları şu an geçirilemez: Logo satır türü 1 ve 3'ün anlamı üretimce teyit edilene kadar bekletiliyor. Asıl kayda geçmiş reçetelerden "teyit bekliyor" denenler bu satırlar alınmadan geçti; teyit gelince eksik satırlarla yeni reçete sürümü açılır.{% endif %}</p>
 {% endif %}
 {% if sayim %}
 <div class="card">

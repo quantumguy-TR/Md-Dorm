@@ -9,6 +9,7 @@ Asıl tablolarda silme yoktur: geçiş geri alınmaz, yalnız yedekten dönülü
 
 from __future__ import annotations
 
+import json
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 
@@ -178,11 +179,11 @@ def _bag_yaz(session: Session, bag: list) -> None:
             text(
                 """
                 INSERT INTO uretim_firma_bag (tablo, hedef_id, firma_no, logo_kod, logo_logicalref, tur, aktif, son_hareket,
-                                              birlestirme_adayi, aktarim_kod_id, kayit, kaydeden)
-                VALUES (:tablo, :hedef, :firma, :kod, :ref, :tur, :aktif, :son, :aday, :satir, :now, :kim)
+                                              birlestirme_adayi, aktarim_kod_id, kayit, kaydeden, teyit_bekleyen_satir)
+                VALUES (:tablo, :hedef, :firma, :kod, :ref, :tur, :aktif, :son, :aday, :satir, :now, :kim, :teyit)
                 """
             ),
-            bag[i:i + _DILIM],
+            [{"teyit": 0, **b} for b in bag[i:i + _DILIM]],
         )
 
 
@@ -231,7 +232,7 @@ def _urun_agaci(session: Session, principal: Principal, firma: str, now: datetim
             idler.append(s["id"])
             hedefler.append(hid)
         bag.append({"tablo": "bom_header", "hedef": hid, "firma": firma, "kod": r["kod"], "ref": None, "tur": r["tur"], "aktif": r["aktif"],
-                    "son": None, "aday": False, "satir": r["id"], "now": now, "kim": principal.sub})
+                    "son": None, "aday": False, "satir": r["id"], "now": now, "kim": principal.sub, "teyit": len(diger)})
         idler.append(r["id"])
         hedefler.append(hid)
         sonuc["acilan"] += 1
@@ -407,17 +408,45 @@ def sayilar(session: Session) -> dict:
     return dict(session.execute(text("SELECT tablo, count(DISTINCT hedef_id) FROM uretim_firma_bag GROUP BY 1")).all())
 
 
+# Ürün ağaçları, Logo satır türü 1 ve 3'ün anlamı üretimce teyit edilene kadar ekrandan geçirilemez
+# (13 ve 14 Aralık 2026 kararları). Teyit gelince satır türü kuralıyla birlikte True yapılır.
+RECETE_TEYITLI = False
+
+
 def firmalar(session: Session) -> list:
-    """Üretim verisi yüklenmiş firmalar ve geçişi bekleyen satır sayıları."""
+    """Üretim verisi yüklenmiş firmalar. gecebilir: düğmeyle geçecek satırlar (malzeme, rota, sabit kıymet);
+    recete: bekleyen ürün ağaçları (ayrı karar); gecmez: basmakla geçmeyecekler (malzeme sayılmayan sabit kıymet
+    kartları ve karar bekleyen sorunlu satırlar); teyit: asıl kayda geçmiş ama satır türü teyidi bekleyen reçeteler."""
+    teyit = dict(session.execute(text(
+        "SELECT firma_no, count(*) FROM uretim_firma_bag WHERE tablo = 'bom_header' AND teyit_bekleyen_satir > 0 GROUP BY 1")).all())
+    son = {}
+    for ref, at, detail in session.execute(text(
+        """
+        SELECT DISTINCT ON (object_ref) object_ref, at, detail FROM audit_log
+        WHERE action = 'AKTARIM_TERFI' AND object_ref LIKE 'uretim:%' ORDER BY object_ref, seq DESC
+        """)).all():
+        son[ref.split(":", 1)[1]] = {"at": at, "detail": detail if isinstance(detail, dict) else json.loads(detail or "{}")}
     return [
-        dict(r) for r in session.execute(
+        {**dict(r), "teyit": teyit.get(r["firma_no"], 0), "son": son.get(r["firma_no"])} for r in session.execute(
             text(
                 """
                 SELECT firma_no, count(*) FILTER (WHERE durum = 'TERFI') AS gecen,
-                       count(*) FILTER (WHERE durum IN ('TEMIZ', 'SORUNLU')) AS bekleyen
-                FROM aktarim_kod WHERE veri_seti IN ('malzeme', 'urun_agaci', 'rota', 'sabit_kiymet') AND firma_no <> ''
+                       count(*) FILTER (WHERE bekler AND veri_seti <> 'urun_agaci' AND gecer) AS gecebilir,
+                       count(*) FILTER (WHERE bekler AND veri_seti = 'urun_agaci') AS recete,
+                       count(*) FILTER (WHERE bekler AND veri_seti = 'malzeme' AND tur = :sk) AS sabit_kiymet_karti,
+                       count(*) FILTER (WHERE bekler AND veri_seti <> 'urun_agaci' AND NOT gecer AND NOT (veri_seti = 'malzeme' AND tur = :sk)) AS karar
+                FROM (
+                  SELECT firma_no, veri_seti, tur, durum, durum IN ('TEMIZ', 'SORUNLU') AS bekler,
+                         CASE WHEN veri_seti = 'malzeme'
+                              THEN tur <> :sk AND (durum = 'TEMIZ' OR coalesce(sorunlar, '{}') <@ ARRAY['AD_COK_KOD'])
+                              WHEN veri_seti = 'sabit_kiymet'
+                              THEN durum = 'TEMIZ' AND btrim(coalesce(ham->>'kayit_iptal', '0')) IN ('', '0')
+                              ELSE durum = 'TEMIZ' END AS gecer
+                  FROM aktarim_kod WHERE veri_seti IN ('malzeme', 'urun_agaci', 'rota', 'sabit_kiymet') AND firma_no <> ''
+                ) k
                 GROUP BY 1 ORDER BY 1
                 """
-            )
+            ),
+            {"sk": SABIT_KIYMET_TURU},
         ).mappings()
     ]

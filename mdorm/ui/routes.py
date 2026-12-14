@@ -1096,7 +1096,8 @@ def aktarim_uretim_sayfa(request: Request, say: str = ""):
         sayim = uretim_terfi.terfi(session, principal, say, utcnow(), kuru=True) if say else None
         session.rollback()
     return templates.TemplateResponse(request, "aktarim_uretim.html", _ctx(
-        request, firmalar=firmalar, gecen=gecen, sayim=sayim, varsayilan=uretim_terfi.SEKTOR_VARSAYILAN, diger=uretim_terfi.SEKTOR_DIGER, csrf=principal.csrf))
+        request, firmalar=firmalar, gecen=gecen, sayim=sayim, varsayilan=uretim_terfi.SEKTOR_VARSAYILAN, diger=uretim_terfi.SEKTOR_DIGER,
+        recete_teyitli=uretim_terfi.RECETE_TEYITLI, csrf=principal.csrf))
 
 
 @router.post("/aktarim/uretim/terfi")
@@ -1107,10 +1108,12 @@ def aktarim_uretim_terfi(request: Request, firma: str = Form(...), csrf: str = F
     _form_csrf(principal, csrf)
     from mdorm import uretim_terfi
 
+    if recete == "1" and not uretim_terfi.RECETE_TEYITLI:
+        raise MdormError("RECETE_TEYIT_BEKLIYOR", "Ürün ağaçları, Logo satır türü teyidi gelene kadar asıl kayda geçirilemez.", 409)
     with _session(request) as session:
         uretim_terfi.terfi(session, principal, firma, utcnow(), sektor=sektor.strip(), azami=5000, recete=recete == "1")
         session.commit()
-    return RedirectResponse("/aktarim/uretim", status_code=303)
+    return RedirectResponse(f"/aktarim/uretim#f{firma}" if firma.isalnum() else "/aktarim/uretim", status_code=303)
 
 
 @router.post("/aktarim/kodlar/duzelt")
