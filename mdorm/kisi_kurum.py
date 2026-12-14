@@ -77,7 +77,7 @@ def _guncel_siciller(session: Session, kurum_party_id: str | None):
     return session.execute(
         text(
             f"""
-            SELECT DISTINCT ON (s.party_id) s.id, s.party_id FROM party_sicil s JOIN party p ON p.id = s.party_id
+            SELECT DISTINCT ON (s.party_id) s.id, s.party_id, s.kart FROM party_sicil s JOIN party p ON p.id = s.party_id
              WHERE NOT s.bulunamadi AND p.party_type = 'TUZEL' {kosul}
              ORDER BY s.party_id, s.sorgu_zamani DESC, s.id DESC
             """
@@ -88,7 +88,7 @@ def _guncel_siciller(session: Session, kurum_party_id: str | None):
 
 def oner(session: Session, principal: Principal, now: datetime, *, kurum_party_id: str | None = None) -> dict:
     _yetki(principal, KARAR_ROLLERI | {"BT_YONETICISI"}, "Bağ önerisini ana veri birimi üretir.")
-    sayac = {"oneri": 0, "zaten_var": 0, "kisi_karti_yok": 0, "cok_aday": 0, "maskesiz": 0, "tuzel_ortak": 0}
+    sayac = {"oneri": 0, "zaten_var": 0, "kisi_karti_yok": 0, "cok_aday": 0, "maskesiz": 0, "tuzel_ortak": 0, "ad_eslesmesi": 0}
     for s in _guncel_siciller(session, kurum_party_id):
         kisiler = session.execute(
             text("SELECT * FROM party_sicil_kisi WHERE sicil_id = :s AND tur = ANY (:t) ORDER BY tur, sira"),
@@ -99,9 +99,13 @@ def oner(session: Session, principal: Principal, now: datetime, *, kurum_party_i
                 sayac["tuzel_ortak"] += 1
                 continue
             desen = re.sub(r"[^0-9*xX]", "", k["kimlik_maskeli"] or "")
+            yalniz_ad = False
             if len(desen) != 11 or sum(c.isdigit() for c in desen) < 2:
-                sayac["maskesiz"] += 1
-                continue
+                if s["kart"] != "GRUP_LISTESI":
+                    sayac["maskesiz"] += 1
+                    continue
+                # Grup firma listesinde kimlik numarası yok: yalnız ad eşleşmesi önerilir, onaylayan kimliği teyit eder.
+                yalniz_ad = True
             adaylar = session.execute(
                 text(
                     """
@@ -111,7 +115,7 @@ def oner(session: Session, principal: Principal, now: datetime, *, kurum_party_i
                 ),
                 {"ad": normalize_title(k["ad_unvan"] or ""), "kurum": s["party_id"]},
             ).all()
-            uyan = [a.id for a in adaylar if maske_uyar(desen, a.id_value)]
+            uyan = [a.id for a in adaylar] if yalniz_ad else [a.id for a in adaylar if maske_uyar(desen, a.id_value)]
             if not uyan:
                 sayac["kisi_karti_yok"] += 1
                 continue
@@ -132,15 +136,20 @@ def oner(session: Session, principal: Principal, now: datetime, *, kurum_party_i
                     """
                     INSERT INTO kisi_kurum_bag (id, kisi_party_id, kurum_party_id, sicil_kisi_id, rol, temsil_sekli, yetki_baslangic,
                                                 yetki_bitis, pay_yuzde, eslesme, kaynak, zaman, kaydeden)
-                    VALUES (:id, :kisi, :kurum, :sk, :rol, :temsil, :bas, :bitis, :pay, 'MASKE_AD', 'SICIL', :now, :kim)
+                    VALUES (:id, :kisi, :kurum, :sk, :rol, :temsil, :bas, :bitis, :pay, :eslesme, 'SICIL', :now, :kim)
                     """
                 ),
                 {"id": bag, "kisi": kisi, "kurum": s["party_id"], "sk": k["id"], "rol": ROL[k["tur"]],
                  "temsil": k["temsil_sekli"] or k["musterek"] or "", "bas": k["yetki_baslangic"], "bitis": k["yetki_bitis"],
-                 "pay": k["pay_yuzde"], "now": now, "kim": principal.sub},
+                 "pay": k["pay_yuzde"], "now": now, "kim": principal.sub,
+                 "eslesme": "ELLE" if yalniz_ad else "MASKE_AD"},
             )
-            _olay(session, bag, "ONERI", "Sicilde ad ve maskeli TCKN deseni tek kişi kartıyla uyuştu.", now, principal)
+            neden = ("Grup firma listesinde ad tek kişi kartıyla uyuştu; kimlik numarası yok, onaydan önce kimlik teyit edilmeli."
+                     if yalniz_ad else "Sicilde ad ve maskeli TCKN deseni tek kişi kartıyla uyuştu.")
+            _olay(session, bag, "ONERI", neden, now, principal)
             sayac["oneri"] += 1
+            if yalniz_ad:
+                sayac["ad_eslesmesi"] += 1
     append_audit(session, at=now, actor=principal.sub, position=principal.position_code, action="KISI_BAG_ONERI",
                  object_ref=f"party:{kurum_party_id}" if kurum_party_id else "kisi_kurum_bag:tum", detail=sayac)
     return sayac

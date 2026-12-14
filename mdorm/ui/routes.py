@@ -1297,6 +1297,49 @@ def risk_karar(
     return RedirectResponse(f"/risk/{party_id}", status_code=303)
 
 
+@router.get("/grup-sirket", response_class=HTMLResponse)
+def grup_sirket_sayfa(request: Request, hata: str = ""):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    if not principal.has("VERI_YONETIMI"):
+        return templates.TemplateResponse(request, "hata.html", _ctx(request, kod="YETKI", mesaj="Grup şirket listesini Veri Yönetimi görür ve onaylar."), status_code=403)
+    from mdorm import grup_listesi
+
+    with _session(request) as session:
+        kayitlar = grup_listesi.bekleyenler(session)
+        yetki = [dict(r) for r in session.execute(text(
+            """
+            SELECT p.id AS party_id, p.title_raw AS title, k.gorev, k.yetki_bitis
+              FROM party_sicil_kisi k JOIN party_sicil s ON s.id = k.sicil_id JOIN party p ON p.id = s.party_id
+             WHERE s.kart = 'GRUP_LISTESI' AND k.yetki_bitis IS NOT NULL AND k.yetki_bitis <= CURRENT_DATE + 365
+               AND s.id = (SELECT s2.id FROM party_sicil s2 WHERE s2.party_id = s.party_id ORDER BY s2.sorgu_zamani DESC, s2.id DESC LIMIT 1)
+             ORDER BY k.yetki_bitis, p.title_raw
+            """
+        )).mappings().all()]
+    return templates.TemplateResponse(request, "grup_sirket.html", _ctx(
+        request, kayitlar=kayitlar, yetki=yetki, hata=hata, ben=principal.sub, csrf=principal.csrf))
+
+
+@router.post("/grup-sirket/onay")
+def grup_sirket_onay(request: Request, kayit_id: str = Form(...), csrf: str = Form(...)):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    _form_csrf(principal, csrf)
+    from urllib.parse import quote
+
+    from mdorm import grup_sirket
+
+    try:
+        with _session(request) as session:
+            grup_sirket.onayla(session, principal, kayit_id, utcnow())
+            session.commit()
+    except MdormError as exc:
+        return RedirectResponse(f"/grup-sirket?hata={quote(exc.mesaj)}", status_code=303)
+    return RedirectResponse("/grup-sirket", status_code=303)
+
+
 def _kisi_bag_yetki(principal) -> bool:
     from mdorm import kisi_kurum
     from mdorm.scope import has_tum

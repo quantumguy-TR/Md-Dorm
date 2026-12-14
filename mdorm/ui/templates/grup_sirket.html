@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Grup şirket listesi · MDORM{% endblock %}
+{% block body %}
+<section class="card">
+<h1>Grup şirket listesi</h1>
+<p>Grup içi şirketler vergi numarasıyla tutulur; numara düz metin saklanmaz, yalnız özeti durur. Bir öneri yayına, öneren dışında Veri Yönetimi'nden bir kişinin onayıyla girer. Yayındaki listede vergi numarası olan iş ortağı kartları kendiliğinden "grup içi" olur.</p>
+{% if hata %}<p class="chip">{{ hata }}</p>{% endif %}
+<h2>Kayıtlar</h2>
+<table>
+  <tr><th>Durum</th><th>Gerekçe</th><th>Öneren</th><th>Onaylayan</th><th>Tarih</th><th></th></tr>
+  {% for k in kayitlar %}
+  <tr>
+    <td>{{ {'ONAY_BEKLIYOR': 'Onay bekliyor', 'YAYINDA': 'Yayında', 'KALDIR_BEKLIYOR': 'Kaldırma onayı bekliyor', 'KALDIRILDI': 'Kaldırıldı'}.get(k.durum, k.durum) }}</td>
+    <td>{{ k.gerekce }}</td><td>{{ k.oneren }}</td><td>{{ k.onaylayan or '-' }}</td>
+    <td>{{ k.guncelleme.strftime('%d.%m.%Y') if k.guncelleme else '-' }}</td>
+    <td>{% if k.durum in ('ONAY_BEKLIYOR', 'KALDIR_BEKLIYOR') and k.oneren != ben %}
+      <form method="post" action="/grup-sirket/onay" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="kayit_id" value="{{ k.id }}"><button type="submit">Onayla</button></form>
+    {% elif k.oneren == ben and k.durum in ('ONAY_BEKLIYOR', 'KALDIR_BEKLIYOR') %}<span class="muted">Kendi öneriniz</span>{% endif %}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6">Kayıt yok.</td></tr>
+  {% endfor %}
+</table>
+<h2>Bir yıl içinde biten yetkiler</h2>
+<p class="muted">Grup firma listesinden gelen sicil kayıtlarında yetki süresi önümüzdeki 12 ay içinde dolan yetkililer. Süre dolmadan yeni karar tescil edilmelidir.</p>
+<table>
+  <tr><th>Firma</th><th>Görev</th><th>Yetki bitiş</th></tr>
+  {% for y in yetki %}
+  <tr><td><a href="/partiler/{{ y.party_id }}">{{ y.title }}</a></td><td>{{ y.gorev }}</td><td>{{ y.yetki_bitis.strftime('%d.%m.%Y') }}</td></tr>
+  {% else %}
+  <tr><td colspan="3">Bir yıl içinde biten yetki yok.</td></tr>
+  {% endfor %}
+</table>
+</section>
+{% endblock %}

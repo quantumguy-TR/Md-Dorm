@@ -132,6 +132,7 @@ WRITE_ALLOWLIST = {
     ("POST", "/kullanicilar/sifirla"): "HTML parola sıfırlama. Ana kart yazmaz. Bu uç ana kartın dört göz yoluna bağlı değildir.",
     ("POST", "/kisi-bag/oner"): "Sicilden kişi-kurum bağ ÖNERİSİ ekler; ana kartı değiştirmez. Onay ayrı karardır.",
     ("POST", "/kisi-bag/karar"): "Dört göz kendi içindedir: öneriyi üreten onaylayamaz (DORT_GOZ); olay satırı eklenir. tests/test_kisi_kurum.py sınar.",
+    ("POST", "/grup-sirket/onay"): "Dört göz veritabanı işlevinde (mdorm_grup_onay): öneren kendi önerisini onaylayamaz; yalnız Veri Yönetimi. tests/test_grup_listesi.py sınar.",
     ("POST", "/aktarim/kodlar/duzelt"): "Kod listesi ara tablo satırını düzeltir. Asıl tabloya yazmaz; terfi bu sürümde yoktur.",
     ("POST", "/aktarim/duzelt"): "Ara tablo satırını düzeltir. Ana kart yazmaz; kart terfiyle açılır.",
     ("POST", "/aktarim/terfi"): "Dört göz kendi içindedir: dosyayı yükleyen terfi ettiremez (DORT_GOZ). tests/test_aktarim.py sınar.",
