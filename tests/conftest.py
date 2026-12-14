@@ -105,7 +105,7 @@ def clean(migrated):
             text(
                 """
                 TRUNCATE
-                  party_risk, kisi_kurum_bag_olay, kisi_kurum_bag, party_kimlik_dogrulama, party_sicil_serh, party_sicil_sube, party_sicil_kisi, party_sicil, sicil_butce_gun,
+                  maliyet_tasarim, party_risk, kisi_kurum_bag_olay, kisi_kurum_bag, party_kimlik_dogrulama, party_sicil_serh, party_sicil_sube, party_sicil_kisi, party_sicil, sicil_butce_gun,
                   uretim_firma_bag, aktarim_kod, aktarim_satir, aktarim_parti,
                   nexus_soy, nexus_satir, nexus_parti,
                   olay_teslim, izleme_kvkk_dayanak,

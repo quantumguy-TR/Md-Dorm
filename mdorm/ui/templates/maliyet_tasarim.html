@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Maliyet tasarımı · MDORM{% endblock %}
+{% block body %}
+<p><a href="/anaveri">Ana veri</a> · <a href="/anaveri/2">Maliyet</a></p>
+<h1>Maliyet tasarımı</h1>
+{% if bos %}
+<p class="error">Bu rol ana veri kaydı görmez.</p>
+{% else %}
+<p class="muted">Kaynak: Grup Maliyet Tekniği ve Kontrol Yapısı Tasarımı "Canlı + Öngörücü Maliyet" (5 Kasım 2026) ve Satış Fiyat Bileşenleri formülü. Bütün satırlar taslaktır; eşik ve hedefler öneridir, Finans teyidi bekler. Tutar yoktur. R-MAL kuralları burada katalog satırıdır, kural motorunda henüz çalışmaz.</p>
+{% set dolu = gruplar | selectattr("satirlar") | list %}
+{% if not dolu %}
+<p>Katalog henüz yüklenmedi. Sunucuda <code>mdorm maliyet tohumla</code> komutu çalıştırılınca dolar.</p>
+{% endif %}
+{% for grup in dolu %}
+<h2>{{ grup.baslik }} ({{ grup.satirlar | length }})</h2>
+<table>
+  <thead><tr><th>Kod</th><th>Ad</th><th>Açıklama</th>
+  {% if grup.tur == "KURAL" %}<th>Tetik</th><th>Seviye</th><th>Eşik önerisi</th>
+  {% elif grup.tur == "ANA_VERI" %}<th>Sahip (öneri)</th><th>Bugün</th>
+  {% elif grup.tur == "IS_KOLU" %}<th>Maliyet nesnesi</th><th>Sürücüler</th>
+  {% elif grup.tur == "KPI" %}<th>Hedef (öneri)</th><th>Bugün</th>
+  {% elif grup.tur == "GEREKSINIM" %}<th>Öncelik</th>
+  {% elif grup.tur == "KATMAN" %}<th>Nerede</th>{% endif %}
+  <th>Durum</th></tr></thead>
+  <tbody>
+  {% for s in grup.satirlar %}
+    <tr>
+      <td>{{ s.kod }}</td>
+      <td>{% if grup.tur == "FIYAT" %}{{ "· " * s.derinlik }}{% endif %}{{ s.ad }}</td>
+      <td>{{ s.aciklama }}</td>
+      {% if grup.tur == "KURAL" %}<td>{{ s.ayrinti.get("tetik", "") }}</td><td>{{ s.ayrinti.get("seviye", "") }}</td><td>{{ s.ayrinti.get("esik_onerisi", "") or "—" }}</td>
+      {% elif grup.tur == "ANA_VERI" %}<td>{{ s.sahip }}</td><td>{{ s.ayrinti.get("bugun", "") or "—" }}</td>
+      {% elif grup.tur == "IS_KOLU" %}<td>{{ s.ayrinti.get("maliyet_nesnesi", "") }}</td><td>{{ s.ayrinti.get("suruculer", "") }}</td>
+      {% elif grup.tur == "KPI" %}<td>{{ s.ayrinti.get("hedef", "") }}</td><td>{{ s.ayrinti.get("bugun", "") }}</td>
+      {% elif grup.tur == "GEREKSINIM" %}<td>{{ s.ayrinti.get("oncelik", "") }}</td>
+      {% elif grup.tur == "KATMAN" %}<td>{{ s.ayrinti.get("yer", "") }}</td>{% endif %}
+      <td>{{ "Taslak" if s.durum == "TASLAK" else ("Onaylı" if s.durum == "ONAYLI" else s.durum) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endfor %}
+{% endif %}
+{% endblock %}

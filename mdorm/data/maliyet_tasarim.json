@@ -1,0 +1,1163 @@
+{
+ "surum": 1,
+ "kaynak": "Grup Maliyet Tekniği ve Kontrol Yapısı Tasarımı (not 71, 5 Kasım 2026)",
+ "satirlar": [
+  {
+   "kod": "MAL-K1",
+   "tur": "KATMAN",
+   "ust_kod": "",
+   "ad": "Ölçüm",
+   "aciklama": "Kantar, loadcell, sayaç, hat saati, iş emri. Ölçüm yoksa standart gösterilir ve \"ölçüm yok\" uyarısı verilir; sayı uydurulmaz.",
+   "sahip": "",
+   "kaynak": "Not 71 §1",
+   "ayrinti": {
+    "yer": "Gemba / SCADA / MES"
+   },
+   "sira": 10
+  },
+  {
+   "kod": "MAL-K2",
+   "tur": "KATMAN",
+   "ust_kod": "",
+   "ad": "Standart maliyet (sürümlü)",
+   "aciklama": "Ürün × hat × ambalaj bazında standart reçete, rota ve oranlar. Yıllık bütçe sürümü ve tetikli revizyon; her maliyet kaydı standart sürümünü taşır. RSF = standart maliyet + hedef marj.",
+   "sahip": "",
+   "kaynak": "Not 71 §1",
+   "ayrinti": {
+    "yer": "ERP + ana veri"
+   },
+   "sira": 20
+  },
+  {
+   "kod": "MAL-K3",
+   "tur": "KATMAN",
+   "ust_kod": "",
+   "ad": "Canlı fiili maliyet ve sapma motoru",
+   "aciklama": "Her iş emri olayında maliyet anlık birikir. Dönem kilidi: kapanmış dönemin maliyeti değişmez, geç fatura fiyat sapmasına gider. Sapma eşiği aşılırsa kural motoru olay üretir (gölge, uyarı, engel).",
+   "sahip": "",
+   "kaynak": "Not 71 §1",
+   "ayrinti": {
+    "yer": "ERP + kural motoru"
+   },
+   "sira": 30
+  },
+  {
+   "kod": "MAL-K4",
+   "tur": "KATMAN",
+   "ust_kod": "",
+   "ad": "Kaynak tüketim muhasebesi (RCA/GPK)",
+   "aciklama": "Kaynak havuzu, iş merkezi, maliyet nesnesi. Dağıtım tonajla değil sürücüyle. Sabit ve değişken ayrımı zorunlu; atıl kapasite ürüne yüklenmez, ayrı satırdır. Hizmet maliyeti: PRMT, YRMT, NRMT, RFOT.",
+   "sahip": "",
+   "kaynak": "Not 71 §1",
+   "ayrinti": {
+    "yer": "ERP yönetim defteri"
+   },
+   "sira": 40
+  },
+  {
+   "kod": "MAL-K5",
+   "tur": "KATMAN",
+   "ust_kod": "",
+   "ad": "Öngörücü maliyet (maliyet ikizi)",
+   "aciklama": "Standartlar, sürücüler ve dış sinyallerle (enerji, kur, FOB kostik, navlun) ileriye dönük maliyet bandı: En Kötü, Optimum, En İyi.",
+   "sahip": "",
+   "kaynak": "Not 71 §1",
+   "ayrinti": {
+    "yer": "Nexus karar paketi"
+   },
+   "sira": 50
+  },
+  {
+   "kod": "MAL-K6",
+   "tur": "KATMAN",
+   "ust_kod": "",
+   "ad": "Hedef maliyet ve Kaizen",
+   "aciklama": "Hedef maliyet = pazar fiyatı − hedef marj. Standartla fark Kaizen hedefidir; indirim yetkisi katkı payı tabanına bağlanır (R-MAL-07).",
+   "sahip": "",
+   "kaynak": "Not 71 §1",
+   "ayrinti": {
+    "yer": "Nexus karar paketi"
+   },
+   "sira": 60
+  },
+  {
+   "kod": "SAP-FIYAT",
+   "tur": "SAPMA",
+   "ust_kod": "MAL-K3",
+   "ad": "Fiyat sapması",
+   "aciklama": "Satın alma fiyatı ile standart fiyat farkı; geç gelen fatura farkı da buraya yazılır. Boyutlar: masraf merkezi, hat, ürün, iş emri.",
+   "sahip": "",
+   "kaynak": "Not 71 §1 K3",
+   "ayrinti": {
+    "boyutlar": [
+     "masraf merkezi",
+     "hat",
+     "ürün",
+     "iş emri"
+    ]
+   },
+   "sira": 10
+  },
+  {
+   "kod": "SAP-MIKTAR",
+   "tur": "SAPMA",
+   "ust_kod": "MAL-K3",
+   "ad": "Miktar / verim sapması",
+   "aciklama": "Ölçülen sarf ile standart sarf farkı. Boyutlar: masraf merkezi, hat, ürün, iş emri.",
+   "sahip": "",
+   "kaynak": "Not 71 §1 K3",
+   "ayrinti": {
+    "boyutlar": [
+     "masraf merkezi",
+     "hat",
+     "ürün",
+     "iş emri"
+    ]
+   },
+   "sira": 20
+  },
+  {
+   "kod": "SAP-KARISIM",
+   "tur": "SAPMA",
+   "ust_kod": "MAL-K3",
+   "ad": "Karışım sapması",
+   "aciklama": "Ambalaj ve ürün karışımının plandan farkı. Boyutlar: masraf merkezi, hat, ürün, iş emri.",
+   "sahip": "",
+   "kaynak": "Not 71 §1 K3",
+   "ayrinti": {
+    "boyutlar": [
+     "masraf merkezi",
+     "hat",
+     "ürün",
+     "iş emri"
+    ]
+   },
+   "sira": 30
+  },
+  {
+   "kod": "SAP-HACIM",
+   "tur": "SAPMA",
+   "ust_kod": "MAL-K3",
+   "ad": "Hacim / kapasite sapması",
+   "aciklama": "Planlanan ile fiili hat saati farkı; atıl kapasite buradan görünür. Boyutlar: masraf merkezi, hat, ürün, iş emri.",
+   "sahip": "",
+   "kaynak": "Not 71 §1 K3",
+   "ayrinti": {
+    "boyutlar": [
+     "masraf merkezi",
+     "hat",
+     "ürün",
+     "iş emri"
+    ]
+   },
+   "sira": 40
+  },
+  {
+   "kod": "SAP-ENERJI",
+   "tur": "SAPMA",
+   "ust_kod": "MAL-K3",
+   "ad": "Enerji sapması",
+   "aciklama": "Ton başına kWh ve m³ farkı. Boyutlar: masraf merkezi, hat, ürün, iş emri.",
+   "sahip": "",
+   "kaynak": "Not 71 §1 K3",
+   "ayrinti": {
+    "boyutlar": [
+     "masraf merkezi",
+     "hat",
+     "ürün",
+     "iş emri"
+    ]
+   },
+   "sira": 50
+  },
+  {
+   "kod": "SAP-ISCILIK",
+   "tur": "SAPMA",
+   "ust_kod": "MAL-K3",
+   "ad": "İşçilik sapması",
+   "aciklama": "Puantaj saati ve saat oranı farkı. Boyutlar: masraf merkezi, hat, ürün, iş emri.",
+   "sahip": "",
+   "kaynak": "Not 71 §1 K3",
+   "ayrinti": {
+    "boyutlar": [
+     "masraf merkezi",
+     "hat",
+     "ürün",
+     "iş emri"
+    ]
+   },
+   "sira": 60
+  },
+  {
+   "kod": "SAP-DONEM-KILIDI",
+   "tur": "SAPMA",
+   "ust_kod": "MAL-K3",
+   "ad": "Dönem kilidi",
+   "aciklama": "Kapanmış dönemin maliyeti değişmez; dönem kapandıktan sonra gelen fatura farkı cari döneme fiyat sapması olarak yazılır. Kural R-MAL-04.",
+   "sahip": "",
+   "kaynak": "Not 71 §1 K3",
+   "ayrinti": {
+    "kural": "R-MAL-04"
+   },
+   "sira": 70
+  },
+  {
+   "kod": "MAV-MASRAF-MERKEZI",
+   "tur": "ANA_VERI",
+   "ust_kod": "",
+   "ad": "Masraf merkezi ağacı",
+   "aciklama": "KEBİR.SEKTÖR.BİRİM düzeni korunur; hat ve plaka analitik boyut, kodda değil.",
+   "sahip": "Muhasebe Grup Müdürü",
+   "kaynak": "Not 71 §3.1",
+   "ayrinti": {
+    "bugun": "Sektör.lokasyon sözlüğü v1.3 (Muhasebe teyidi 14.12.2026)"
+   },
+   "sira": 10
+  },
+  {
+   "kod": "MAV-IS-MERKEZI",
+   "tur": "ANA_VERI",
+   "ust_kod": "",
+   "ad": "İş merkezi kataloğu",
+   "aciklama": "Hat / makine, kapasite (saat), sabit–değişken oranı.",
+   "sahip": "Üretim planlama (sektör)",
+   "kaynak": "Not 71 §3.1",
+   "ayrinti": {
+    "bugun": "702'nin Logo'daki 22 iş istasyonu ara tabloda"
+   },
+   "sira": 20
+  },
+  {
+   "kod": "MAV-SURUCU",
+   "tur": "ANA_VERI",
+   "ust_kod": "",
+   "ad": "Sürücü ve dağıtım anahtarı kataloğu",
+   "aciklama": "Sürücü adı, ölçüm kaynağı, gözden geçirme periyodu, sahibi.",
+   "sahip": "Maliyet muhasebesi (sektör) + Merkez",
+   "kaynak": "Not 71 §3.1",
+   "ayrinti": {
+    "bugun": ""
+   },
+   "sira": 30
+  },
+  {
+   "kod": "MAV-STANDART-SURUM",
+   "tur": "ANA_VERI",
+   "ust_kod": "",
+   "ad": "Standart maliyet sürümü",
+   "aciklama": "Ürün × hat × ambalaj, geçerlilik tarihi, onay. Satış RSF tablosu bu sürümü okur.",
+   "sahip": "Maliyet muhasebesi; onay Mali İşler Grup Başkanı",
+   "kaynak": "Not 71 §3.1",
+   "ayrinti": {
+    "bugun": ""
+   },
+   "sira": 40
+  },
+  {
+   "kod": "MAV-RECETE-ROTA",
+   "tur": "ANA_VERI",
+   "ust_kod": "",
+   "ad": "Reçete ve rota",
+   "aciklama": "Malzeme, ölçümle güncellenen fire, operasyon, makine saati; döngü yasağı sistemce.",
+   "sahip": "Üretim planlama; kayıt Muhasebe",
+   "kaynak": "Not 71 §3.1",
+   "ayrinti": {
+    "bugun": "702: güncel ürün ağacı 703, rota 22 asıl kayıtta"
+   },
+   "sira": 50
+  },
+  {
+   "kod": "MAV-YAN-URUN",
+   "tur": "ANA_VERI",
+   "ust_kod": "",
+   "ad": "Yan / ortak ürün değerleme kuralı",
+   "aciklama": "Yöntem (NRV, sıfır maliyet + gelir, kütle) ve oran. Pudra, ECU.",
+   "sahip": "Maliyet muhasebesi",
+   "kaynak": "Not 71 §3.1",
+   "ayrinti": {
+    "bugun": ""
+   },
+   "sira": 60
+  },
+  {
+   "kod": "MAV-TRANSFER-FIYAT",
+   "tur": "ANA_VERI",
+   "ust_kod": "",
+   "ad": "Grup içi transfer fiyatı",
+   "aciklama": "Kaynak ve hedef sektör, fiyat kuralı, iç kâr işareti.",
+   "sahip": "Mali İşler + Hukuk",
+   "kaynak": "Not 71 §3.1",
+   "ayrinti": {
+    "bugun": ""
+   },
+   "sira": 70
+  },
+  {
+   "kod": "MAV-CAPEX-OPEX",
+   "tur": "ANA_VERI",
+   "ust_kod": "",
+   "ad": "CAPEX / OPEX eşiği",
+   "aciklama": "Tutar eşiği ve nitelik testi.",
+   "sahip": "Muhasebe",
+   "kaynak": "Not 71 §3.1",
+   "ayrinti": {
+    "bugun": ""
+   },
+   "sira": 80
+  },
+  {
+   "kod": "R-MAL-01",
+   "tur": "KURAL",
+   "ust_kod": "",
+   "ad": "Sarf ölçümsüz girilemez; ölçüm yoksa standart yazılır ve \"ölçüm yok\" bayrağı konur",
+   "aciklama": "Katalog satırıdır; kural motorunda çalışmaz. Eşikler Finans teyidi bekler; devreye alma gölge, uyarı, engel sırasıyla.",
+   "sahip": "",
+   "kaynak": "Not 71 §3.2",
+   "ayrinti": {
+    "tetik": "iş emri kapanışı",
+    "seviye": "uyarı, 2027'de engel",
+    "esik_onerisi": "",
+    "mod": "KATALOG"
+   },
+   "sira": 10
+  },
+  {
+   "kod": "R-MAL-02",
+   "tur": "KURAL",
+   "ust_kod": "",
+   "ad": "Verim sapması (ölçülen / standart) hat bazında eşiği aşarsa uyarı",
+   "aciklama": "Katalog satırıdır; kural motorunda çalışmaz. Eşikler Finans teyidi bekler; devreye alma gölge, uyarı, engel sırasıyla.",
+   "sahip": "",
+   "kaynak": "Not 71 §3.2",
+   "ayrinti": {
+    "tetik": "günlük",
+    "seviye": "uyarı; 3 gün üst üste Karar Paketi adayı",
+    "esik_onerisi": "±%5",
+    "mod": "KATALOG"
+   },
+   "sira": 20
+  },
+  {
+   "kod": "R-MAL-03",
+   "tur": "KURAL",
+   "ust_kod": "",
+   "ad": "Ana girdi fiyatı bütçe varsayımından saparsa yeni standart sürüm teklifi",
+   "aciklama": "Katalog satırıdır; kural motorunda çalışmaz. Eşikler Finans teyidi bekler; devreye alma gölge, uyarı, engel sırasıyla.",
+   "sahip": "",
+   "kaynak": "Not 71 §3.2",
+   "ayrinti": {
+    "tetik": "aylık",
+    "seviye": "yönetsel onay (dört göz)",
+    "esik_onerisi": "±%10",
+    "mod": "KATALOG"
+   },
+   "sira": 30
+  },
+  {
+   "kod": "R-MAL-04",
+   "tur": "KURAL",
+   "ust_kod": "",
+   "ad": "Dönem kilidi: kapanmış dönemin maliyeti değişmez; geç fatura fiyat sapmasına gider",
+   "aciklama": "Katalog satırıdır; kural motorunda çalışmaz. Eşikler Finans teyidi bekler; devreye alma gölge, uyarı, engel sırasıyla.",
+   "sahip": "",
+   "kaynak": "Not 71 §3.2",
+   "ayrinti": {
+    "tetik": "fatura kaydı",
+    "seviye": "kesin engel",
+    "esik_onerisi": "",
+    "mod": "KATALOG"
+   },
+   "sira": 40
+  },
+  {
+   "kod": "R-MAL-05",
+   "tur": "KURAL",
+   "ust_kod": "",
+   "ad": "Reçete döngüsü yasak; mamulden yarı mamule dönüş yalnız yeniden işleme iş emriyle",
+   "aciklama": "Katalog satırıdır; kural motorunda çalışmaz. Eşikler Finans teyidi bekler; devreye alma gölge, uyarı, engel sırasıyla.",
+   "sahip": "",
+   "kaynak": "Not 71 §3.2",
+   "ayrinti": {
+    "tetik": "reçete kaydı",
+    "seviye": "kesin engel",
+    "esik_onerisi": "",
+    "mod": "KATALOG"
+   },
+   "sira": 50
+  },
+  {
+   "kod": "R-MAL-06",
+   "tur": "KURAL",
+   "ust_kod": "",
+   "ad": "Yan ürün çıktısı kodsuz kapanamaz (pudra, elek üstü)",
+   "aciklama": "Katalog satırıdır; kural motorunda çalışmaz. Eşikler Finans teyidi bekler; devreye alma gölge, uyarı, engel sırasıyla.",
+   "sahip": "",
+   "kaynak": "Not 71 §3.2",
+   "ayrinti": {
+    "tetik": "üretim kaydı",
+    "seviye": "uyarı, sonra engel",
+    "esik_onerisi": "",
+    "mod": "KATALOG"
+   },
+   "sira": 60
+  },
+  {
+   "kod": "R-MAL-07",
+   "tur": "KURAL",
+   "ust_kod": "",
+   "ad": "Teklif fiyatı (TSF) ürün katkı payı tabanının altına inemez; istisna icra onayıyla",
+   "aciklama": "Katalog satırıdır; kural motorunda çalışmaz. Eşikler Finans teyidi bekler; devreye alma gölge, uyarı, engel sırasıyla.",
+   "sahip": "",
+   "kaynak": "Not 71 §3.2",
+   "ayrinti": {
+    "tetik": "sipariş / teklif",
+    "seviye": "uyarı; onay hattı",
+    "esik_onerisi": "",
+    "mod": "KATALOG"
+   },
+   "sira": 70
+  },
+  {
+   "kod": "R-MAL-08",
+   "tur": "KURAL",
+   "ust_kod": "",
+   "ad": "Atıl kapasite ürüne yüklenmez; ayrı satır",
+   "aciklama": "Katalog satırıdır; kural motorunda çalışmaz. Eşikler Finans teyidi bekler; devreye alma gölge, uyarı, engel sırasıyla.",
+   "sahip": "",
+   "kaynak": "Not 71 §3.2",
+   "ayrinti": {
+    "tetik": "dönem kapanışı",
+    "seviye": "raporlama kuralı",
+    "esik_onerisi": "",
+    "mod": "KATALOG"
+   },
+   "sira": 80
+  },
+  {
+   "kod": "R-MAL-09",
+   "tur": "KURAL",
+   "ust_kod": "",
+   "ad": "Grup içi satış iç kâr işareti olmadan kaydedilemez",
+   "aciklama": "Katalog satırıdır; kural motorunda çalışmaz. Eşikler Finans teyidi bekler; devreye alma gölge, uyarı, engel sırasıyla.",
+   "sahip": "",
+   "kaynak": "Not 71 §3.2",
+   "ayrinti": {
+    "tetik": "fatura",
+    "seviye": "kesin engel",
+    "esik_onerisi": "",
+    "mod": "KATALOG"
+   },
+   "sira": 90
+  },
+  {
+   "kod": "R-MAL-10",
+   "tur": "KURAL",
+   "ust_kod": "",
+   "ad": "Bakım / bina gideri eşik üstüyse aktifleştirme testi zorunlu",
+   "aciklama": "Katalog satırıdır; kural motorunda çalışmaz. Eşikler Finans teyidi bekler; devreye alma gölge, uyarı, engel sırasıyla.",
+   "sahip": "",
+   "kaynak": "Not 71 §3.2",
+   "ayrinti": {
+    "tetik": "gider kaydı",
+    "seviye": "uyarı; Muhasebe onayı",
+    "esik_onerisi": "",
+    "mod": "KATALOG"
+   },
+   "sira": 100
+  },
+  {
+   "kod": "R-MAL-11",
+   "tur": "KURAL",
+   "ust_kod": "",
+   "ad": "Dağıtım anahtarı 12 aydan uzun süredir gözden geçirilmediyse kullanımda uyarı",
+   "aciklama": "Katalog satırıdır; kural motorunda çalışmaz. Eşikler Finans teyidi bekler; devreye alma gölge, uyarı, engel sırasıyla.",
+   "sahip": "",
+   "kaynak": "Not 71 §3.2",
+   "ayrinti": {
+    "tetik": "aylık",
+    "seviye": "uyarı",
+    "esik_onerisi": "12 ay",
+    "mod": "KATALOG"
+   },
+   "sira": 110
+  },
+  {
+   "kod": "R-MAL-12",
+   "tur": "KURAL",
+   "ust_kod": "",
+   "ad": "Standart sürüm değişikliği dört gözle; etkilenen RSF listesi yeniden hesaplanır",
+   "aciklama": "Katalog satırıdır; kural motorunda çalışmaz. Eşikler Finans teyidi bekler; devreye alma gölge, uyarı, engel sırasıyla.",
+   "sahip": "",
+   "kaynak": "Not 71 §3.2",
+   "ayrinti": {
+    "tetik": "sürüm onayı",
+    "seviye": "onay hattı",
+    "esik_onerisi": "",
+    "mod": "KATALOG"
+   },
+   "sira": 120
+  },
+  {
+   "kod": "IK-TUZ",
+   "tur": "IS_KOLU",
+   "ust_kod": "",
+   "ad": "Tuz",
+   "aciklama": "Aşamalı safha maliyeti + yan ürün",
+   "sahip": "",
+   "kaynak": "Not 71 §2",
+   "ayrinti": {
+    "maliyet_nesnesi": "ürün × hat × ambalaj, ton",
+    "yontem": "Aşamalı safha maliyeti + yan ürün",
+    "suruculer": "ham tuz t, hat saati, fırın kWh/m³, ambalaj tipi"
+   },
+   "sira": 10
+  },
+  {
+   "kod": "IK-SIVI-TUZ",
+   "tur": "IS_KOLU",
+   "ust_kod": "",
+   "ad": "Sıvı Tuz",
+   "aciklama": "İş emri maliyeti",
+   "sahip": "",
+   "kaynak": "Not 71 §2",
+   "ayrinti": {
+    "maliyet_nesnesi": "iş emri, kg",
+    "yontem": "İş emri maliyeti",
+    "suruculer": "tank seviyesi, HCl / kostik sarfı, enerji"
+   },
+   "sira": 20
+  },
+  {
+   "kod": "IK-KLOR-ALKALI",
+   "tur": "IS_KOLU",
+   "ust_kod": "",
+   "ad": "Klor Alkali",
+   "aciklama": "Ortak ürün maliyeti; kütle ya da NRV tahsisi",
+   "sahip": "",
+   "kaynak": "Not 71 §2",
+   "ayrinti": {
+    "maliyet_nesnesi": "ECU → kostik / klor / hipo / HCl",
+    "yontem": "Ortak ürün maliyeti; kütle ya da NRV tahsisi",
+    "suruculer": "kWh/ECU, tuz, membran ömrü"
+   },
+   "sira": 30
+  },
+  {
+   "kod": "IK-AKARYAKIT",
+   "tur": "IS_KOLU",
+   "ust_kod": "",
+   "ad": "Akaryakıt",
+   "aciklama": "Perakende marj maliyeti; FIFO / ağırlıklı",
+   "sahip": "",
+   "kaynak": "Not 71 §2",
+   "ayrinti": {
+    "maliyet_nesnesi": "istasyon × ürün, litre",
+    "yontem": "Perakende marj maliyeti; FIFO / ağırlıklı",
+    "suruculer": "litre, pompa, teslimat farkı %"
+   },
+   "sira": 40
+  },
+  {
+   "kod": "IK-OTOMOTIV",
+   "tur": "IS_KOLU",
+   "ust_kod": "",
+   "ad": "Otomotiv",
+   "aciklama": "Birebir tanımlama + iş emri; servis saat oranı",
+   "sahip": "",
+   "kaynak": "Not 71 §2",
+   "ayrinti": {
+    "maliyet_nesnesi": "şasi (VIN) ve servis iş emri",
+    "yontem": "Birebir tanımlama + iş emri; servis saat oranı",
+    "suruculer": "araç, teknisyen saati, parça"
+   },
+   "sira": 50
+  },
+  {
+   "kod": "IK-ARAC-MUAYENE",
+   "tur": "IS_KOLU",
+   "ust_kod": "",
+   "ad": "Araç Muayene",
+   "aciklama": "Faaliyet maliyeti; kapasite kullanımı",
+   "sahip": "",
+   "kaynak": "Not 71 §2",
+   "ayrinti": {
+    "maliyet_nesnesi": "istasyon × hat × muayene",
+    "yontem": "Faaliyet maliyeti; kapasite kullanımı",
+    "suruculer": "hat saati, muayene adedi, personel"
+   },
+   "sira": 60
+  },
+  {
+   "kod": "IK-GES",
+   "tur": "IS_KOLU",
+   "ust_kod": "",
+   "ad": "GES",
+   "aciklama": "Birim üretim maliyeti (LCOE benzeri); mahsuplaşma",
+   "sahip": "",
+   "kaynak": "Not 71 §2",
+   "ayrinti": {
+    "maliyet_nesnesi": "santral, kWh",
+    "yontem": "Birim üretim maliyeti (LCOE benzeri); mahsuplaşma",
+    "suruculer": "kWh, PR, bakım"
+   },
+   "sira": 70
+  },
+  {
+   "kod": "IK-SERA",
+   "tur": "IS_KOLU",
+   "ust_kod": "",
+   "ad": "Sera",
+   "aciklama": "Sezon (biyolojik varlık) maliyeti",
+   "sahip": "",
+   "kaynak": "Not 71 §2",
+   "ayrinti": {
+    "maliyet_nesnesi": "parti / sezon, kg",
+    "yontem": "Sezon (biyolojik varlık) maliyeti",
+    "suruculer": "m², ısı enerjisi, işçilik"
+   },
+   "sira": 80
+  },
+  {
+   "kod": "IK-LOJISTIK",
+   "tur": "IS_KOLU",
+   "ust_kod": "",
+   "ad": "Lojistik / Araç Kiralama",
+   "aciklama": "Hizmet maliyeti; grup içi transfer",
+   "sahip": "",
+   "kaynak": "Not 71 §2",
+   "ayrinti": {
+    "maliyet_nesnesi": "sefer, plaka",
+    "yontem": "Hizmet maliyeti; grup içi transfer",
+    "suruculer": "km, sefer, plaka günü"
+   },
+   "sira": 90
+  },
+  {
+   "kod": "KPI-MAL-KAPANIS",
+   "tur": "KPI",
+   "ust_kod": "",
+   "ad": "Aylık maliyet kapanış süresi",
+   "aciklama": "Hedef öneridir; Finans teyidi bekler.",
+   "sahip": "",
+   "kaynak": "Not 71 §3.3",
+   "ayrinti": {
+    "hedef": "≤ 3 iş günü (ERP sonrası ≤ 1)",
+    "bugun": "bilinmiyor"
+   },
+   "sira": 10
+  },
+  {
+   "kod": "KPI-MAL-OLCUMLU-SARF",
+   "tur": "KPI",
+   "ust_kod": "",
+   "ad": "Ölçümle giren sarf payı",
+   "aciklama": "Hedef öneridir; Finans teyidi bekler.",
+   "sahip": "",
+   "kaynak": "Not 71 §3.3",
+   "ayrinti": {
+    "hedef": "Faz 1 %50, Faz 2 %90",
+    "bugun": "~%0"
+   },
+   "sira": 20
+  },
+  {
+   "kod": "KPI-MAL-HAT-BAZLI",
+   "tur": "KPI",
+   "ust_kod": "",
+   "ad": "Hat bazlı maliyeti olan ürün payı",
+   "aciklama": "Hedef öneridir; Finans teyidi bekler.",
+   "sahip": "",
+   "kaynak": "Not 71 §3.3",
+   "ayrinti": {
+    "hedef": "%100",
+    "bugun": "%0"
+   },
+   "sira": 30
+  },
+  {
+   "kod": "KPI-MAL-ACIKLANAN-SAPMA",
+   "tur": "KPI",
+   "ust_kod": "",
+   "ad": "72 saat içinde açıklanan sapma payı",
+   "aciklama": "Hedef öneridir; Finans teyidi bekler.",
+   "sahip": "",
+   "kaynak": "Not 71 §3.3",
+   "ayrinti": {
+    "hedef": "≥ %90",
+    "bugun": "ölçülmüyor"
+   },
+   "sira": 40
+  },
+  {
+   "kod": "KPI-MAL-ATIL-KAPASITE",
+   "tur": "KPI",
+   "ust_kod": "",
+   "ad": "Atıl kapasite TL (ayrı satır)",
+   "aciklama": "Hedef öneridir; Finans teyidi bekler.",
+   "sahip": "",
+   "kaynak": "Not 71 §3.3",
+   "ayrinti": {
+    "hedef": "görünür",
+    "bugun": "yok"
+   },
+   "sira": 50
+  },
+  {
+   "kod": "KPI-MAL-SAPMA-ORANI",
+   "tur": "KPI",
+   "ust_kod": "",
+   "ad": "Standart–fiili sapmanın toplam maliyete oranı",
+   "aciklama": "Hedef öneridir; Finans teyidi bekler.",
+   "sahip": "",
+   "kaynak": "Not 71 §3.3",
+   "ayrinti": {
+    "hedef": "≤ %3",
+    "bugun": "ölçülmüyor"
+   },
+   "sira": 60
+  },
+  {
+   "kod": "KPI-MAL-TEKRAR-CALISMA",
+   "tur": "KPI",
+   "ust_kod": "",
+   "ad": "Maliyetin tekrar çalıştırılma sayısı",
+   "aciklama": "Hedef öneridir; Finans teyidi bekler.",
+   "sahip": "",
+   "kaynak": "Not 71 §3.3",
+   "ayrinti": {
+    "hedef": "0",
+    "bugun": "her fiyat farkında"
+   },
+   "sira": 70
+  },
+  {
+   "kod": "KPI-MAL-YAN-URUN-DEGER",
+   "tur": "KPI",
+   "ust_kod": "",
+   "ad": "Yan ürün değerlemesi olan tesis",
+   "aciklama": "Hedef öneridir; Finans teyidi bekler.",
+   "sahip": "",
+   "kaynak": "Not 71 §3.3",
+   "ayrinti": {
+    "hedef": "Tuz, Klor Alkali",
+    "bugun": "yok"
+   },
+   "sira": 80
+  },
+  {
+   "kod": "MAL-01",
+   "tur": "GEREKSINIM",
+   "ust_kod": "",
+   "ad": "Paralel defter: yasal (tam maliyet) ve yönetim (standart + sapma + katkı payı) aynı olay kayıtlarından",
+   "aciklama": "",
+   "sahip": "",
+   "kaynak": "Not 71 §6",
+   "ayrinti": {
+    "oncelik": "Z"
+   },
+   "sira": 10
+  },
+  {
+   "kod": "MAL-02",
+   "tur": "GEREKSINIM",
+   "ust_kod": "",
+   "ad": "Sürümlü standart maliyet; her kayıt standart sürümünü taşır",
+   "aciklama": "",
+   "sahip": "",
+   "kaynak": "Not 71 §6",
+   "ayrinti": {
+    "oncelik": "Z"
+   },
+   "sira": 20
+  },
+  {
+   "kod": "MAL-03",
+   "tur": "GEREKSINIM",
+   "ust_kod": "",
+   "ad": "İş emri bazlı anlık fiili maliyet birikimi",
+   "aciklama": "",
+   "sahip": "",
+   "kaynak": "Not 71 §6",
+   "ayrinti": {
+    "oncelik": "Z"
+   },
+   "sira": 30
+  },
+  {
+   "kod": "MAL-04",
+   "tur": "GEREKSINIM",
+   "ust_kod": "",
+   "ad": "Dönem kilidi; geç fatura farkı sapma hesabına",
+   "aciklama": "",
+   "sahip": "",
+   "kaynak": "Not 71 §6",
+   "ayrinti": {
+    "oncelik": "Z"
+   },
+   "sira": 40
+  },
+  {
+   "kod": "MAL-05",
+   "tur": "GEREKSINIM",
+   "ust_kod": "",
+   "ad": "Sapma ailesi çok boyutlu saklanır",
+   "aciklama": "",
+   "sahip": "",
+   "kaynak": "Not 71 §6",
+   "ayrinti": {
+    "oncelik": "Z"
+   },
+   "sira": 50
+  },
+  {
+   "kod": "MAL-06",
+   "tur": "GEREKSINIM",
+   "ust_kod": "",
+   "ad": "Sürücü bazlı dağıtım; dağıtım anahtarı kataloğu ve gözden geçirme tarihi",
+   "aciklama": "",
+   "sahip": "",
+   "kaynak": "Not 71 §6",
+   "ayrinti": {
+    "oncelik": "Z"
+   },
+   "sira": 60
+  },
+  {
+   "kod": "MAL-07",
+   "tur": "GEREKSINIM",
+   "ust_kod": "",
+   "ad": "Sabit–değişken ayrımı; atıl kapasite ayrı",
+   "aciklama": "",
+   "sahip": "",
+   "kaynak": "Not 71 §6",
+   "ayrinti": {
+    "oncelik": "Z"
+   },
+   "sira": 70
+  },
+  {
+   "kod": "MAL-08",
+   "tur": "GEREKSINIM",
+   "ust_kod": "",
+   "ad": "Yan ürün ve ortak ürün değerleme yöntemleri",
+   "aciklama": "",
+   "sahip": "",
+   "kaynak": "Not 71 §6",
+   "ayrinti": {
+    "oncelik": "Z"
+   },
+   "sira": 80
+  },
+  {
+   "kod": "MAL-09",
+   "tur": "GEREKSINIM",
+   "ust_kod": "",
+   "ad": "Yeniden işleme iş emri; reçete döngüsü engeli",
+   "aciklama": "",
+   "sahip": "",
+   "kaynak": "Not 71 §6",
+   "ayrinti": {
+    "oncelik": "Y"
+   },
+   "sira": 90
+  },
+  {
+   "kod": "MAL-10",
+   "tur": "GEREKSINIM",
+   "ust_kod": "",
+   "ad": "Grup içi transfer fiyatı kuralı ve iç kâr eliminasyonu",
+   "aciklama": "",
+   "sahip": "",
+   "kaynak": "Not 71 §6",
+   "ayrinti": {
+    "oncelik": "Z"
+   },
+   "sira": 100
+  },
+  {
+   "kod": "MAL-11",
+   "tur": "GEREKSINIM",
+   "ust_kod": "",
+   "ad": "Kantar, loadcell, sayaç, DCS/MES ölçüm girişi; ölçümsüz sarf bayrağı",
+   "aciklama": "",
+   "sahip": "",
+   "kaynak": "Not 71 §6",
+   "ayrinti": {
+    "oncelik": "Y"
+   },
+   "sira": 110
+  },
+  {
+   "kod": "MAL-12",
+   "tur": "GEREKSINIM",
+   "ust_kod": "",
+   "ad": "Hizmet maliyeti (paketleme, yükleme, navlun, finansman) satış satırına bağlanır",
+   "aciklama": "",
+   "sahip": "",
+   "kaynak": "Not 71 §6",
+   "ayrinti": {
+    "oncelik": "Y"
+   },
+   "sira": 120
+  },
+  {
+   "kod": "MAL-13",
+   "tur": "GEREKSINIM",
+   "ust_kod": "",
+   "ad": "Maliyet kayıtlarında kural motoru çağrısı; DMN kuralları dışarıdan yönetilir",
+   "aciklama": "",
+   "sahip": "",
+   "kaynak": "Not 71 §6",
+   "ayrinti": {
+    "oncelik": "Y"
+   },
+   "sira": 130
+  },
+  {
+   "kod": "MAL-14",
+   "tur": "GEREKSINIM",
+   "ust_kod": "",
+   "ad": "Sürücü bazlı, sürümlü bütçe; sapma raporu bütçeye karşı",
+   "aciklama": "",
+   "sahip": "",
+   "kaynak": "Not 71 §6",
+   "ayrinti": {
+    "oncelik": "Y"
+   },
+   "sira": 140
+  },
+  {
+   "kod": "MAL-15",
+   "tur": "GEREKSINIM",
+   "ust_kod": "",
+   "ad": "Dış veriyle (enerji, kur, emtia) senaryo maliyeti için API",
+   "aciklama": "",
+   "sahip": "",
+   "kaynak": "Not 71 §6",
+   "ayrinti": {
+    "oncelik": "Ö"
+   },
+   "sira": 150
+  },
+  {
+   "kod": "FYT-TSF",
+   "tur": "FIYAT",
+   "ust_kod": "",
+   "ad": "Teklif satış fiyatı (TSF)",
+   "aciklama": "TSF = RSF ya da LSF + PRMT + YRMT + NRMT (+ liman / gümrük) ± VF (RFOT)",
+   "sahip": "",
+   "kaynak": "Satış Fiyat Bileşenleri; Not 73 S2.2",
+   "ayrinti": {},
+   "sira": 10
+  },
+  {
+   "kod": "FYT-BAZ",
+   "tur": "FIYAT",
+   "ust_kod": "FYT-TSF",
+   "ad": "Baz fiyat (RSF ya da LSF)",
+   "aciklama": "Sözleşmeye göre referans satış fiyatı ya da liste fiyatı",
+   "sahip": "",
+   "kaynak": "Satış Fiyat Bileşenleri; Not 73 S2.2",
+   "ayrinti": {},
+   "sira": 20
+  },
+  {
+   "kod": "FYT-RSF",
+   "tur": "FIYAT",
+   "ust_kod": "FYT-BAZ",
+   "ad": "Referans satış fiyatı (RSF)",
+   "aciklama": "RSF = standart maliyet + hedef marj",
+   "sahip": "",
+   "kaynak": "Satış Fiyat Bileşenleri; Not 73 S2.2",
+   "ayrinti": {},
+   "sira": 30
+  },
+  {
+   "kod": "FYT-STD",
+   "tur": "FIYAT",
+   "ust_kod": "FYT-RSF",
+   "ad": "Standart maliyet",
+   "aciklama": "K2 standart maliyet sürümünden okunur (MAV-STANDART-SURUM)",
+   "sahip": "",
+   "kaynak": "Satış Fiyat Bileşenleri; Not 73 S2.2",
+   "ayrinti": {},
+   "sira": 40
+  },
+  {
+   "kod": "FYT-MARJ",
+   "tur": "FIYAT",
+   "ust_kod": "FYT-RSF",
+   "ad": "Hedef marj",
+   "aciklama": "Katkı payı tabanının altına inemez (R-MAL-07)",
+   "sahip": "",
+   "kaynak": "Satış Fiyat Bileşenleri; Not 73 S2.2",
+   "ayrinti": {},
+   "sira": 50
+  },
+  {
+   "kod": "FYT-LSF",
+   "tur": "FIYAT",
+   "ust_kod": "FYT-BAZ",
+   "ad": "Liste satış fiyatı (LSF)",
+   "aciklama": "Gruplar: GLSF, ÖLSF, PLSF",
+   "sahip": "",
+   "kaynak": "Satış Fiyat Bileşenleri; Not 73 S2.2",
+   "ayrinti": {},
+   "sira": 60
+  },
+  {
+   "kod": "FYT-PRMT",
+   "tur": "FIYAT",
+   "ust_kod": "FYT-TSF",
+   "ad": "Paketleme referans maliyeti (PRMT)",
+   "aciklama": "Hizmet maliyeti; ambalaj tipine göre",
+   "sahip": "",
+   "kaynak": "Satış Fiyat Bileşenleri; Not 73 S2.2",
+   "ayrinti": {},
+   "sira": 70
+  },
+  {
+   "kod": "FYT-YRMT",
+   "tur": "FIYAT",
+   "ust_kod": "FYT-TSF",
+   "ad": "Yükleme referans maliyeti (YRMT)",
+   "aciklama": "Hizmet maliyeti",
+   "sahip": "",
+   "kaynak": "Satış Fiyat Bileşenleri; Not 73 S2.2",
+   "ayrinti": {},
+   "sira": 80
+  },
+  {
+   "kod": "FYT-NRMT",
+   "tur": "FIYAT",
+   "ust_kod": "FYT-TSF",
+   "ad": "Navlun referans maliyeti (NRMT)",
+   "aciklama": "Teslim şekline göre; fabrika teslimde sıfır",
+   "sahip": "",
+   "kaynak": "Satış Fiyat Bileşenleri; Not 73 S2.2",
+   "ayrinti": {},
+   "sira": 90
+  },
+  {
+   "kod": "FYT-LIMAN",
+   "tur": "FIYAT",
+   "ust_kod": "FYT-TSF",
+   "ad": "Liman ve gümrük",
+   "aciklama": "İhracatta eklenir",
+   "sahip": "",
+   "kaynak": "Satış Fiyat Bileşenleri; Not 73 S2.2",
+   "ayrinti": {},
+   "sira": 100
+  },
+  {
+   "kod": "FYT-RFOT",
+   "tur": "FIYAT",
+   "ust_kod": "FYT-TSF",
+   "ad": "Vade farkı (VF, RFOT)",
+   "aciklama": "Finansman maliyeti; vadeye göre artı ya da eksi",
+   "sahip": "",
+   "kaynak": "Satış Fiyat Bileşenleri; Not 73 S2.2",
+   "ayrinti": {},
+   "sira": 110
+  },
+  {
+   "kod": "FYT-FIY",
+   "tur": "FIYAT",
+   "ust_kod": "FYT-TSF",
+   "ad": "İndirim yetkisi (FİY, FOİY)",
+   "aciklama": "Yetki matrisi; aşım onay hattına gider (R-SAT-02, R-MAL-07)",
+   "sahip": "",
+   "kaynak": "Satış Fiyat Bileşenleri; Not 73 S2.2",
+   "ayrinti": {},
+   "sira": 120
+  },
+  {
+   "kod": "KRR-MAL-01",
+   "tur": "KARAR",
+   "ust_kod": "",
+   "ad": "Metodoloji: standart + sapma + RCA çerçevesi grup standardı mı?",
+   "aciklama": "DDK / ERP Komitesi kararı bekler.",
+   "sahip": "",
+   "kaynak": "Not 71 §7",
+   "ayrinti": {},
+   "sira": 10
+  },
+  {
+   "kod": "KRR-MAL-02",
+   "tur": "KARAR",
+   "ust_kod": "",
+   "ad": "Klor Alkali ortak ürün tahsisi: kütle mi NRV mi?",
+   "aciklama": "DDK / ERP Komitesi kararı bekler.",
+   "sahip": "",
+   "kaynak": "Not 71 §7",
+   "ayrinti": {},
+   "sira": 20
+  },
+  {
+   "kod": "KRR-MAL-03",
+   "tur": "KARAR",
+   "ust_kod": "",
+   "ad": "Yan ürün (pudra): NRV mi sıfır maliyet + gelir mi?",
+   "aciklama": "DDK / ERP Komitesi kararı bekler.",
+   "sahip": "",
+   "kaynak": "Not 71 §7",
+   "ayrinti": {},
+   "sira": 30
+  },
+  {
+   "kod": "KRR-MAL-04",
+   "tur": "KARAR",
+   "ust_kod": "",
+   "ad": "Atıl kapasite: yönetim defterinde ayrı satır; VUK tarafında Muhasebe görüşü",
+   "aciklama": "DDK / ERP Komitesi kararı bekler.",
+   "sahip": "",
+   "kaynak": "Not 71 §7",
+   "ayrinti": {},
+   "sira": 40
+  },
+  {
+   "kod": "KRR-MAL-05",
+   "tur": "KARAR",
+   "ust_kod": "",
+   "ad": "Transfer fiyatı politikası (Kaldırım→Sıvı Tuz, KRT→Sıvı Tuz, Lojistik, Araç Kiralama)",
+   "aciklama": "DDK / ERP Komitesi kararı bekler.",
+   "sahip": "",
+   "kaynak": "Not 71 §7",
+   "ayrinti": {},
+   "sira": 50
+  },
+  {
+   "kod": "KRR-MAL-06",
+   "tur": "KARAR",
+   "ust_kod": "",
+   "ad": "Dönem kilidi ve geç fatura: Logo'da hemen mi, ERP'de mi?",
+   "aciklama": "DDK / ERP Komitesi kararı bekler.",
+   "sahip": "",
+   "kaynak": "Not 71 §7",
+   "ayrinti": {},
+   "sira": 60
+  },
+  {
+   "kod": "KRR-MAL-07",
+   "tur": "KARAR",
+   "ust_kod": "",
+   "ad": "Sapma eşikleri ve KPI hedefleri: Finans teyidi",
+   "aciklama": "DDK / ERP Komitesi kararı bekler.",
+   "sahip": "",
+   "kaynak": "Not 71 §7",
+   "ayrinti": {},
+   "sira": 70
+  },
+  {
+   "kod": "KRR-MAL-08",
+   "tur": "KARAR",
+   "ust_kod": "",
+   "ad": "Sahiplik: standart sürümü ve dağıtım anahtarı kataloğunun tek sahibi",
+   "aciklama": "DDK / ERP Komitesi kararı bekler.",
+   "sahip": "",
+   "kaynak": "Not 71 §7",
+   "ayrinti": {},
+   "sira": 80
+  }
+ ]
+}

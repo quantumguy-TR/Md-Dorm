@@ -14,7 +14,7 @@ _SAYFA = 20
 
 _TABLO = {
     1: ("bank_master", "collection_channel", "cash_position", "finance_instrument"),
-    2: ("cost_snapshot", "price_node"),
+    2: ("cost_snapshot", "price_node", "maliyet_tasarim"),
     3: ("quality_standard",),
     4: ("brand",),
     5: ("location",),
@@ -166,6 +166,7 @@ def kaydet(router) -> None:
             return RedirectResponse("/anaveri", status_code=303)
         sayilar = []
         aktarilan = None
+        tasarim = None
         if principal.can_read_business():
             with _session(request) as session:
                 for indeks, satir in enumerate(ogeler):
@@ -175,9 +176,31 @@ def kaydet(router) -> None:
                     aktarilan = _uretim_aktarilan(session, principal)
                 elif sira == 1:
                     aktarilan = _finans_aktarilan(session, principal)
+                elif sira == 2:
+                    from mdorm import maliyet_tasarim
+
+                    tasarim = maliyet_tasarim.oge_sayilari(session)
         return templates.TemplateResponse(
             request, "anaveri_alan.html",
-            _ctx(request, alan=ogeler[0]["alan"], sira=sira, ogeler=sayilar, bos=not principal.can_read_business(), aktarilan=aktarilan),
+            _ctx(request, alan=ogeler[0]["alan"], sira=sira, ogeler=sayilar, bos=not principal.can_read_business(), aktarilan=aktarilan, tasarim=tasarim),
+        )
+
+    @router.get("/maliyet-tasarim", response_class=HTMLResponse)
+    def maliyet_tasarim_sayfa(request: Request):
+        """Maliyet tasarımı kataloğu (not 71). Kapsam süzgeci yoktur: firma ve kişi verisi taşımaz,
+        yalnız yapı tanımıdır; ana veri okuyabilen her rol görür."""
+        from mdorm import maliyet_tasarim
+        from mdorm.ui.routes import _ctx, _principal, _session, templates
+
+        principal = _principal(request)
+        if principal is None:
+            return RedirectResponse("/giris", status_code=303)
+        gruplar = []
+        if principal.can_read_business():
+            with _session(request) as session:
+                gruplar = maliyet_tasarim.gruplar(session)
+        return templates.TemplateResponse(
+            request, "maliyet_tasarim.html", _ctx(request, gruplar=gruplar, bos=not principal.can_read_business())
         )
 
     @router.get("/anaveri/{sira}/{indeks}", response_class=HTMLResponse)

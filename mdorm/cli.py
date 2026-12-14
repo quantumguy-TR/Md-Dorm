@@ -159,6 +159,10 @@ def main(argv: list[str] | None = None) -> int:
     gr_yukle = grup_sub.add_parser("yukle-liste", help="Grup şirket önerisi + sicil/şube/yetkili kaydı; onay /grup-sirket ekranından")
     gr_yukle.add_argument("--dosya", required=True)
     gr_yukle.add_argument("--kuru", action="store_true", help="Yalnız sayar, yazmaz")
+    maliyet_p = sub.add_parser("maliyet", help="Maliyet tasarımı kataloğu (not 71: canlı maliyet, fiyatlama ağacı, R-MAL)")
+    maliyet_sub = maliyet_p.add_subparsers(dest="islem", required=True)
+    ml_tohum = maliyet_sub.add_parser("tohumla", help="Eksik katalog satırlarını taslak olarak ekler; var olana dokunmaz")
+    ml_tohum.add_argument("--kuru", action="store_true", help="Yalnız sayar, yazmaz")
     olcum_p = sub.add_parser("olcum")
     olcum_sub = olcum_p.add_subparsers(dest="islem", required=True)
     ol_esleme = olcum_sub.add_parser("esleme")
@@ -303,6 +307,23 @@ def main(argv: list[str] | None = None) -> int:
                 session.commit()
                 sonuc = {**sonuc, "yazildi": True}
             print(json.dumps(sonuc, ensure_ascii=False))
+        finally:
+            session.close()
+        return 0
+    if args.komut == "maliyet":
+        import json
+        from datetime import datetime, timezone
+
+        from mdorm import maliyet_tasarim
+
+        _settings, session = _session()
+        try:
+            sonuc = maliyet_tasarim.tohumla(session, datetime.now(timezone.utc))
+            if args.kuru:
+                session.rollback()
+            else:
+                session.commit()
+            print(json.dumps({**sonuc, "yazildi": not args.kuru}, ensure_ascii=False))
         finally:
             session.close()
         return 0
