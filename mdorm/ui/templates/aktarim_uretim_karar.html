@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Kod çakışması kararları · MDORM{% endblock %}
+{% block body %}
+<h1>Kod çakışması kararları</h1>
+<p><a href="/aktarim/uretim">Üretim verisini asıl kayda geçir</a> · <strong>Kod çakışması kararları</strong></p>
+<p class="muted">Bu satırlarda firmadaki Logo kartının kodu grup kaydında başka bir adla zaten var. Her satır için karar verin: <strong>Aynı malzeme</strong> ise firmadaki kart var olan grup kaydına bağlanır (grup kaydının adı değişmez). <strong>Farklı malzeme</strong> ise firma önekli kodla ayrı kayıt açılır. Karar verilmeyen satır bekler. Karar geri alınmaz. Yükleyen kişi karar veremez.</p>
+{% if not firmalar %}<p>Karar bekleyen kod çakışması yok.</p>{% else %}
+<p>{% for f in firmalar %}{% if liste and f.firma_no == liste.firma %}<strong>{{ f.firma_no }} ({{ f.cakisma }})</strong>{% else %}<a href="/aktarim/uretim/karar?firma={{ f.firma_no }}">{{ f.firma_no }} ({{ f.cakisma }})</a>{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+{% endif %}
+{% if liste and liste.satirlar %}
+<p>Firma {{ liste.firma }}: {{ liste.toplam }} satır karar bekliyor{% if liste.toplam > liste.satirlar|length %}; ad benzerliği en yüksek {{ liste.satirlar|length }} satır gösteriliyor{% endif %}.</p>
+<form method="post" action="/aktarim/uretim/karar">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="hidden" name="firma" value="{{ liste.firma }}">
+  <p><label>Sektör <input name="sektor" size="2" value="{{ varsayilan.get(liste.firma, diger) }}"></label>
+    <button type="button" onclick="document.querySelectorAll('input[value=BAGLA]').forEach(function (e) { if (parseFloat(e.dataset.b) >= parseFloat(document.getElementById('esik').value)) e.checked = true; })">Benzerliği şu değerin üstündekileri "aynı" işaretle</button>
+    <input id="esik" size="4" value="0.80">
+    <button type="reset">İşaretleri temizle</button></p>
+  <table>
+    <thead><tr><th>Kod</th><th>Firmadaki ad</th><th>Grup kaydındaki ad</th><th>Grup kaydının firmaları</th><th>Benzerlik</th><th>Karar</th></tr></thead>
+    <tbody>
+    {% for r in liste.satirlar %}
+      <tr>
+        <td>{{ r.kod }}</td><td>{{ r.ad }}</td><td>{{ r.mevcut_ad }}</td><td>{{ (r.mevcut_firma or [])|join(", ") }}</td><td>{{ r.benzerlik }}</td>
+        <td>
+          <label><input type="radio" name="karar-{{ r.id }}" value="BAGLA" data-b="{{ r.benzerlik }}"> Aynı malzeme</label>
+          {% if not r.ayri_dolu %}<label><input type="radio" name="karar-{{ r.id }}" value="AYRI"> Farklı malzeme</label>{% else %}<span class="muted">{{ liste.firma }}-{{ r.kod }} zaten var</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p><button type="submit">İşaretlenen kararları uygula</button></p>
+</form>
+{% elif liste %}<p>Firma {{ liste.firma }} için karar bekleyen kod çakışması yok.</p>{% endif %}
+{% endblock %}

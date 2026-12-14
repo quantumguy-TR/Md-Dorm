@@ -323,7 +323,8 @@ def test_uretim_terfi_tekil_kayit_firma_bagi(client, tmp_path, monkeypatch):
         yukle(session, "m_g.csv", "malzeme",
               "firma_no;logicalref;kart_kodu;ad;kart_turu;aktif;son_hareket_tarihi\n"
               f"{g};7;T-HAM;HAM TUZ;10;1;\n"                     # aynı kod aynı ad: var olan kayda bağlanır
-              f"{g};8;T-RAF;BAŞKA BİR ŞEY;10;1;\n")              # aynı kod farklı ad: çakışma, kalır
+              f"{g};8;T-RAF;BAŞKA BİR ŞEY;10;1;\n"               # aynı kod farklı ad: çakışma, kalır
+              f"{g};9;T-PAS;PASİF AMA HAREKETLI;10;1;\n")        # aynı kod, adı az farklı: çakışma, karar bekler
         yukle(session, "ua.csv", "urun_agaci",
               "firma_no;recete_kodu;ad;ana_urun_kodu;revizyon;aktif\n"
               f"{f};R-TAM;RAFİNE REÇETE;T-RAF;1;1\n{f};R-EKSIK;EKSİK REÇETE;T-RAF2;1;1\n{f};R-BOS;GİRDİSİZ;T-RAF;1;1\n")
@@ -374,7 +375,7 @@ def test_uretim_terfi_tekil_kayit_firma_bagi(client, tmp_path, monkeypatch):
         assert tekrar["malzeme"]["acilan"] == 0 and tekrar["urun_agaci"]["acilan"] == 0 and tekrar["sabit_kiymet"]["acilan"] == 0
         s2 = uretim_terfi.terfi(session, ONAYCI, g, NOW)
         session.commit()
-        assert s2["malzeme"]["baglanan"] == 1 and s2["malzeme"]["kod_cakismasi"] == 1 and s2["malzeme"]["acilan"] == 0
+        assert s2["malzeme"]["baglanan"] == 1 and s2["malzeme"]["kod_cakismasi"] == 2 and s2["malzeme"]["acilan"] == 0
         assert session.execute(text("SELECT count(*) FROM product WHERE code = 'T-HAM'")).scalar() == 1
         assert sorted(session.execute(text("SELECT scope_firma FROM product WHERE code = 'T-HAM'")).scalar()) == sorted([f, g])
         assert session.execute(text("SELECT count(*) FROM uretim_firma_bag WHERE tablo = 'product' AND logo_kod = 'T-HAM'")).scalar() == 2
@@ -393,7 +394,7 @@ def test_uretim_terfi_tekil_kayit_firma_bagi(client, tmp_path, monkeypatch):
         satir = {r["firma_no"]: r for r in uretim_terfi.firmalar(session)}
         # f: yalnız sabit kıymet kartı, adı boş kart ve iki sorunlu reçete kaldı; g: kod çakışması karar bekliyor
         assert (satir[f]["gecebilir"], satir[f]["sabit_kiymet_karti"], satir[f]["karar"], satir[f]["recete"], satir[f]["teyit"]) == (0, 1, 2, 2, 1)
-        assert (satir[g]["gecebilir"], satir[g]["karar"]) == (0, 1)
+        assert (satir[g]["gecebilir"], satir[g]["karar"], satir[g]["cakisma"]) == (0, 2, 2)
         assert satir[f]["son"]["detail"]["malzeme"]["acilan"] == 0
         assert session.execute(text("SELECT teyit_bekleyen_satir FROM uretim_firma_bag WHERE tablo = 'bom_header' AND logo_kod = 'R-TAM'")).scalar() == 1
     sayfa = client.get("/aktarim/uretim")
@@ -424,3 +425,27 @@ def test_uretim_terfi_tekil_kayit_firma_bagi(client, tmp_path, monkeypatch):
     assert kutu.status_code == 303
     alan = client.get("/anaveri/12")
     assert alan.status_code == 200 and "Asıl kayda geçen" in alan.text
+    # kod çakışması kararları: aynı malzeme var olan kayda bağlanır, farklı malzeme firma önekli kodla ayrı açılır
+    with client.app.state.session_factory() as session:
+        liste = uretim_terfi.karar_listesi(session, g)
+        assert liste["toplam"] == 2 and [r["kod"] for r in liste["satirlar"]] == ["T-PAS", "T-RAF"]      # benzer ad önce
+        idler = {r["kod"]: r["id"] for r in liste["satirlar"]}
+        with pytest.raises(MdormError):
+            uretim_terfi.karar_ver(session, komut_avb, g, {idler["T-PAS"]: "BAGLA"}, NOW)      # yükleyen karar veremez
+        with pytest.raises(MdormError):
+            uretim_terfi.karar_ver(session, ONAYCI, g, {idler["T-PAS"]: "SIL"}, NOW)
+        session.rollback()
+    karar_sayfa = client.get(f"/aktarim/uretim/karar?firma={g}")
+    assert karar_sayfa.status_code == 200 and "BAŞKA BİR ŞEY" in karar_sayfa.text and "kod çakışmasına karar ver" in client.get("/aktarim/uretim").text
+    uygula = client.post("/aktarim/uretim/karar", data={
+        "firma": g, "csrf": avb["csrf"], "sektor": "", f"karar-{idler['T-PAS']}": "BAGLA", f"karar-{idler['T-RAF']}": "AYRI"}, follow_redirects=False)
+    assert uygula.status_code == 303
+    with client.app.state.session_factory() as session:
+        pas = session.execute(text("SELECT title, scope_firma FROM product WHERE code = 'T-PAS'")).one()
+        assert pas.title == "PASİF AMA HAREKETLİ" and sorted(pas.scope_firma) == sorted([f, g])      # grup kaydının adı değişmez
+        ayri = session.execute(text("SELECT p.title, p.scope_firma, b.logo_kod FROM product p JOIN uretim_firma_bag b ON b.hedef_id = p.id AND b.tablo = 'product' WHERE p.code = :k"), {"k": f"{g}-T-RAF"}).one()
+        assert (ayri.title, list(ayri.scope_firma), ayri.logo_kod) == ("BAŞKA BİR ŞEY", [g], "T-RAF")
+        assert session.execute(text("SELECT count(*) FROM aktarim_kod WHERE firma_no = :g AND veri_seti = 'malzeme' AND durum = 'TERFI'"), {"g": g}).scalar() == 3
+        assert uretim_terfi.karar_listesi(session, g)["toplam"] == 0
+        assert uretim_terfi.karar_ver(session, ONAYCI, g, {idler["T-RAF"]: "AYRI"}, NOW) == {"firma": g, "baglanan": 0, "ayri_acilan": 0, "atlanan": 1}
+        session.rollback()

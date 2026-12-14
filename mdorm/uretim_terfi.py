@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -31,6 +32,7 @@ GIRDI_SATIRI = "0"        # Logo BOMLINE satır türü: girdi
 BILESEN_TURLERI = frozenset({"0", "1"})
 CIKTI_TURLERI = frozenset({"3", "4"})
 _HAREKET_AY = 24
+_YEREL = ZoneInfo("Europe/Istanbul")   # ekranda gösterilen saat
 _DILIM = 2_000
 
 
@@ -149,6 +151,14 @@ def _malzeme(session: Session, principal: Principal, firma: str, sektor: str, no
                     "aktif": r["aktif"], "son": son, "aday": adaydir, "satir": r["id"], "now": now, "kim": principal.sub})
         idler.append(r["id"])
         hedefler.append(pid)
+    _urun_yaz(session, urun, yasam)
+    _bag_yaz(session, bag)
+    _isaretle(session, idler, hedefler, principal, now)
+    _cakisma(session, cakisan)
+    return sonuc
+
+
+def _urun_yaz(session: Session, urun: list, yasam: list) -> None:
     for i in range(0, len(urun), _DILIM):
         session.execute(
             text(
@@ -171,9 +181,110 @@ def _malzeme(session: Session, principal: Principal, firma: str, sektor: str, no
             ),
             yasam[i:i + _DILIM],
         )
+
+
+KARAR_BAGLA = "BAGLA"   # aynı malzeme: firmadaki kart var olan grup kaydına bağlanır (grup kaydının adı değişmez)
+KARAR_AYRI = "AYRI"     # farklı malzeme: firma önekli kodla ayrı kayıt açılır
+
+
+def karar_listesi(session: Session, firma_no: str, limit: int = 200) -> dict:
+    """Kod çakışması yüzünden karar bekleyen malzeme satırları: firmadaki ad ile grup kaydındaki ad yan yana,
+    ad benzerliği yüksek olan önce. Yalnız KOD_CAKISMA (ve varsa AD_COK_KOD) taşıyan satırlar listelenir."""
+    kosul = """
+        k.veri_seti = 'malzeme' AND k.firma_no = :f AND k.durum = 'SORUNLU' AND k.tur <> :sk
+        AND 'KOD_CAKISMA' = ANY (k.sorunlar) AND k.sorunlar <@ ARRAY['KOD_CAKISMA', 'AD_COK_KOD']
+    """
+    toplam = session.execute(text(f"SELECT count(*) FROM aktarim_kod k JOIN product p ON p.code = k.kod WHERE {kosul}"), {"f": firma_no, "sk": SABIT_KIYMET_TURU}).scalar()
+    satirlar = session.execute(
+        text(
+            f"""
+            SELECT k.id, k.kod, k.ad, k.tur, p.title AS mevcut_ad, p.scope_firma AS mevcut_firma,
+                   round(similarity(lower(k.ad), lower(p.title))::numeric, 2) AS benzerlik,
+                   EXISTS (SELECT 1 FROM product a WHERE a.code = :f || '-' || k.kod) AS ayri_dolu
+            FROM aktarim_kod k JOIN product p ON p.code = k.kod
+            WHERE {kosul}
+            ORDER BY similarity(lower(k.ad), lower(p.title)) DESC, k.kod LIMIT :n
+            """
+        ),
+        {"f": firma_no, "sk": SABIT_KIYMET_TURU, "n": limit},
+    ).mappings().all()
+    return {"firma": firma_no, "toplam": toplam, "satirlar": [dict(r) for r in satirlar]}
+
+
+def karar_ver(session: Session, principal: Principal, firma_no: str, kararlar: dict, now: datetime, *, sektor: str = "", yetki_denetle: bool = True) -> dict:
+    """Kod çakışması satırları için insan kararını uygular. kararlar: aktarim_kod id -> BAGLA | AYRI.
+    BAGLA: firmadaki kart var olan grup kaydına bağlanır. AYRI: '<firma>-<kod>' koduyla ayrı kayıt açılır.
+    Karar geri alınmaz (asıl kayıtta silme yok). Yükleyen karar veremez."""
+    from mdorm.aktarim import _kodlar, _yetki
+
+    if yetki_denetle:
+        _yetki(principal)
+    firmalar_, sektorler = _kodlar(session)
+    sektor = sektor or SEKTOR_VARSAYILAN.get(firma_no, SEKTOR_DIGER)
+    if firma_no not in firmalar_ or sektor not in sektorler:
+        raise MdormError("KAPSAM_TANIMSIZ", "Firma ya da sektör kodu tanımlı değil.", 422)
+    if any(k not in (KARAR_BAGLA, KARAR_AYRI) for k in kararlar.values()):
+        raise MdormError("KARAR_GECERSIZ", "Karar BAGLA ya da AYRI olmalı.", 422)
+    yukleyen = _yukleyen(session, principal, firma_no, False)
+    sonuc = {"firma": firma_no, "baglanan": 0, "ayri_acilan": 0, "atlanan": 0}
+    if not kararlar:
+        return sonuc
+    satirlar = session.execute(
+        text(
+            """
+            SELECT k.id, k.kod, k.ad, k.tur, k.aktif, k.ham, k.sorunlar, p.id AS pid, p.scope_firma
+            FROM aktarim_kod k JOIN product p ON p.code = k.kod
+            WHERE k.id = ANY (:i) AND k.veri_seti = 'malzeme' AND k.firma_no = :f AND k.durum = 'SORUNLU' AND k.tur <> :sk
+              AND 'KOD_CAKISMA' = ANY (k.sorunlar) AND k.sorunlar <@ ARRAY['KOD_CAKISMA', 'AD_COK_KOD']
+            ORDER BY k.parti_id, k.sira FOR UPDATE OF k
+            """
+        ),
+        {"i": list(kararlar), "f": firma_no, "sk": SABIT_KIYMET_TURU},
+    ).mappings().all()
+    sonuc["atlanan"] = len(kararlar) - len(satirlar)
+    bagli = set(session.execute(text("SELECT logo_kod FROM uretim_firma_bag WHERE tablo = 'product' AND firma_no = :f"), {"f": firma_no}).scalars())
+    ayri_kodlar = [f"{firma_no}-{r['kod']}" for r in satirlar if kararlar[r["id"]] == KARAR_AYRI]
+    dolu = set(session.execute(text("SELECT code FROM product WHERE code = ANY (:k)"), {"k": ayri_kodlar}).scalars()) if ayri_kodlar else set()
+    ortak = _ortak(principal, now, yukleyen)
+    esik = now.date() - timedelta(days=_HAREKET_AY * 30)
+    urun, yasam, bag, idler, hedefler = [], [], [], [], []
+    for r in satirlar:
+        ham = r["ham"] or {}
+        son = _tarih(ham.get("son_hareket_tarihi"))
+        if r["kod"] in bagli:
+            sonuc["atlanan"] += 1
+            continue
+        if kararlar[r["id"]] == KARAR_BAGLA:
+            pid = r["pid"]
+            if firma_no not in (r["scope_firma"] or []):
+                session.execute(
+                    text("UPDATE product SET scope_firma = array_append(scope_firma, :f), scope_sektor = array_append(scope_sektor, :s), version = version + 1 WHERE id = :id"),
+                    {"f": firma_no, "s": sektor, "id": pid},
+                )
+            sonuc["baglanan"] += 1
+        else:
+            kod = f"{firma_no}-{r['kod']}"
+            if kod in dolu:
+                sonuc["atlanan"] += 1
+                continue
+            dolu.add(kod)
+            pid = _id()
+            urun.append({"id": pid, "code": kod, "title": r["ad"], "firma": [firma_no], "sektor": [sektor], **ortak})
+            etkin = bool(r["aktif"]) or (son is not None and son >= esik)
+            yasam.append({"id": _id(), "code": kod, "durum": "AKTIF" if etkin else "DURDURULDU", **ortak})
+            sonuc["ayri_acilan"] += 1
+        bagli.add(r["kod"])
+        ref = str(ham.get("logicalref") or "")
+        bag.append({"tablo": "product", "hedef": pid, "firma": firma_no, "kod": r["kod"], "ref": int(ref) if ref.isdigit() else None, "tur": r["tur"],
+                    "aktif": r["aktif"], "son": son, "aday": "AD_COK_KOD" in (r["sorunlar"] or []), "satir": r["id"], "now": now, "kim": principal.sub})
+        idler.append(r["id"])
+        hedefler.append(pid)
+    _urun_yaz(session, urun, yasam)
     _bag_yaz(session, bag)
     _isaretle(session, idler, hedefler, principal, now)
-    _cakisma(session, cakisan)
+    if idler:
+        append_audit(session, at=now, actor=principal.sub, position=principal.position_code, action="AKTARIM_TERFI",
+                     object_ref=f"uretim-karar:{firma_no}", detail={k: v for k, v in sonuc.items() if k != "firma"})
     return sonuc
 
 
@@ -504,7 +615,7 @@ def firmalar(session: Session) -> list:
         SELECT DISTINCT ON (object_ref) object_ref, at, detail FROM audit_log
         WHERE action = 'AKTARIM_TERFI' AND object_ref LIKE 'uretim:%' ORDER BY object_ref, seq DESC
         """)).all():
-        son[ref.split(":", 1)[1]] = {"at": at, "detail": detail if isinstance(detail, dict) else json.loads(detail or "{}")}
+        son[ref.split(":", 1)[1]] = {"at": at.astimezone(_YEREL), "detail": detail if isinstance(detail, dict) else json.loads(detail or "{}")}
     return [
         {**dict(r), "teyit": teyit.get(r["firma_no"], 0), "son": son.get(r["firma_no"])} for r in session.execute(
             text(
@@ -513,9 +624,11 @@ def firmalar(session: Session) -> list:
                        count(*) FILTER (WHERE bekler AND veri_seti <> 'urun_agaci' AND gecer) AS gecebilir,
                        count(*) FILTER (WHERE bekler AND veri_seti = 'urun_agaci') AS recete,
                        count(*) FILTER (WHERE bekler AND veri_seti = 'malzeme' AND tur = :sk) AS sabit_kiymet_karti,
-                       count(*) FILTER (WHERE bekler AND veri_seti <> 'urun_agaci' AND NOT gecer AND NOT (veri_seti = 'malzeme' AND tur = :sk)) AS karar
+                       count(*) FILTER (WHERE bekler AND veri_seti <> 'urun_agaci' AND NOT gecer AND NOT (veri_seti = 'malzeme' AND tur = :sk)) AS karar,
+                       count(*) FILTER (WHERE bekler AND veri_seti = 'malzeme' AND tur <> :sk AND 'KOD_CAKISMA' = ANY (sorunlar)
+                                        AND sorunlar <@ ARRAY['KOD_CAKISMA', 'AD_COK_KOD']) AS cakisma
                 FROM (
-                  SELECT firma_no, veri_seti, tur, durum, durum IN ('TEMIZ', 'SORUNLU') AS bekler,
+                  SELECT firma_no, veri_seti, tur, durum, sorunlar, durum IN ('TEMIZ', 'SORUNLU') AS bekler,
                          CASE WHEN veri_seti = 'malzeme'
                               THEN tur <> :sk AND (durum = 'TEMIZ' OR coalesce(sorunlar, '{}') <@ ARRAY['AD_COK_KOD'])
                               WHEN veri_seti = 'sabit_kiymet'

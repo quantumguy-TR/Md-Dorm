@@ -13,7 +13,7 @@
     <tr id="f{{ f.firma_no }}">
       <td>{{ f.firma_no }}</td>
       <td><strong>{{ f.gecebilir }}</strong></td>
-      <td>{{ f.sabit_kiymet_karti + f.karar }}{% if f.sabit_kiymet_karti or f.karar %}<br><span class="muted">{{ f.sabit_kiymet_karti }} sabit kıymet kartı (malzeme sayılmaz), {{ f.karar }} karar bekleyen</span>{% endif %}</td>
+      <td>{{ f.sabit_kiymet_karti + f.karar }}{% if f.sabit_kiymet_karti or f.karar %}<br><span class="muted">{{ f.sabit_kiymet_karti }} sabit kıymet kartı (malzeme sayılmaz), {{ f.karar }} karar bekleyen</span>{% endif %}{% if f.cakisma %}<br><a href="/aktarim/uretim/karar?firma={{ f.firma_no }}">{{ f.cakisma }} kod çakışmasına karar ver</a>{% endif %}</td>
       <td>{{ f.recete }}</td>
       {% for t in ["product", "bom_header", "routing_header", "fixed_asset"] %}<td>{{ gecen.get(f.firma_no, {}).get(t, 0) }}{% if t == "bom_header" and f.teyit %}<br><span class="muted">{{ f.teyit }} reçete eksik satırla geçti</span>
         <br><a href="/aktarim/uretim?tamamla_say={{ f.firma_no }}">Önce say</a>
@@ -33,7 +33,7 @@
         </form>
         {% else %}<span class="muted">Geçecek satır kalmadı.</span>{% endif %}
         {% if f.son %}
-        <p class="muted">Son basış {{ f.son.at.strftime("%d.%m.%Y %H:%M") }} UTC:
+        <p class="muted">Son basış {{ f.son.at.strftime("%d.%m.%Y %H:%M") }} (İstanbul):
           {% for baslik, anahtar in [("malzeme", "malzeme"), ("ürün ağacı", "urun_agaci"), ("rota", "rota"), ("sabit kıymet", "sabit_kiymet")] %}{% if f.son.detail.get(anahtar) %}
           {{ baslik }} {% for k, v in f.son.detail[anahtar].items() if k in ozet and v %}{{ v }} {{ ozet[k] }}{% if not loop.last %}, {% endif %}{% else %}değişmedi{% endfor %}{% if not loop.last %};{% endif %}
           {% endif %}{% endfor %}</p>
