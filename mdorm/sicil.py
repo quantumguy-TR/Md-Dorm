@@ -69,8 +69,25 @@ _KISI = {
     "yetki_suresi": ("yetkisuresi", "suresi", "gorevsuresi", "yetkibitistarihi", "bitistarihi", "faaliyetdonemibitistarihi"),
     "musterek": ("mustereklistesi", "musterekler", "musterek"),
     "pay": ("ortagintoplamsermayesi", "paytutari", "pay", "sermayepayi", "hissetutari", "payadedi", "paysayisi"),
-    "pay_yuzde": ("ortagintoplamsermayedekiyuzdesi",),
+    "pay_yuzde": ("ortagintoplamsermayedekiyuzdesi", "payyuzdesi", "hisseorani"),
+    "yetki_bitis": ("yetkibitistarihi", "bitistarihi", "gorevbitistarihi", "faaliyetdonemibitistarihi"),
+    "yetki_kapsami": ("yetkikapsami", "temsilyetkisikapsami", "yetkiaciklamasi", "temsilkapsami", "kisitlama", "yetkisiniri"),
+    "kisi_turu": ("kisituru", "gercektuzel", "ortakturu", "temsilcituru"),
 }
+
+# Kart 04 şerh grupları ve türleri. Grup adları belgede yazmadığından aday adlarla aranır;
+# tür, satırdaki talep/şerh türü metninden çıkarılır (anahtar kelime).
+_SERH_GRUPLARI = ("IflasKonkordato", "Iflas", "Konkordato", "Tasfiye", "Kayyim", "Kayyum", "Tedbir", "Serhler",
+                  "Şerhler", "Rehin", "Haciz", "HukukiDurum", "Kisitlamalar", "EhliyetSerhleri", "Kisitliliklar",
+                  "Velayet", "Vesayet", "YasalDanismanlik")
+_SERH_TUR = (("KONKORDATO", ("konkordato",)), ("IFLAS", ("iflas",)), ("TASFIYE", ("tasfiye",)),
+             ("KAYYIM", ("kayyim", "kayyum")), ("TEDBIR", ("tedbir",)), ("REHIN", ("rehin",)), ("HACIZ", ("haciz",)),
+             ("VELAYET", ("velayet",)), ("VESAYET", ("vesayet", "vasi")), ("YASAL_DANISMANLIK", ("yasaldanisman",)))
+_MUMESSIL_GRUPLARI = ("TicariMumessiller", "Mumessiller", "TicariVekiller", "Vekiller")
+# Şahıs işletmesi (gerçek kişi tacir) işareti: işletme türü metninde aranır.
+_SAHIS = ("ticariisletme", "gercekkisi", "sahisisletmesi", "sahis")
+_SUBE_GRUPLARI = ("Subeler", "Şubeler", "AktifSubeler")
+_TANIMSIZ = ("tanimsiz", "belirsiz", "tanimlanmamis")
 _KIMLIK_ANAHTAR = re.compile(r"kimlik|tckn|pasaport|tcno", re.IGNORECASE)
 _ONBIR = re.compile(r"(?<!\d)\d{11}(?!\d)")
 
@@ -107,6 +124,31 @@ def tarih(deger: str) -> date | None:
     return None
 
 
+def sayi(deger: str) -> Decimal | None:
+    """"1.250.000,50 TL" ya da "1250000.50" biçimindeki tutarı sayıya çevirir; olmazsa boş."""
+    d = re.sub(r"[^0-9,.\-]", "", deger or "")
+    if not d:
+        return None
+    if "," in d and "." in d:
+        d = d.replace(".", "").replace(",", ".") if d.rfind(",") > d.rfind(".") else d.replace(",", "")
+    elif "," in d:
+        d = d.replace(",", ".")
+    elif d.count(".") > 1:
+        d = d.replace(".", "")
+    try:
+        return Decimal(d)
+    except Exception:
+        return None
+
+
+def _para_birimi(deger: str) -> str:
+    u = (deger or "").upper()
+    for kod, isaretler in (("TRY", ("TL", "TRY", "₺")), ("USD", ("USD", "$")), ("EUR", ("EUR", "€"))):
+        if any(i in u for i in isaretler):
+            return kod
+    return ""
+
+
 def _maskeli(deger: str) -> str:
     d = (deger or "").strip()
     if not d or "*" in d:
@@ -127,6 +169,62 @@ def kimlik_temizle(veri: Any, *, anahtar: str = "") -> Any:
     return veri
 
 
+def _kisi_turu(beyan: str, kimlik: str, ad: str) -> str:
+    b = _anahtar(beyan)
+    if "tuzel" in b:
+        return "TUZEL"
+    if "gercek" in b:
+        return "GERCEK"
+    rakam = re.sub(r"\D", "", kimlik or "")
+    if len(rakam) == 11 or ("*" in (kimlik or "") and len(kimlik) == 11):
+        return "GERCEK"
+    if len(rakam) in (10, 16):
+        return "TUZEL"
+    if re.search(r"\b(A\.?Ş|LTD|ŞTİ|ANONİM|LİMİTED|KOOPERATİF)\b", (ad or "").upper()):
+        return "TUZEL"
+    return ""
+
+
+def _grup_satirlari(gruplar: dict, adlar: tuple[str, ...]) -> list[tuple[str, dict]]:
+    out: list[tuple[str, dict]] = []
+    anahtarlar = {_anahtar(a) for a in adlar}
+    for ad, grup in gruplar.items():
+        if _anahtar(ad) in anahtarlar and isinstance(grup, dict):
+            out.extend((ad, _sozluk(r)) for r in grup.get("rows") or [] if _sozluk(r))
+    return out
+
+
+def _serhler(gruplar: dict) -> list[dict]:
+    out = []
+    for sira, (grup, s) in enumerate(_grup_satirlari(gruplar, _SERH_GRUPLARI), start=1):
+        metin = " ".join(x for x in (_al(s, ("talepturu", "serhturu", "turu", "tur", "konkordatoturu", "kararturu")),
+                                     _al(s, ("aciklama", "serhaciklama", "karar")), grup) if x)
+        anahtar = _anahtar(metin)
+        tur = next((kod for kod, kelimeler in _SERH_TUR if any(k in anahtar for k in kelimeler)), "DIGER")
+        out.append({
+            "sira": sira, "tur": tur, "aciklama": metin[:500],
+            "karar_tarihi": tarih(_al(s, ("karartarihi", "tesciltarihi", "serhtarihi", "tarih"))),
+            "muhlet_bitis": tarih(_al(s, ("muhletbitistarihi", "kesinmuhletbitis", "gecicimuhletbitis", "bitistarihi"))),
+            "mahkeme": _al(s, ("mahkeme", "mahkemeadi", "kararverenmahkeme", "icradairesi")),
+            "durum": _al(s, ("durum", "durumu", "sonuc")),
+        })
+    return out
+
+
+def _subeler(gruplar: dict) -> list[dict]:
+    out = []
+    for sira, (_, s) in enumerate(_grup_satirlari(gruplar, _SUBE_GRUPLARI), start=1):
+        out.append({
+            "sira": sira,
+            "mersis_no": _al(s, _MERKEZ["mersis_no"]), "unvan": _al(s, _MERKEZ["unvan"]),
+            "sicil_no": _al(s, _MERKEZ["sicil_no"]), "sicil_mudurlugu": _al(s, _MERKEZ["sicil_mudurlugu"]),
+            "adres": _al(s, _MERKEZ["adres"]), "il": _al(s, ("il", "iladi")), "ilce": _al(s, ("ilce", "ilceadi")),
+            "durum": _al(s, _MERKEZ["durum"]),
+            "kurulus_tescil": tarih(_al(s, _MERKEZ["kurulus_tescil"])), "terkin_tescil": tarih(_al(s, _MERKEZ["terkin_tescil"])),
+        })
+    return out
+
+
 def _kisiler(gruplar: dict, ad: str, tur: str) -> list[dict]:
     out = []
     for sira, satir in enumerate(gruplar.get(ad, {}).get("rows") or [], start=1):
@@ -144,6 +242,14 @@ def _kisiler(gruplar: dict, ad: str, tur: str) -> list[dict]:
             "yetki_suresi": _al(s, _KISI["yetki_suresi"]),
             "musterek": _al(s, _KISI["musterek"]),
             "pay": " ".join(x for x in (_al(s, _KISI["pay"]), ("%" + _al(s, _KISI["pay_yuzde"])) if _al(s, _KISI["pay_yuzde"]) else "") if x),
+            "pay_tutar": sayi(_al(s, _KISI["pay"])) if tur == "ORTAK" else None,
+            "pay_yuzde": sayi(_al(s, _KISI["pay_yuzde"])) if tur == "ORTAK" else None,
+            "yetki_bitis": tarih(_al(s, _KISI["yetki_bitis"])),
+            "yetki_kapsami": _al(s, _KISI["yetki_kapsami"]),
+            "kisi_turu": _kisi_turu(_al(s, _KISI["kisi_turu"]), _al(s, _KISI["kimlik"]), ad_unvan),
+            # Temsil şekli "tanımsız" ya da boş gelen yetkili, imza sirküleri / TTSG ilanıyla teyit ister.
+            "teyit_gerekir": tur == "YETKILI" and (
+                not _al(s, _KISI["temsil_sekli"]) or any(t in _anahtar(_al(s, _KISI["temsil_sekli"])) for t in _TANIMSIZ)),
         })
     return out
 
@@ -160,32 +266,65 @@ def ayikla(govde: dict, gorunum: dict | None = None) -> dict:
     alan["kurulus_tescil"] = tarih(alan["kurulus_tescil"])
     alan["terkin_tescil"] = tarih(alan["terkin_tescil"])
     alan["ise_baslama"] = tarih(alan["ise_baslama"])
-    gruplar = gorunum.get("gruplar") or {}
+    gruplar = dict(gorunum.get("gruplar") or {})
+    # Kart 04 şerh, şube ve mümessil grupları belgede adlandırılmadığından yanıtın içindeki
+    # diğer satır listeleri de grup olarak alınır (merkez nesnesi ve data kökü).
+    kaplar = [merkez[0] if merkez and isinstance(merkez[0], dict) else None,
+              govde if isinstance(govde, dict) else None,
+              govde.get("data") if isinstance(govde, dict) and isinstance(govde.get("data"), dict) else None]
+    bilinen = {_anahtar(g) for g in gruplar}
+    for kap in kaplar:
+        for k, v in (kap or {}).items():
+            if _anahtar(k) in bilinen:
+                continue
+            if isinstance(v, list) and v and all(isinstance(x, dict) for x in v):
+                gruplar[k] = {"rows": v}
+                bilinen.add(_anahtar(k))
     adres = gruplar.get("AdresDetay", {}).get("rows") or []
     a = _sozluk(adres[0]) if adres else {}
     alan["il"] = _al(a, ("il", "iladi"))
     alan["ilce"] = _al(a, ("ilce", "ilceadi"))
+    alan["mahalle"] = _al(a, ("mahalle", "mahalleadi", "koymahalle"))
+    alan["posta_kodu"] = _al(a, ("postakodu",))
+    alan["uavt_kodu"] = _al(a, ("uavtkodu", "adreskodu", "uavtadreskodu", "binakodu")) or _al(m, ("uavtkodu", "adreskodu"))
     if not alan["adres"]:
         alan["adres"] = _al(a, ("adres", "acikadres", "tamadres"))
     sermaye = gruplar.get("SermayeDetay", {}).get("rows") or []
     if not alan["sermaye"] and sermaye:
         alan["sermaye"] = _al(_sozluk(sermaye[0]), ("sermaye", "taahhutedilensermaye", "sermayetutari", "tutar"))
     ana = ""
+    nace: list[str] = []
     for n in gruplar.get("Naceler", {}).get("rows") or []:
         s = _sozluk(n)
-        if str(s.get("anafaaliyetmi") or s.get("anafaliyetmi") or "").lower() == "true":
-            ana = _al(s, ("nacekodu",))
-            break
+        kod = _al(s, ("nacekodu", "nace"))
+        if kod and kod not in nace:
+            nace.append(kod)
+        if not ana and str(s.get("anafaaliyetmi") or s.get("anafaliyetmi") or "").lower() == "true":
+            ana = kod
     alan["nace_ana"] = ana
+    alan["nace_kodlari"] = nace
+    alan["sermaye_tutar"] = sayi(alan["sermaye"])
+    alan["sermaye_para_birimi"] = _para_birimi(alan["sermaye"]) or ("TRY" if alan["sermaye_tutar"] is not None else "")
+    # Anonim şirkette pay devri sicile tescil edilmez: ortaklık yalnız tescilli (kuruluş) yapıyı gösterir.
+    tur_metni = _anahtar(alan.get("isletme_turu", "") + " " + alan.get("firma_nevi", ""))
+    alan["ortaklik_notu"] = ("Anonim şirket: ortaklık yalnız sicile tescilli yapıdır; güncel pay sahipliği pay defterinden teyit edilir."
+                             if "anonim" in tur_metni else "")
+    mumessil_grup = next((g for g in gruplar if _anahtar(g) in {_anahtar(a) for a in _MUMESSIL_GRUPLARI}), "")
     alan["kisiler"] = (_kisiler(gruplar, "AktifTemsilciler", "YETKILI") + _kisiler(gruplar, "Ortaklar", "ORTAK")
-                       + _kisiler(gruplar, "Denetciler", "DENETCI"))
+                       + _kisiler(gruplar, "Denetciler", "DENETCI")
+                       + (_kisiler(gruplar, mumessil_grup, "MUMESSIL") if mumessil_grup else []))
     iflas = gruplar.get("IflasKonkordato", {}).get("rows") or []
     alan["iflas_konkordato"] = "; ".join(
         x for x in (" ".join(y for y in (_al(_sozluk(i), ("talepturu",)), _al(_sozluk(i), ("konkordatoturu",)),
                                          _al(_sozluk(i), ("karartarihi",))) if y) for i in iflas) if x)
-    subeler = gruplar.get("Subeler")
-    alan["sube_sayisi"] = len(subeler.get("rows") or []) if isinstance(subeler, dict) and subeler.get("rows") else None
+    alan["serhler"] = _serhler(gruplar)
+    alan["subeler"] = _subeler(gruplar)
+    alan["sube_sayisi"] = len(alan["subeler"]) if alan["subeler"] else None
     alan["bulunamadi"] = not m
+    tur_ad = _anahtar(alan.get("isletme_turu", "") + " " + alan.get("firma_nevi", ""))
+    alan["kayit_turu"] = "" if not m else ("SAHIS_ISLETMESI" if any(k in tur_ad for k in _SAHIS) and "sirket" not in tur_ad else "SIRKET")
+    if alan["kayit_turu"] == "SAHIS_ISLETMESI":
+        alan["ortaklik_notu"] = ""
     return alan
 
 
@@ -196,9 +335,11 @@ def kaydet(session: Session, party_id: str, alan: dict, *, kaynak: str, kart: st
     sicil_id = str(ULID())
     sutun = ("unvan", "mersis_no", "vergi_no", "sicil_no", "sicil_mudurlugu", "isletme_turu", "firma_nevi", "firma_nevi_alt",
              "merkez_sube", "sube_merkez_mersis", "kurulus_tescil", "terkin_tescil", "durum", "adres", "il", "ilce", "sermaye", "nace_ana",
-             "vergi_dairesi", "ise_baslama", "faaliyet_konusu", "internet_sitesi", "iflas_konkordato", "sube_sayisi")
-    bos_olabilir = ("kurulus_tescil", "terkin_tescil", "ise_baslama", "sube_sayisi")
+             "vergi_dairesi", "ise_baslama", "faaliyet_konusu", "internet_sitesi", "iflas_konkordato", "sube_sayisi",
+             "uavt_kodu", "mahalle", "posta_kodu", "sermaye_tutar", "sermaye_para_birimi", "nace_kodlari", "ortaklik_notu", "kayit_turu")
+    bos_olabilir = ("kurulus_tescil", "terkin_tescil", "ise_baslama", "sube_sayisi", "sermaye_tutar")
     deger = {k: alan.get(k) if k in bos_olabilir else (alan.get(k) or "") for k in sutun}
+    deger["nace_kodlari"] = list(alan.get("nace_kodlari") or [])
     session.execute(
         text(
             f"""
@@ -214,13 +355,41 @@ def kaydet(session: Session, party_id: str, alan: dict, *, kaynak: str, kart: st
             text(
                 """
                 INSERT INTO party_sicil_kisi (id, sicil_id, tur, sira, kimlik_maskeli, ad_unvan, gorev, temsil_sekli,
-                                              yetki_baslangic, yetki_suresi, musterek, pay)
-                VALUES (:id, :sicil, :tur, :sira, :kimlik, :ad, :gorev, :temsil, :bas, :sure, :musterek, :pay)
+                                              yetki_baslangic, yetki_suresi, musterek, pay,
+                                              kisi_turu, yetki_bitis, yetki_kapsami, teyit_gerekir, pay_tutar, pay_yuzde)
+                VALUES (:id, :sicil, :tur, :sira, :kimlik, :ad, :gorev, :temsil, :bas, :sure, :musterek, :pay,
+                        :kturu, :bitis, :kapsam, :teyit, :ptutar, :pyuzde)
                 """
             ),
             {"id": str(ULID()), "sicil": sicil_id, "tur": k["tur"], "sira": k["sira"], "kimlik": k["kimlik_maskeli"],
              "ad": k["ad_unvan"], "gorev": k["gorev"], "temsil": k["temsil_sekli"], "bas": k["yetki_baslangic"],
-             "sure": k["yetki_suresi"], "musterek": k["musterek"], "pay": k["pay"]},
+             "sure": k["yetki_suresi"], "musterek": k["musterek"], "pay": k["pay"],
+             "kturu": k.get("kisi_turu") or "", "bitis": k.get("yetki_bitis"), "kapsam": k.get("yetki_kapsami") or "",
+             "teyit": bool(k.get("teyit_gerekir")), "ptutar": k.get("pay_tutar"), "pyuzde": k.get("pay_yuzde")},
+        )
+    for r in alan.get("serhler") or []:
+        session.execute(
+            text(
+                """
+                INSERT INTO party_sicil_serh (id, sicil_id, sira, tur, aciklama, karar_tarihi, muhlet_bitis, mahkeme, durum)
+                VALUES (:id, :sicil, :sira, :tur, :aciklama, :karar, :muhlet, :mahkeme, :durum)
+                """
+            ),
+            {"id": str(ULID()), "sicil": sicil_id, "sira": r["sira"], "tur": r["tur"], "aciklama": r["aciklama"],
+             "karar": r["karar_tarihi"], "muhlet": r["muhlet_bitis"], "mahkeme": r["mahkeme"], "durum": r["durum"]},
+        )
+    for r in alan.get("subeler") or []:
+        session.execute(
+            text(
+                """
+                INSERT INTO party_sicil_sube (id, sicil_id, sira, mersis_no, unvan, sicil_no, sicil_mudurlugu, adres, il, ilce,
+                                              durum, kurulus_tescil, terkin_tescil)
+                VALUES (:id, :sicil, :sira, :mersis, :unvan, :sicil_no, :mud, :adres, :il, :ilce, :durum, :kurulus, :terkin)
+                """
+            ),
+            {"id": str(ULID()), "sicil": sicil_id, "sira": r["sira"], "mersis": r["mersis_no"], "unvan": r["unvan"],
+             "sicil_no": r["sicil_no"], "mud": r["sicil_mudurlugu"], "adres": r["adres"], "il": r["il"], "ilce": r["ilce"],
+             "durum": r["durum"], "kurulus": r["kurulus_tescil"], "terkin": r["terkin_tescil"]},
         )
     return sicil_id
 
@@ -234,8 +403,15 @@ def guncel(session: Session, party_id: str) -> dict | None:
     kisiler = session.execute(
         text("SELECT * FROM party_sicil_kisi WHERE sicil_id = :s ORDER BY tur DESC, sira"), {"s": s["id"]}
     ).mappings().all()
-    sayi = session.execute(text("SELECT count(*) FROM party_sicil WHERE party_id = :p"), {"p": party_id}).scalar()
-    return {**{k: v for k, v in s.items() if k != "ham"}, "kisiler": [dict(k) for k in kisiler], "sorgu_sayisi": sayi}
+    serhler = session.execute(
+        text("SELECT * FROM party_sicil_serh WHERE sicil_id = :s ORDER BY sira"), {"s": s["id"]}
+    ).mappings().all()
+    subeler = session.execute(
+        text("SELECT * FROM party_sicil_sube WHERE sicil_id = :s ORDER BY sira"), {"s": s["id"]}
+    ).mappings().all()
+    adet = session.execute(text("SELECT count(*) FROM party_sicil WHERE party_id = :p"), {"p": party_id}).scalar()
+    return {**{k: v for k, v in s.items() if k != "ham"}, "kisiler": [dict(k) for k in kisiler],
+            "serhler": [dict(r) for r in serhler], "subeler": [dict(r) for r in subeler], "sorgu_sayisi": adet}
 
 
 class HttpTransport:
@@ -284,7 +460,8 @@ def _harca(session: Session, gun: date, tutar: Decimal) -> None:
 
 
 def adaylar(session: Session, *, yenile_gun: int | None = None, party_ids: list[str] | None = None, azami: int = 10) -> list[dict]:
-    """Geçerli VKN'li aktif tüzel kişiler; sicil kaydı olmayanlar (ya da yenile_gun'den eski olanlar)."""
+    """Geçerli VKN'li aktif tüzel kişiler ve VKN'si olan gerçek kişiler (şahıs işletmesi adayı);
+    sicil kaydı olmayanlar (ya da yenile_gun'den eski olanlar). TOBB sorgusu VKN ile yapılır."""
     kosul = "NOT EXISTS (SELECT 1 FROM party_sicil s WHERE s.party_id = p.id)"
     if yenile_gun is not None:
         kosul = f"NOT EXISTS (SELECT 1 FROM party_sicil s WHERE s.party_id = p.id AND s.sorgu_zamani > now() - make_interval(days => {int(yenile_gun)}))"
@@ -294,8 +471,8 @@ def adaylar(session: Session, *, yenile_gun: int | None = None, party_ids: list[
             f"""
             SELECT p.id, i.id_value AS vkn FROM party p
             JOIN party_identifier i ON i.party_id = p.id AND i.id_type = 'VKN' AND i.active
-            WHERE p.party_type = 'TUZEL' AND p.status = 'AKTIF' AND {kosul} {ek}
-            ORDER BY p.code LIMIT :n
+            WHERE p.party_type IN ('TUZEL', 'GERCEK') AND p.status = 'AKTIF' AND {kosul} {ek}
+            ORDER BY (p.party_type <> 'TUZEL'), p.code LIMIT :n
             """
         ),
         {"n": azami, "ids": party_ids or []},

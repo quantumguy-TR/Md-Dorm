@@ -17,7 +17,7 @@ from mdorm.auditlog import append_audit
 from mdorm.errors import MdormError
 from mdorm.security import Principal
 
-KURAL_SURUMU = "RISK-KURAL-1"
+KURAL_SURUMU = "RISK-KURAL-2"
 SEVIYELER = ("DUSUK", "ORTA", "YUKSEK", "DEGERLENDIRILMEDI")
 SEVIYE_AD = {"DUSUK": "Düşük", "ORTA": "Orta", "YUKSEK": "Yüksek", "DEGERLENDIRILMEDI": "Değerlendirilmedi"}
 KARAR_ROLLERI = {"RISK_SATINALMA": "SATINALMA", "RISK_FINANS": "FINANS", "HUKUK": "HUKUK"}
@@ -33,7 +33,18 @@ KURALLAR = {
     "R6_KIMLIK_YOK": ("UYARI", "Etkin vergi ya da kimlik numarası yok."),
     "R7_KIMLIK_GECERSIZ": ("UYARI", "Vergi ya da kimlik numarası denetim hanesini geçmiyor."),
     "R8_SICIL_YOK": ("BILGI_EKSIK", "Tüzel kişi için sicil sorgusu yapılmadı."),
+    # RISK-KURAL-2 (0.1.163): Şirket Kartı 04 şerhleri, gerçek kişi ehliyet şerhleri ve kimlik doğrulaması.
+    "R9_TASFIYE_KAYYIM_TEDBIR": ("KRITIK", "Sicilde tasfiye, kayyım ya da tedbir şerhi var."),
+    "R10_REHIN_HACIZ": ("UYARI", "Sicilde rehin ya da haciz şerhi var."),
+    "R11_EHLIYET_KISITI": ("KRITIK", "İşletme sahibinde velayet, vesayet ya da yasal danışmanlık kaydı var; Hukuk'a yönlendirilir."),
+    "R12_VEFAT": ("KRITIK", "Kimlik doğrulamasında kişi vefat etmiş görünüyor."),
+    "R13_KIMLIK_ESLESMEDI": ("UYARI", "Bireysel kimlik doğrulaması eşleşmedi."),
+    "R14_KIMLIK_DOGRULANMADI": ("BILGI_EKSIK", "Ticari kaydı olmayan gerçek kişi için kimlik doğrulaması yapılmadı."),
 }
+_SERH_KRITIK = {"IFLAS", "KONKORDATO"}
+_SERH_KAPATICI = {"TASFIYE", "KAYYIM", "TEDBIR"}
+_SERH_UYARI = {"REHIN", "HACIZ"}
+_SERH_EHLIYET = {"VELAYET", "VESAYET", "YASAL_DANISMANLIK"}
 _KAPALI = ("TERK", "TASF", "KAPAN", "IFLAS", "İFLAS")
 _BOS_IFLAS = {"", "YOK", "HAYIR", "-", "0", "FALSE"}
 
@@ -61,16 +72,40 @@ def bulgular(session: Session, party_id: str, now: datetime) -> list[dict]:
     sonuc: list[str] = []
     if p["status"] == "BLOKE":
         sonuc.append("R1_BLOKE")
+    s = session.execute(
+        text(
+            """
+            SELECT id, sorgu_zamani, terkin_tescil, durum, iflas_konkordato, bulunamadi
+            FROM party_sicil WHERE party_id = :p ORDER BY sorgu_zamani DESC, id DESC LIMIT 1
+            """
+        ),
+        {"p": party_id},
+    ).mappings().one_or_none()
+    serh = set()
+    if s is not None and not s["bulunamadi"]:
+        serh = {r[0] for r in session.execute(text("SELECT DISTINCT tur FROM party_sicil_serh WHERE sicil_id = :s"), {"s": s["id"]})}
+    if p["party_type"] == "GERCEK":
+        if s is not None and not s["bulunamadi"]:
+            # Şahıs işletmesi (tacir): sicil kuralları ve ehliyet şerhleri.
+            durum = (s["durum"] or "").upper()
+            if s["terkin_tescil"] is not None or any(k in durum for k in _KAPALI):
+                sonuc.append("R2_SICIL_KAPALI")
+            if serh & _SERH_KRITIK:
+                sonuc.append("R3_IFLAS_KONKORDATO")
+            if serh & _SERH_EHLIYET:
+                sonuc.append("R11_EHLIYET_KISITI")
+        else:
+            d = session.execute(
+                text("SELECT sonuc FROM party_kimlik_dogrulama WHERE party_id = :p ORDER BY zaman DESC, id DESC LIMIT 1"),
+                {"p": party_id},
+            ).scalar()
+            if d == "VEFAT":
+                sonuc.append("R12_VEFAT")
+            elif d in ("ESLESMEDI", "BULUNAMADI"):
+                sonuc.append("R13_KIMLIK_ESLESMEDI")
+            elif d != "DOGRULANDI":
+                sonuc.append("R14_KIMLIK_DOGRULANMADI")
     if p["party_type"] == "TUZEL":
-        s = session.execute(
-            text(
-                """
-                SELECT sorgu_zamani, terkin_tescil, durum, iflas_konkordato, bulunamadi
-                FROM party_sicil WHERE party_id = :p ORDER BY sorgu_zamani DESC, id DESC LIMIT 1
-                """
-            ),
-            {"p": party_id},
-        ).mappings().one_or_none()
         if s is None:
             sonuc.append("R8_SICIL_YOK")
         elif s["bulunamadi"]:
@@ -79,8 +114,12 @@ def bulgular(session: Session, party_id: str, now: datetime) -> list[dict]:
             durum = (s["durum"] or "").upper()
             if s["terkin_tescil"] is not None or any(k in durum for k in _KAPALI):
                 sonuc.append("R2_SICIL_KAPALI")
-            if (s["iflas_konkordato"] or "").strip().upper() not in _BOS_IFLAS:
+            if (s["iflas_konkordato"] or "").strip().upper() not in _BOS_IFLAS or serh & _SERH_KRITIK:
                 sonuc.append("R3_IFLAS_KONKORDATO")
+            if serh & _SERH_KAPATICI:
+                sonuc.append("R9_TASFIYE_KAYYIM_TEDBIR")
+            if serh & _SERH_UYARI:
+                sonuc.append("R10_REHIN_HACIZ")
             if s["sorgu_zamani"] < now - timedelta(days=SICIL_ESKI_GUN):
                 sonuc.append("R5_SICIL_ESKI")
     kimlikler = session.execute(

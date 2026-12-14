@@ -529,3 +529,30 @@ def post_consume(body: dict, request: Request, session: Session = Depends(get_se
 
         raise MdormError("YOL", "Tüketim dizini simülasyon kökünün dışında.", 403)
     return consume_simulated(session, target, utcnow())
+
+
+def _party_kapsam(session: Session, principal: Principal, party_id: str) -> None:
+    from mdorm.scope import scope_matches
+
+    row = session.execute(text("SELECT scope_sektor, scope_firma FROM party WHERE id = :p"), {"p": party_id}).one_or_none()
+    if row is None or not scope_matches(principal, row.scope_sektor, row.scope_firma):
+        raise MdormError("YOK", "Kayıt yok.", 404)
+
+
+@router.get("/parties/{party_id}/dogrulama-akisi")
+def get_dogrulama_akisi(party_id: str, session: Session = Depends(get_session), principal: Principal = Depends(get_principal)):
+    _guard_business(principal)
+    _party_kapsam(session, principal, party_id)
+    from mdorm import kimlik_dogrulama
+
+    return kimlik_dogrulama.akis(session, party_id)
+
+
+@router.post("/parties/{party_id}/kimlik-dogrulama")
+def post_kimlik_dogrulama(party_id: str, body: dict, session: Session = Depends(get_session), principal: Principal = Depends(get_principal)):
+    _party_kapsam(session, principal, party_id)
+    from mdorm import kimlik_dogrulama
+
+    sonuc = kimlik_dogrulama.kaydet(session, principal, party_id, body, utcnow())
+    session.commit()
+    return sonuc

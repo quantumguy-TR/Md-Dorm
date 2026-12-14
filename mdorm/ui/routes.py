@@ -533,12 +533,19 @@ def parti(party_id: str, request: Request):
             session.commit()
         from mdorm import sicil as _sicil
 
-        sicil_kaydi = _sicil.guncel(session, party_id) if snapshot["party"].get("party_type") == "TUZEL" else None
+        from mdorm import kimlik_dogrulama as _kd
+
+        tur = snapshot["party"].get("party_type")
+        # Gerçek kişide (şahıs işletmesi) sicil yalnız maskesiz görüntüleme yetkisinde gösterilir.
+        sicil_kaydi = _sicil.guncel(session, party_id) if tur == "TUZEL" or (tur == "GERCEK" and not view.get("maskelendi")) else None
+        akis = _kd.akis(session, party_id)
+        dogrulama = _kd.guncel(session, party_id) if tur == "GERCEK" else None
         from mdorm import risk as _risk
 
         risk_durum = _risk.guncel(session, party_id, utcnow())
     return templates.TemplateResponse(
-        request, "parti.html", _ctx(request, kayit=view, sicil=sicil_kaydi, risk=risk_durum, risk_ad=_risk.SEVIYE_AD)
+        request, "parti.html", _ctx(request, kayit=view, sicil=sicil_kaydi, risk=risk_durum, risk_ad=_risk.SEVIYE_AD,
+                                    akis=akis, dogrulama=dogrulama)
     )
 
 
