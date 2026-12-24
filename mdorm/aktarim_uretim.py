@@ -146,7 +146,7 @@ def _capraz(session: Session, parti: str, veri_seti: str) -> None:
     )
 
 
-def yukle(session: Session, principal: Principal, yol: Path, veri_seti: str, kaynak: str, now: datetime, *, firma_no: str = "") -> dict:
+def yukle(session: Session, principal: Principal, yol: Path, veri_seti: str, kaynak: str, now: datetime, *, firma_no: str = "", fark: bool = False) -> dict:
     from mdorm.aktarim import _kodlar, _new_id, _yukleme_yetki, kod_ozet
 
     _yukleme_yetki(principal)
@@ -165,6 +165,12 @@ def yukle(session: Session, principal: Principal, yol: Path, veri_seti: str, kay
     if len(satirlar) > _AZAMI_SATIR:
         raise MdormError("BUYUK", "Dosya çok büyük; parçalara bölün.", 422)
     firmalar = _kodlar(session)[0]
+    fk = None
+    if fark:
+        from mdorm.aktarim import ham_imza
+        from mdorm.aktarim_fark import Fark, kod_onceki
+
+        fk = Fark(kod_onceki(session, veri_seti, {(_coz(veri_seti, h)["firma_no"] or firma_no) for h in satirlar}, ham_imza))
     parti = _new_id()
     session.execute(
         text(
@@ -187,6 +193,13 @@ def yukle(session: Session, principal: Principal, yol: Path, veri_seti: str, kay
         alan = _coz(veri_seti, ham)
         alan["firma_no"] = alan["firma_no"] or firma_no
         sorun = _sorun(veri_seti, alan, firmalar)
+        if fk is not None:
+            anahtar = (alan["firma_no"], alan["tur"] or "", alan["kod"], alan.get("ust_kod") or "") if alan["kod"] else None
+            karar = fk.karar(anahtar, ham_imza(ham))
+            if karar is None:
+                continue
+            if karar:
+                sorun.append(karar)
         dilim.append(
             {"id": _new_id(), "p": parti, "set": veri_seti, "sira": sira, "firma": alan["firma_no"], "tur": alan["tur"], "kod": alan["kod"],
              "ust": alan["ust_kod"], "ad": alan["ad"], "norm": normalize_title(alan["ad"]) if alan["ad"] else "", "aktif": alan["aktif"],
@@ -198,9 +211,18 @@ def yukle(session: Session, principal: Principal, yol: Path, veri_seti: str, kay
     if dilim:
         session.execute(ekle, dilim)
     _capraz(session, parti, veri_seti)
+    detay = {"kaynak": kaynak, "veri_seti": veri_seti, "satir": len(satirlar)}
+    if fk is not None:
+        from mdorm.aktarim_fark import eskit
+
+        eskit(session, "aktarim_kod", fk.eskiyen, principal.sub, now)
+        detay["fark"] = fk.ozet()
     sonuc = kod_ozet(session, parti)
+    detay["sorunlu"] = sonuc["durum"].get("SORUNLU", 0)
     append_audit(session, at=now, actor=principal.sub, position=principal.position_code, action="AKTARIM_YUKLENDI",
-                 object_ref=f"aktarim:{parti}", detail={"kaynak": kaynak, "veri_seti": veri_seti, "satir": len(satirlar), "sorunlu": sonuc["durum"].get("SORUNLU", 0)})
+                 object_ref=f"aktarim:{parti}", detail=detay)
+    if fk is not None:
+        sonuc["fark"] = detay["fark"]
     return sonuc
 
 
