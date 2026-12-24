@@ -195,7 +195,7 @@ def yukle(session: Session, principal: Principal, yol: Path, veri_seti: str, kay
         sorun = _sorun(veri_seti, alan, firmalar)
         if fk is not None:
             anahtar = (alan["firma_no"], alan["tur"] or "", alan["kod"], alan.get("ust_kod") or "") if alan["kod"] else None
-            karar = fk.karar(anahtar, ham_imza(ham))
+            karar = fk.karar(anahtar, ham_imza(ham), ham)
             if karar is None:
                 continue
             if karar:
@@ -215,7 +215,10 @@ def yukle(session: Session, principal: Principal, yol: Path, veri_seti: str, kay
     if fk is not None:
         from mdorm.aktarim_fark import eskit
 
+        from mdorm.aktarim_fark import tazele
+
         eskit(session, "aktarim_kod", fk.eskiyen, principal.sub, now)
+        tazele(session, "aktarim_kod", fk.tazelenen)
         detay["fark"] = fk.ozet()
     sonuc = kod_ozet(session, parti)
     detay["sorunlu"] = sonuc["durum"].get("SORUNLU", 0)

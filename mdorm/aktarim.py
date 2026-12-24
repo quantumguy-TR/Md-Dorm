@@ -185,17 +185,20 @@ def _yukleme_yetki(principal: Principal) -> None:
         raise MdormError("YETKI", "Dosyayı BT yöneticisi ya da tüm kapsamlı ana veri birimi yükler.", 403)
 
 
-def _ortak_imza(ham: dict) -> str:
+def _ortak_imza(ham: dict) -> tuple[str, str]:
     from mdorm.aktarim_fark import imza
 
     alan = _coz(ham)
-    return imza({k: alan[k] for k in ("sektor", "tur", "unvan", "vkn", "tckn", "mersis", "diger")})
+    tam = imza({k: alan[k] for k in ("sektor", "tur", "unvan", "vkn", "tckn", "mersis", "diger")})
+    return (tam, tam)
 
 
-def ham_imza(ham: dict) -> str:
-    from mdorm.aktarim_fark import imza
+def ham_imza(ham: dict) -> tuple[str, str]:
+    """(kararlı, tam) imza: kararlı imza her dökümde ilerleyen hareket tarihlerini dışarıda bırakır."""
+    from mdorm.aktarim_fark import HAREKET_ALANLARI, imza
 
-    return imza({str(k).strip().lower(): (v or "").strip() for k, v in (ham or {}).items() if k is not None and str(k).strip()})
+    alan = {str(k).strip().lower(): (v or "").strip() for k, v in (ham or {}).items() if k is not None and str(k).strip()}
+    return (imza({k: v for k, v in alan.items() if k not in HAREKET_ALANLARI}), imza(alan))
 
 
 def yukle(session: Session, principal: Principal, yol: Path, kaynak: str, now: datetime, *, firma_no: str = "", sektor: str = "",
@@ -584,7 +587,7 @@ def yukle_kod(session: Session, principal: Principal, yol: Path, veri_seti: str,
         sorun = _kod_sorun(alan, firmalar, sektor_yer)
         if fk is not None:
             anahtar = (alan["firma_no"], alan["tur"] or "", alan["kod"], alan.get("ust_kod") or "") if alan["kod"] else None
-            karar = fk.karar(anahtar, ham_imza(ham))
+            karar = fk.karar(anahtar, ham_imza(ham), ham)
             if karar is None:
                 continue
             if karar:
@@ -605,7 +608,10 @@ def yukle_kod(session: Session, principal: Principal, yol: Path, veri_seti: str,
     if fk is not None:
         from mdorm.aktarim_fark import eskit
 
+        from mdorm.aktarim_fark import tazele
+
         eskit(session, "aktarim_kod", fk.eskiyen, principal.sub, now)
+        tazele(session, "aktarim_kod", fk.tazelenen)
         detay["fark"] = fk.ozet()
     sonuc = kod_ozet(session, parti)
     detay["sorunlu"] = sonuc["durum"].get("SORUNLU", 0)
