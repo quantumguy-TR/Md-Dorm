@@ -40,6 +40,7 @@ BOYUTLAR = tuple(AGIRLIK)
 # Sorun kodu -> kalite boyutu. Yeni bir yükleme türü kendi kodlarını buraya ekler;
 # eklenmemiş kod satırı yine "sorunlu" sayar ama hiçbir boyutun değerini değiştirmez.
 SORUN_BOYUTU = {
+    "KAYNAKTA_DEGISTI": "guncellik",
     "UNVAN_BOS": "tamlik", "KIMLIK_YOK": "tamlik", "KAPSAM_YOK": "tamlik",
     "KOD_BOS": "tamlik", "AD_BOS": "tamlik", "ANA_URUN_BOS": "tamlik",
     "VKN_GECERSIZ": "gecerlilik", "TCKN_GECERSIZ": "gecerlilik", "MERSIS_GECERSIZ": "gecerlilik",
@@ -55,7 +56,9 @@ SORUN_BOYUTU = {
     "IBAN_TEKRAR": "teklik", "BANKA_YOK": "tutarlilik",
     "HAREKETSIZ": "guncellik", "VADE_GECMIS_PORTFOY": "guncellik", "SURESI_GECMIS_ACIK": "guncellik",
 }
-SORUN_ADI = {**SORUNLAR, **KOD_SORUNLARI, **URETIM_SORUNLARI, **FINANS_SORUNLARI}
+from mdorm.aktarim_fark import FARK_SORUNLARI  # noqa: E402
+
+SORUN_ADI = {**SORUNLAR, **KOD_SORUNLARI, **URETIM_SORUNLARI, **FINANS_SORUNLARI, **FARK_SORUNLARI}
 
 # Veri setinde hangi denetimler çalışıyor: boyutun ölçülüp ölçülmediği buradan çıkar.
 _KOD_ORTAK = ("KOD_BOS", "AD_BOS", "FIRMA_YOK", "KOD_TEKRAR", "KOD_COK_AD", "AD_COK_KOD")

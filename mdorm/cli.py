@@ -106,23 +106,27 @@ def main(argv: list[str] | None = None) -> int:
     ak_yukle.add_argument("--dosya", required=True)
     ak_yukle.add_argument("--kaynak", required=True)
     ak_yukle.add_argument("--firma", default="")
+    ak_yukle.add_argument("--fark", action="store_true", help="Yalnız yeni ve değişen satırları yazar; aynı satırlar ve yapılmış temizlik korunur")
     ak_yukle.add_argument("--sektor", default="")
     ak_kod = aktarim_sub.add_parser("yukle-kod")
     ak_kod.add_argument("--dosya", required=True)
     ak_kod.add_argument("--kaynak", required=True)
     ak_kod.add_argument("--veri-seti", required=True, choices=["masraf_merkezi", "ozel_kod"])
     ak_kod.add_argument("--firma", default="")
+    ak_kod.add_argument("--fark", action="store_true", help="Yalnız yeni ve değişen satırları yazar; aynı satırlar ve yapılmış temizlik korunur")
     ak_kod.add_argument("--sektor-yer", action="store_true")
     ak_uretim = aktarim_sub.add_parser("yukle-uretim")
     ak_uretim.add_argument("--dosya", required=True)
     ak_uretim.add_argument("--kaynak", required=True)
     ak_uretim.add_argument("--veri-seti", required=True, choices=["malzeme", "urun_agaci", "urun_agaci_satir", "rota", "rota_satir", "is_istasyonu", "sabit_kiymet"])
     ak_uretim.add_argument("--firma", default="")
+    ak_uretim.add_argument("--fark", action="store_true", help="Yalnız yeni ve değişen satırları yazar; aynı satırlar ve yapılmış temizlik korunur")
     ak_finans = aktarim_sub.add_parser("yukle-finans")
     ak_finans.add_argument("--dosya", required=True)
     ak_finans.add_argument("--kaynak", required=True)
     ak_finans.add_argument("--veri-seti", required=True, choices=["banka", "banka_hesabi", "kasa", "cek_senet", "teminat"])
     ak_finans.add_argument("--firma", default="")
+    ak_finans.add_argument("--fark", action="store_true", help="Yalnız yeni ve değişen satırları yazar; aynı satırlar ve yapılmış temizlik korunur")
     ak_say = aktarim_sub.add_parser("uretim-terfi-say", help="Asıl kayda geçişi sayar, yazmaz; geçiş ekrandan yapılır")
     ak_say.add_argument("--firma", required=True)
     ak_say.add_argument("--sektor", default="")
@@ -357,20 +361,20 @@ def _aktarim(args) -> int:
     actor = Principal("yerel-komut", "POZ-BT-01", "yerel-komut", ("BT_YONETICISI",), (), (), "")
     try:
         if args.islem == "yukle":
-            sonuc = aktarim.yukle(session, actor, Path(args.dosya), args.kaynak, datetime.now(timezone.utc), firma_no=args.firma, sektor=args.sektor)
+            sonuc = aktarim.yukle(session, actor, Path(args.dosya), args.kaynak, datetime.now(timezone.utc), firma_no=args.firma, sektor=args.sektor, fark=bool(args.fark))
             session.commit()
         elif args.islem == "yukle-kod":
-            sonuc = aktarim.yukle_kod(session, actor, Path(args.dosya), args.veri_seti, args.kaynak, datetime.now(timezone.utc), firma_no=args.firma, sektor_yer=bool(args.sektor_yer))
+            sonuc = aktarim.yukle_kod(session, actor, Path(args.dosya), args.veri_seti, args.kaynak, datetime.now(timezone.utc), firma_no=args.firma, sektor_yer=bool(args.sektor_yer), fark=bool(args.fark))
             session.commit()
         elif args.islem == "yukle-uretim":
             from mdorm import aktarim_uretim
 
-            sonuc = aktarim_uretim.yukle(session, actor, Path(args.dosya), args.veri_seti, args.kaynak, datetime.now(timezone.utc), firma_no=args.firma)
+            sonuc = aktarim_uretim.yukle(session, actor, Path(args.dosya), args.veri_seti, args.kaynak, datetime.now(timezone.utc), firma_no=args.firma, fark=bool(args.fark))
             session.commit()
         elif args.islem == "yukle-finans":
             from mdorm import aktarim_finans
 
-            sonuc = aktarim_finans.yukle(session, actor, Path(args.dosya), args.veri_seti, args.kaynak, datetime.now(timezone.utc), firma_no=args.firma)
+            sonuc = aktarim_finans.yukle(session, actor, Path(args.dosya), args.veri_seti, args.kaynak, datetime.now(timezone.utc), firma_no=args.firma, fark=bool(args.fark))
             session.commit()
         elif args.islem == "uretim-terfi-say":
             from mdorm import uretim_terfi

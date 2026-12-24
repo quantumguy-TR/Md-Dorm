@@ -1013,7 +1013,7 @@ def aktarim_sayfa(request: Request, parti: str = "", sorun: str = "", durum: str
         return RedirectResponse("/giris", status_code=303)
     if not _aktarim_yetki(principal):
         return templates.TemplateResponse(request, "hata.html", _ctx(request, kod="YETKI", mesaj="Aktarım satırlarını tüm kapsamlı ana veri birimi görür ve düzeltir."), status_code=403)
-    from mdorm import aktarim
+    from mdorm import aktarim, aktarim_fark
 
     sayfa = max(1, sayfa)
     with _session(request) as session:
@@ -1030,7 +1030,7 @@ def aktarim_sayfa(request: Request, parti: str = "", sorun: str = "", durum: str
             ).mappings().all()]
     return templates.TemplateResponse(request, "aktarim.html", _ctx(
         request, partiler=partiler, parti=parti, ozet=ozet, satirlar=satirlar, sorun=sorun, durum=durum, sayfa=sayfa,
-        sorun_ad=aktarim.SORUNLAR, csrf=principal.csrf))
+        sorun_ad={**aktarim.SORUNLAR, **aktarim_fark.FARK_SORUNLARI}, csrf=principal.csrf))
 
 
 @router.post("/aktarim/duzelt")
@@ -1074,7 +1074,7 @@ def aktarim_kod_sayfa(request: Request, parti: str = "", sorun: str = "", durum:
         return RedirectResponse("/giris", status_code=303)
     if not _aktarim_yetki(principal):
         return templates.TemplateResponse(request, "hata.html", _ctx(request, kod="YETKI", mesaj="Aktarım satırlarını tüm kapsamlı ana veri birimi görür ve düzeltir."), status_code=403)
-    from mdorm import aktarim, aktarim_finans, aktarim_uretim, uretim_terfi
+    from mdorm import aktarim, aktarim_fark, aktarim_finans, aktarim_uretim, uretim_terfi
 
     sayfa = max(1, sayfa)
     with _session(request) as session:
@@ -1092,7 +1092,7 @@ def aktarim_kod_sayfa(request: Request, parti: str = "", sorun: str = "", durum:
             ).mappings().all()]
     return templates.TemplateResponse(request, "aktarim_kod.html", _ctx(
         request, partiler=partiler, parti=parti, ozet=ozet, satirlar=satirlar, sorun=sorun, durum=durum, sayfa=sayfa,
-        sorun_ad={**aktarim.KOD_SORUNLARI, **aktarim_uretim.URETIM_SORUNLARI, **aktarim_finans.FINANS_SORUNLARI},
+        sorun_ad={**aktarim.KOD_SORUNLARI, **aktarim_uretim.URETIM_SORUNLARI, **aktarim_finans.FINANS_SORUNLARI, **aktarim_fark.FARK_SORUNLARI},
         set_ad={**aktarim.KOD_SETLERI, **aktarim_uretim.URETIM_SETLERI, **aktarim_finans.FINANS_SETLERI}, csrf=principal.csrf, uretim_firmalar=uretim_firmalar))
 
 

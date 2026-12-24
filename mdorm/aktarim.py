@@ -185,7 +185,22 @@ def _yukleme_yetki(principal: Principal) -> None:
         raise MdormError("YETKI", "Dosyayı BT yöneticisi ya da tüm kapsamlı ana veri birimi yükler.", 403)
 
 
-def yukle(session: Session, principal: Principal, yol: Path, kaynak: str, now: datetime, *, firma_no: str = "", sektor: str = "") -> dict:
+def _ortak_imza(ham: dict) -> str:
+    from mdorm.aktarim_fark import imza
+
+    alan = _coz(ham)
+    return imza({k: alan[k] for k in ("sektor", "tur", "unvan", "vkn", "tckn", "mersis", "diger")})
+
+
+def ham_imza(ham: dict) -> str:
+    from mdorm.aktarim_fark import imza
+
+    return imza({str(k).strip().lower(): (v or "").strip() for k, v in (ham or {}).items() if k is not None and str(k).strip()})
+
+
+def yukle(session: Session, principal: Principal, yol: Path, kaynak: str, now: datetime, *, firma_no: str = "", sektor: str = "",
+          fark: bool = False) -> dict:
+    """fark: yeni dökümün yalnız yeni ve değişen satırlarını yazar (mdorm.aktarim_fark)."""
     _yukleme_yetki(principal)
     veri = Path(yol).read_bytes()
     ozet = hashlib.sha256(veri).hexdigest()
@@ -200,6 +215,12 @@ def yukle(session: Session, principal: Principal, yol: Path, kaynak: str, now: d
     if len(satirlar) > _AZAMI_SATIR:
         raise MdormError("BUYUK", "Dosya çok büyük; parçalara bölün.", 422)
     kodlar = _kodlar(session)
+    fk = None
+    if fark:
+        from mdorm.aktarim_fark import Fark, is_ortagi_onceki
+
+        dosya_firmalar = {(_coz(h)["firma_no"] or firma_no) for h in satirlar}
+        fk = Fark(is_ortagi_onceki(session, dosya_firmalar, _ortak_imza))
     parti = _new_id()
     session.execute(
         text(
@@ -215,6 +236,13 @@ def yukle(session: Session, principal: Principal, yol: Path, kaynak: str, now: d
         alan["firma_no"] = alan["firma_no"] or firma_no
         alan["sektor"] = alan["sektor"] or sektor
         sorun = satir_sorunlari(alan, kodlar)
+        if fk is not None:
+            anahtar = (alan["firma_no"], alan["kaynak_anahtar"]) if alan["kaynak_anahtar"] else None
+            karar = fk.karar(anahtar, _ortak_imza(ham))
+            if karar is None:
+                continue
+            if karar:
+                sorun.append(karar)
         session.execute(
             text(
                 """
@@ -233,9 +261,18 @@ def yukle(session: Session, principal: Principal, yol: Path, kaynak: str, now: d
             },
         )
     _capraz(session, parti)
+    detay = {"kaynak": kaynak, "satir": len(satirlar)}
+    if fk is not None:
+        from mdorm.aktarim_fark import eskit
+
+        eskit(session, "aktarim_satir", fk.eskiyen, principal.sub, now)
+        detay["fark"] = fk.ozet()
     sonuc = ozet_getir(session, parti)
+    detay["sorunlu"] = sonuc["durum"].get("SORUNLU", 0)
     append_audit(session, at=now, actor=principal.sub, position=principal.position_code, action="AKTARIM_YUKLENDI",
-                 object_ref=f"aktarim:{parti}", detail={"kaynak": kaynak, "satir": len(satirlar), "sorunlu": sonuc["durum"].get("SORUNLU", 0)})
+                 object_ref=f"aktarim:{parti}", detail=detay)
+    if fk is not None:
+        sonuc["fark"] = detay["fark"]
     return sonuc
 
 
@@ -506,7 +543,8 @@ def kod_ozet(session: Session, parti: str) -> dict:
     return {"parti": parti, "durum": durum, "sorun": sorun}
 
 
-def yukle_kod(session: Session, principal: Principal, yol: Path, veri_seti: str, kaynak: str, now: datetime, *, firma_no: str = "", sektor_yer: bool = False) -> dict:
+def yukle_kod(session: Session, principal: Principal, yol: Path, veri_seti: str, kaynak: str, now: datetime, *, firma_no: str = "", sektor_yer: bool = False,
+              fark: bool = False) -> dict:
     """sektor_yer: kodların sektör.yer biçiminde olması beklenen özel kod türü için biçim denetimini açar."""
     _yukleme_yetki(principal)
     if veri_seti not in KOD_SETLERI:
@@ -524,6 +562,11 @@ def yukle_kod(session: Session, principal: Principal, yol: Path, veri_seti: str,
     if len(satirlar) > _AZAMI_SATIR:
         raise MdormError("BUYUK", "Dosya çok büyük; parçalara bölün.", 422)
     firmalar = _kodlar(session)[0]
+    fk = None
+    if fark:
+        from mdorm.aktarim_fark import Fark, kod_onceki
+
+        fk = Fark(kod_onceki(session, veri_seti, {(_kod_coz(veri_seti, h)["firma_no"] or firma_no) for h in satirlar}, ham_imza))
     parti = _new_id()
     session.execute(
         text(
@@ -539,6 +582,13 @@ def yukle_kod(session: Session, principal: Principal, yol: Path, veri_seti: str,
         alan = _kod_coz(veri_seti, ham)
         alan["firma_no"] = alan["firma_no"] or firma_no
         sorun = _kod_sorun(alan, firmalar, sektor_yer)
+        if fk is not None:
+            anahtar = (alan["firma_no"], alan["tur"] or "", alan["kod"], alan.get("ust_kod") or "") if alan["kod"] else None
+            karar = fk.karar(anahtar, ham_imza(ham))
+            if karar is None:
+                continue
+            if karar:
+                sorun.append(karar)
         session.execute(
             text(
                 """
@@ -551,9 +601,18 @@ def yukle_kod(session: Session, principal: Principal, yol: Path, veri_seti: str,
              "ham": Jsonb({str(k): v for k, v in ham.items() if k is not None}), "sorun": sorun, "durum": "SORUNLU" if sorun else "TEMIZ"},
         )
     _kod_capraz(session, parti)
+    detay = {"kaynak": kaynak, "veri_seti": veri_seti, "satir": len(satirlar)}
+    if fk is not None:
+        from mdorm.aktarim_fark import eskit
+
+        eskit(session, "aktarim_kod", fk.eskiyen, principal.sub, now)
+        detay["fark"] = fk.ozet()
     sonuc = kod_ozet(session, parti)
+    detay["sorunlu"] = sonuc["durum"].get("SORUNLU", 0)
     append_audit(session, at=now, actor=principal.sub, position=principal.position_code, action="AKTARIM_YUKLENDI",
-                 object_ref=f"aktarim:{parti}", detail={"kaynak": kaynak, "veri_seti": veri_seti, "satir": len(satirlar), "sorunlu": sonuc["durum"].get("SORUNLU", 0)})
+                 object_ref=f"aktarim:{parti}", detail=detay)
+    if fk is not None:
+        sonuc["fark"] = detay["fark"]
     return sonuc
 
 
