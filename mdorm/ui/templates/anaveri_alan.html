@@ -21,6 +21,7 @@
   {% endfor %}
   </tbody>
 </table>
+{% if sira == 12 %}<p class="muted"><a href="/urun-teknik">Ürün teknik bilgisi</a>: kimyasal kimlik, taşıma tehlikesi, spesifikasyon ve belgeler ({{ teknik_sayi }} ürün). Kaynak ürün sahibi birimin teknik bilgi ve güvenlik bilgi formlarıdır; satırlar taslaktır.</p>{% endif %}
 {% if sira == 2 %}<p class="muted"><a href="/maliyet-tasarim">Maliyet tasarımı</a>: dört katmanlı canlı maliyet yapısı (ölçüm, sürümlü standart, canlı fiili maliyet ve sapma, sürücü bazlı dağıtım), sapma türleri, fiyatlama ağacı, maliyet ana verisi ve sahipleri, R-MAL kuralları. Hepsi taslaktır ve tutar taşımaz; tutarlar Muhasebe'den ya da Logo'dan dolacak.</p>{% endif %}
 {% if aktarilan and sira == 1 %}<p class="muted">Kaynaktan aktarılan kayıtlar Logo'dan yalnız okunarak alınmıştır ve ara tablodadır; <a href="/aktarim/kodlar">Aktarım</a> ekranında denetlenir ve düzeltilir. Asıl kayda geçiş sonraki sürümdedir.</p>
 {% elif aktarilan %}<p class="muted">Kaynaktan aktarılan kayıtlar ara tablodadır; <a href="/aktarim/kodlar">Aktarım</a> ekranında denetlenir ve düzeltilir. Ürün yaşam döngüsü malzeme kartlarının aktif ve pasif bilgisinden okunur. Asıl kayda geçiş <a href="/aktarim/uretim">Üretim verisini asıl kayda geçir</a> ekranından firma firma yapılır.</p>{% endif %}

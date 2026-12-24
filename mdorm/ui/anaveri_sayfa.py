@@ -167,6 +167,7 @@ def kaydet(router) -> None:
         sayilar = []
         aktarilan = None
         tasarim = None
+        teknik_sayi = 0
         if principal.can_read_business():
             with _session(request) as session:
                 for indeks, satir in enumerate(ogeler):
@@ -174,6 +175,9 @@ def kaydet(router) -> None:
                     sayilar.append({**satir, "indeks": indeks, "kayit": _say(session, principal, tablo, suzgec)})
                 if sira == 12:
                     aktarilan = _uretim_aktarilan(session, principal)
+                    from mdorm import urun_teknik
+
+                    teknik_sayi = urun_teknik.sayi(session)
                 elif sira == 1:
                     aktarilan = _finans_aktarilan(session, principal)
                 elif sira == 2:
@@ -182,7 +186,7 @@ def kaydet(router) -> None:
                     tasarim = maliyet_tasarim.oge_sayilari(session)
         return templates.TemplateResponse(
             request, "anaveri_alan.html",
-            _ctx(request, alan=ogeler[0]["alan"], sira=sira, ogeler=sayilar, bos=not principal.can_read_business(), aktarilan=aktarilan, tasarim=tasarim),
+            _ctx(request, alan=ogeler[0]["alan"], sira=sira, ogeler=sayilar, bos=not principal.can_read_business(), aktarilan=aktarilan, tasarim=tasarim, teknik_sayi=teknik_sayi),
         )
 
     @router.get("/maliyet-tasarim", response_class=HTMLResponse)
@@ -201,6 +205,23 @@ def kaydet(router) -> None:
                 gruplar = maliyet_tasarim.gruplar(session)
         return templates.TemplateResponse(
             request, "maliyet_tasarim.html", _ctx(request, gruplar=gruplar, bos=not principal.can_read_business())
+        )
+
+    @router.get("/urun-teknik", response_class=HTMLResponse)
+    def urun_teknik_sayfa(request: Request):
+        """Ürün teknik bilgisi. Kişi verisi taşımaz; ana veri okuyabilen her rol görür."""
+        from mdorm import urun_teknik
+        from mdorm.ui.routes import _ctx, _principal, _session, templates
+
+        principal = _principal(request)
+        if principal is None:
+            return RedirectResponse("/giris", status_code=303)
+        urunler = []
+        if principal.can_read_business():
+            with _session(request) as session:
+                urunler = urun_teknik.urunler(session)
+        return templates.TemplateResponse(
+            request, "urun_teknik.html", _ctx(request, urunler=urunler, bos=not principal.can_read_business())
         )
 
     @router.get("/anaveri/{sira}/{indeks}", response_class=HTMLResponse)

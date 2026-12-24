@@ -1,0 +1,831 @@
+{
+ "aciklama": "Klor-Alkali dört ürünü: teknik bilgi formu ve güvenlik bilgi formu verisi (24.12.2026). Spesifikasyon değerleri belgelerden aynen; yorum yok.",
+ "satirlar": [
+  {
+   "urun_kodu": "K01-2.01.02",
+   "tur": "URUN",
+   "anahtar": "URUN",
+   "sira": 0,
+   "ad": "Hidroklorik asit (HCl) %30-32",
+   "ayrinti": {
+    "aile": "Klor-Alkali",
+    "logo_adi": "HİDROKLORİK ASİT 80/1789",
+    "derisim_esasi": "m/m",
+    "satis_birimi": "KG",
+    "satis_sekli": "Dökme tanker"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.02",
+   "tur": "KIMLIK",
+   "anahtar": "KIMLIK",
+   "sira": 0,
+   "ad": "Kimyasal kimlik",
+   "ayrinti": {
+    "cas": "7647-01-0",
+    "ec": "231-595-7",
+    "kkdik_no": "05-0000479541-78-0000",
+    "kkdik_durumu": "Geçici kayıt (tam kayıt için bakanlık duyurusu bekleniyor)",
+    "h_ifadeleri": [
+     "H290",
+     "H314",
+     "H335"
+    ],
+    "piktogram": [
+     "GHS05",
+     "GHS07"
+    ],
+    "tanim": "Madde"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.02",
+   "tur": "TEHLIKE",
+   "anahtar": "UN1789",
+   "sira": 0,
+   "ad": "UN1789 Hidroklorik asit",
+   "ayrinti": {
+    "un_numarasi": "UN1789",
+    "sinif": "8",
+    "ambalaj_grubu": "II",
+    "tehlike_no": "80",
+    "cevre_zararli": false
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.02",
+   "tur": "SPEK",
+   "anahtar": "SPEK-01",
+   "sira": 1,
+   "ad": "Konsantrasyon (HCl)",
+   "ayrinti": {
+    "alt": 30,
+    "ust": 32,
+    "birim": "%",
+    "esas": "m/m",
+    "yontem": "Titrimetrik",
+    "not": "Belgede 'min. % 30-32' yazıyor"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.02",
+   "tur": "SPEK",
+   "anahtar": "SPEK-02",
+   "sira": 2,
+   "ad": "Serbest klor",
+   "ayrinti": {
+    "ust": 10,
+    "birim": "ppm",
+    "esas": "m/v",
+    "yontem": "Titrimetrik"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.02",
+   "tur": "SPEK",
+   "anahtar": "SPEK-03",
+   "sira": 3,
+   "ad": "Demir (Fe)",
+   "ayrinti": {
+    "ust": 0.2,
+    "birim": "ppm",
+    "yontem": "Kolorimetrik"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.02",
+   "tur": "SPEK",
+   "anahtar": "SPEK-04",
+   "sira": 4,
+   "ad": "Yoğunluk (20 °C)",
+   "ayrinti": {
+    "alt": 1.15,
+    "ust": 1.16,
+    "birim": "g/cm3",
+    "yontem": "Dansimetre"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.02",
+   "tur": "SPEK",
+   "anahtar": "SPEK-05",
+   "sira": 5,
+   "ad": "Tortu",
+   "ayrinti": {
+    "alt": "Yok",
+    "ust": "Yok",
+    "yontem": "Göz ile kontrol"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.02",
+   "tur": "SPEK",
+   "anahtar": "SPEK-06",
+   "sira": 6,
+   "ad": "Görünüş",
+   "ayrinti": {
+    "alt": "Renksiz, berrak",
+    "ust": "Renksiz, berrak",
+    "yontem": "Göz ile kontrol"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.02",
+   "tur": "BELGE",
+   "anahtar": "FRM-94",
+   "sira": 0,
+   "ad": "Teknik bilgi formu FRM-94",
+   "ayrinti": {
+    "belge_turu": "TDS",
+    "belge_no": "FRM-94",
+    "revizyon": "00",
+    "revizyon_tarihi": "2026-12-22",
+    "dosya": "FRM-94_Hidroklorik_Asit_HCl_30-32_TDS.pdf"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.02",
+   "tur": "BELGE",
+   "anahtar": "GBF-4506",
+   "sira": 1,
+   "ad": "Güvenlik bilgi formu GBF-4506",
+   "ayrinti": {
+    "belge_turu": "GBF",
+    "belge_no": "GBF-4506",
+    "revizyon": "01",
+    "revizyon_tarihi": "2026-04-03",
+    "dosya": "HCI GBF 2026.pdf",
+    "not": "24.12.2026 kopyası: adres düzeltildi, revizyon değişmedi"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.02",
+   "tur": "KURAL",
+   "anahtar": "KURAL-01",
+   "sira": 1,
+   "ad": "Oksitleyicilerden (nitrik asit, klorat) ayrı depolanır",
+   "ayrinti": {
+    "tetik": "Depolama yeri ataması",
+    "kaynak_bolum": "TDS depolama / GBF bölüm 7 ve 14"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-1.01.01",
+   "tur": "URUN",
+   "anahtar": "URUN",
+   "sira": 0,
+   "ad": "Sodyum hidroksit (NaOH) sıvı kostik %30-32",
+   "ayrinti": {
+    "aile": "Klor-Alkali",
+    "logo_adi": "SODYUM HİDROKSİT (30-32%) 80/1824",
+    "derisim_esasi": "m/m",
+    "satis_birimi": "KG",
+    "satis_sekli": "Dökme tanker"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-1.01.01",
+   "tur": "KIMLIK",
+   "anahtar": "KIMLIK",
+   "sira": 0,
+   "ad": "Kimyasal kimlik",
+   "ayrinti": {
+    "cas": "1310-73-2",
+    "ec": "215-185-5",
+    "kkdik_no": "05-0000479524-08-0000",
+    "kkdik_durumu": "Geçici kayıt (tam kayıt için bakanlık duyurusu bekleniyor)",
+    "h_ifadeleri": [
+     "H314"
+    ],
+    "piktogram": [
+     "GHS05"
+    ],
+    "tanim": "Madde"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-1.01.01",
+   "tur": "TEHLIKE",
+   "anahtar": "UN1824",
+   "sira": 0,
+   "ad": "UN1824 Sodyum hidroksit çözeltisi",
+   "ayrinti": {
+    "un_numarasi": "UN1824",
+    "sinif": "8",
+    "ambalaj_grubu": "II",
+    "tehlike_no": "80",
+    "cevre_zararli": false
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-1.01.01",
+   "tur": "SPEK",
+   "anahtar": "SPEK-01",
+   "sira": 1,
+   "ad": "NaOH içeriği",
+   "ayrinti": {
+    "alt": 30,
+    "ust": 32,
+    "birim": "%",
+    "esas": "m/m",
+    "yontem": "Titrimetrik",
+    "not": "Belgede 'min. % 30-32' yazıyor"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-1.01.01",
+   "tur": "SPEK",
+   "anahtar": "SPEK-02",
+   "sira": 2,
+   "ad": "Klor içeriği",
+   "ayrinti": {
+    "ust": 30,
+    "birim": "ppm",
+    "yontem": "Titrimetrik"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-1.01.01",
+   "tur": "SPEK",
+   "anahtar": "SPEK-03",
+   "sira": 3,
+   "ad": "Demir (Fe)",
+   "ayrinti": {
+    "ust": 0.5,
+    "birim": "ppm",
+    "yontem": "Spektrofotometrik"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-1.01.01",
+   "tur": "SPEK",
+   "anahtar": "SPEK-04",
+   "sira": 4,
+   "ad": "Yoğunluk (20 °C)",
+   "ayrinti": {
+    "alt": 1.33,
+    "ust": 1.35,
+    "birim": "g/cm3",
+    "yontem": "Dansimetre"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-1.01.01",
+   "tur": "SPEK",
+   "anahtar": "SPEK-05",
+   "sira": 5,
+   "ad": "Görünüş",
+   "ayrinti": {
+    "alt": "Renksiz, berrak",
+    "ust": "Renksiz, berrak",
+    "yontem": "Göz ile kontrol"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-1.01.01",
+   "tur": "SPEK",
+   "anahtar": "SPEK-06",
+   "sira": 6,
+   "ad": "Depolama sıcaklığı",
+   "ayrinti": {
+    "alt": 16,
+    "ust": 50,
+    "birim": "°C",
+    "yontem": "TDS depolama"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-1.01.01",
+   "tur": "BELGE",
+   "anahtar": "FRM-93",
+   "sira": 0,
+   "ad": "Teknik bilgi formu FRM-93",
+   "ayrinti": {
+    "belge_turu": "TDS",
+    "belge_no": "FRM-93",
+    "revizyon": "00",
+    "revizyon_tarihi": "2026-12-22",
+    "dosya": "FRM-93_Sodyum_Hidroksit_NaOH_30-32_TDS.pdf"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-1.01.01",
+   "tur": "BELGE",
+   "anahtar": "GBF-4508",
+   "sira": 1,
+   "ad": "Güvenlik bilgi formu GBF-4508",
+   "ayrinti": {
+    "belge_turu": "GBF",
+    "belge_no": "GBF-4508",
+    "revizyon": "01",
+    "revizyon_tarihi": "2026-04-06",
+    "dosya": "NaOH-GBF 2026.pdf",
+    "not": "24.12.2026 kopyası: adres düzeltildi, revizyon değişmedi"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-1.01.01",
+   "tur": "KURAL",
+   "anahtar": "KURAL-01",
+   "sira": 1,
+   "ad": "Tank sıcaklığı 16 °C altına inerse ya da 50 °C'yi aşarsa uyarı",
+   "ayrinti": {
+    "tetik": "Tank sıcaklık ölçümü",
+    "kaynak_bolum": "TDS depolama / GBF bölüm 7 ve 14"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.04",
+   "tur": "URUN",
+   "anahtar": "URUN",
+   "sira": 0,
+   "ad": "Sodyum hipoklorit (NaOCl) Tip-1 %15-16",
+   "ayrinti": {
+    "aile": "Klor-Alkali",
+    "logo_adi": "SODYUM HİPOKLORİT 80/1791 (TP1)",
+    "derisim_esasi": "m/v",
+    "satis_birimi": "KG",
+    "satis_sekli": "Dökme tanker",
+    "gecerlilik_baslangic": "2027-01-01",
+    "not": "2027'den itibaren ayrı satılır (Klor Alkali satış, 22.12.2026)"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.04",
+   "tur": "KIMLIK",
+   "anahtar": "KIMLIK",
+   "sira": 0,
+   "ad": "Kimyasal kimlik",
+   "ayrinti": {
+    "cas": "7681-52-9",
+    "ec": "231-668-3",
+    "kkdik_no": "05-0000479526-66-0000",
+    "kkdik_durumu": "Geçici kayıt (tam kayıt için bakanlık duyurusu bekleniyor)",
+    "h_ifadeleri": [
+     "H290",
+     "H314",
+     "H400",
+     "H411",
+     "EUH031"
+    ],
+    "piktogram": [
+     "GHS05",
+     "GHS09"
+    ],
+    "tanim": "Karışım"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.04",
+   "tur": "TEHLIKE",
+   "anahtar": "UN1791",
+   "sira": 0,
+   "ad": "UN1791 Hipoklorit çözeltisi",
+   "ayrinti": {
+    "un_numarasi": "UN1791",
+    "sinif": "8",
+    "ambalaj_grubu": "II",
+    "tehlike_no": "80",
+    "cevre_zararli": true
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.04",
+   "tur": "SPEK",
+   "anahtar": "SPEK-01",
+   "sira": 1,
+   "ad": "Aktif klor",
+   "ayrinti": {
+    "alt": 15,
+    "ust": 16,
+    "birim": "%",
+    "esas": "m/v",
+    "yontem": "Titrimetrik"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.04",
+   "tur": "SPEK",
+   "anahtar": "SPEK-02",
+   "sira": 2,
+   "ad": "NaOH (serbest)",
+   "ayrinti": {
+    "alt": 0.3,
+    "ust": 1.1,
+    "birim": "%",
+    "esas": "m/v",
+    "yontem": "Titrimetrik"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.04",
+   "tur": "SPEK",
+   "anahtar": "SPEK-03",
+   "sira": 3,
+   "ad": "Na2CO3",
+   "ayrinti": {
+    "ust": 0.4,
+    "birim": "%",
+    "esas": "m/v",
+    "yontem": "Titrimetrik"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.04",
+   "tur": "SPEK",
+   "anahtar": "SPEK-04",
+   "sira": 4,
+   "ad": "Yoğunluk (20 °C)",
+   "ayrinti": {
+    "alt": 1.2,
+    "ust": 1.23,
+    "birim": "g/cm3",
+    "yontem": "Dansimetre"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.04",
+   "tur": "SPEK",
+   "anahtar": "SPEK-05",
+   "sira": 5,
+   "ad": "Tortu",
+   "ayrinti": {
+    "alt": "Yok",
+    "ust": "Yok",
+    "yontem": "Göz ile kontrol"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.04",
+   "tur": "SPEK",
+   "anahtar": "SPEK-06",
+   "sira": 6,
+   "ad": "Depolama sıcaklığı",
+   "ayrinti": {
+    "ust": 30,
+    "birim": "°C",
+    "yontem": "TDS depolama"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.04",
+   "tur": "BELGE",
+   "anahtar": "FRM-95",
+   "sira": 0,
+   "ad": "Teknik bilgi formu FRM-95",
+   "ayrinti": {
+    "belge_turu": "TDS",
+    "belge_no": "FRM-95",
+    "revizyon": "00",
+    "revizyon_tarihi": "2026-12-22",
+    "dosya": "FRM-95_Tip-1_Sodyum_Hipoklorit_15-16_TDS_TR.pdf"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.04",
+   "tur": "BELGE",
+   "anahtar": "GBF-4509",
+   "sira": 1,
+   "ad": "Güvenlik bilgi formu GBF-4509",
+   "ayrinti": {
+    "belge_turu": "GBF",
+    "belge_no": "GBF-4509",
+    "revizyon": "03",
+    "revizyon_tarihi": "2026-04-08",
+    "dosya": "TİP-1 NaOCl GBF 2026.pdf",
+    "not": "24.12.2026 kopyası: CAS/EC düzeltildi, revizyon numarası değişmedi"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.04",
+   "tur": "KURAL",
+   "anahtar": "KURAL-01",
+   "sira": 1,
+   "ad": "30 °C üstünde depolanmaz; sevkten önce aktif klor analizi",
+   "ayrinti": {
+    "tetik": "Sevk emri",
+    "kaynak_bolum": "TDS depolama / GBF bölüm 7 ve 14"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.04",
+   "tur": "KURAL",
+   "anahtar": "KURAL-02",
+   "sira": 2,
+   "ad": "Asit taşınan tankere art arda yüklenmez (klor gazı)",
+   "ayrinti": {
+    "tetik": "Tanker ataması",
+    "kaynak_bolum": "TDS depolama / GBF bölüm 7 ve 14"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.04",
+   "tur": "KURAL",
+   "anahtar": "KURAL-03",
+   "sira": 3,
+   "ad": "Sevk belgesinde çevre zararlısı işareti",
+   "ayrinti": {
+    "tetik": "Sevk belgesi",
+    "kaynak_bolum": "TDS depolama / GBF bölüm 7 ve 14"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.03",
+   "tur": "URUN",
+   "anahtar": "URUN",
+   "sira": 0,
+   "ad": "Sodyum hipoklorit (NaOCl) Tip-2 %17-19",
+   "ayrinti": {
+    "aile": "Klor-Alkali",
+    "logo_adi": "SODYUM HİPOKLORİT 80/1791",
+    "derisim_esasi": "m/v",
+    "satis_birimi": "KG",
+    "satis_sekli": "Dökme tanker",
+    "not": "Kart 2026 sonuna kadar iki tip için kullanıldı; adına Tip-2 eklenecek (Klor Alkali satış, 22.12.2026)"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.03",
+   "tur": "KIMLIK",
+   "anahtar": "KIMLIK",
+   "sira": 0,
+   "ad": "Kimyasal kimlik",
+   "ayrinti": {
+    "cas": "7681-52-9",
+    "ec": "231-668-3",
+    "kkdik_no": "05-0000479526-66-0000",
+    "kkdik_durumu": "Geçici kayıt (tam kayıt için bakanlık duyurusu bekleniyor)",
+    "h_ifadeleri": [
+     "H290",
+     "H314",
+     "H400",
+     "H411",
+     "EUH031"
+    ],
+    "piktogram": [
+     "GHS05",
+     "GHS09"
+    ],
+    "tanim": "Karışım"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.03",
+   "tur": "TEHLIKE",
+   "anahtar": "UN1791",
+   "sira": 0,
+   "ad": "UN1791 Hipoklorit çözeltisi",
+   "ayrinti": {
+    "un_numarasi": "UN1791",
+    "sinif": "8",
+    "ambalaj_grubu": "II",
+    "tehlike_no": "80",
+    "cevre_zararli": true
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.03",
+   "tur": "SPEK",
+   "anahtar": "SPEK-01",
+   "sira": 1,
+   "ad": "Aktif klor",
+   "ayrinti": {
+    "alt": 17,
+    "ust": 19,
+    "birim": "%",
+    "esas": "m/v",
+    "yontem": "Titrimetrik"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.03",
+   "tur": "SPEK",
+   "anahtar": "SPEK-02",
+   "sira": 2,
+   "ad": "NaOH (serbest)",
+   "ayrinti": {
+    "alt": 0.7,
+    "ust": 1.4,
+    "birim": "%",
+    "esas": "m/v",
+    "yontem": "Titrimetrik"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.03",
+   "tur": "SPEK",
+   "anahtar": "SPEK-03",
+   "sira": 3,
+   "ad": "Na2CO3",
+   "ayrinti": {
+    "ust": 0.4,
+    "birim": "%",
+    "esas": "m/v",
+    "yontem": "Titrimetrik"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.03",
+   "tur": "SPEK",
+   "anahtar": "SPEK-04",
+   "sira": 4,
+   "ad": "Yoğunluk (20 °C)",
+   "ayrinti": {
+    "alt": 1.23,
+    "ust": 1.25,
+    "birim": "g/cm3",
+    "yontem": "Dansimetre"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.03",
+   "tur": "SPEK",
+   "anahtar": "SPEK-05",
+   "sira": 5,
+   "ad": "Tortu",
+   "ayrinti": {
+    "alt": "Yok",
+    "ust": "Yok",
+    "yontem": "Göz ile kontrol"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.03",
+   "tur": "SPEK",
+   "anahtar": "SPEK-06",
+   "sira": 6,
+   "ad": "Depolama sıcaklığı",
+   "ayrinti": {
+    "ust": 30,
+    "birim": "°C",
+    "yontem": "TDS depolama"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.03",
+   "tur": "BELGE",
+   "anahtar": "FRM-96",
+   "sira": 0,
+   "ad": "Teknik bilgi formu FRM-96",
+   "ayrinti": {
+    "belge_turu": "TDS",
+    "belge_no": "FRM-96",
+    "revizyon": "00",
+    "revizyon_tarihi": "2026-12-22",
+    "dosya": "FRM-96_Tip-2_Sodyum_Hipoklorit_17-19_TDS_TR.pdf"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.03",
+   "tur": "BELGE",
+   "anahtar": "GBF-4510",
+   "sira": 1,
+   "ad": "Güvenlik bilgi formu GBF-4510",
+   "ayrinti": {
+    "belge_turu": "GBF",
+    "belge_no": "GBF-4510",
+    "revizyon": "03",
+    "revizyon_tarihi": "2026-04-08",
+    "dosya": "TİP-2 NaOCl HİPO GBF 2026.pdf",
+    "not": "24.12.2026 kopyası: CAS/EC düzeltildi, revizyon numarası değişmedi"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.03",
+   "tur": "KURAL",
+   "anahtar": "KURAL-01",
+   "sira": 1,
+   "ad": "30 °C üstünde depolanmaz; sevkten önce aktif klor analizi",
+   "ayrinti": {
+    "tetik": "Sevk emri",
+    "kaynak_bolum": "TDS depolama / GBF bölüm 7 ve 14"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.03",
+   "tur": "KURAL",
+   "anahtar": "KURAL-02",
+   "sira": 2,
+   "ad": "Asit taşınan tankere art arda yüklenmez (klor gazı)",
+   "ayrinti": {
+    "tetik": "Tanker ataması",
+    "kaynak_bolum": "TDS depolama / GBF bölüm 7 ve 14"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  },
+  {
+   "urun_kodu": "K01-2.01.03",
+   "tur": "KURAL",
+   "anahtar": "KURAL-03",
+   "sira": 3,
+   "ad": "Sevk belgesinde çevre zararlısı işareti",
+   "ayrinti": {
+    "tetik": "Sevk belgesi",
+    "kaynak_bolum": "TDS depolama / GBF bölüm 7 ve 14"
+   },
+   "firma": "702",
+   "kaynak": "Klor Alkali e-postaları 18.12, 22.12 ve 24.12.2026; FRM-93..96 rev 00 22.12.2026; GBF-4506..4510"
+  }
+ ]
+}

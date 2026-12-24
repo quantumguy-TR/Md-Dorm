@@ -167,6 +167,10 @@ def main(argv: list[str] | None = None) -> int:
     maliyet_sub = maliyet_p.add_subparsers(dest="islem", required=True)
     ml_tohum = maliyet_sub.add_parser("tohumla", help="Eksik katalog satırlarını taslak olarak ekler; var olana dokunmaz")
     ml_tohum.add_argument("--kuru", action="store_true", help="Yalnız sayar, yazmaz")
+    teknik_p = sub.add_parser("urun-teknik", help="Ürün teknik bilgisi (kimyasal kimlik, taşıma tehlikesi, spesifikasyon, belgeler)")
+    teknik_sub = teknik_p.add_subparsers(dest="islem", required=True)
+    ut_tohum = teknik_sub.add_parser("tohumla", help="Eksik satırları taslak olarak ekler; var olana dokunmaz")
+    ut_tohum.add_argument("--kuru", action="store_true", help="Yalnız sayar, yazmaz")
     olcum_p = sub.add_parser("olcum")
     olcum_sub = olcum_p.add_subparsers(dest="islem", required=True)
     ol_esleme = olcum_sub.add_parser("esleme")
@@ -323,6 +327,23 @@ def main(argv: list[str] | None = None) -> int:
         _settings, session = _session()
         try:
             sonuc = maliyet_tasarim.tohumla(session, datetime.now(timezone.utc))
+            if args.kuru:
+                session.rollback()
+            else:
+                session.commit()
+            print(json.dumps({**sonuc, "yazildi": not args.kuru}, ensure_ascii=False))
+        finally:
+            session.close()
+        return 0
+    if args.komut == "urun-teknik":
+        import json
+        from datetime import datetime, timezone
+
+        from mdorm import urun_teknik
+
+        _settings, session = _session()
+        try:
+            sonuc = urun_teknik.tohumla(session, datetime.now(timezone.utc))
             if args.kuru:
                 session.rollback()
             else:
