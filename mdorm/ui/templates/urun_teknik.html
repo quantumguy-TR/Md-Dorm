@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Ürün teknik bilgisi · MDORM{% endblock %}
+{% block body %}
+<p><a href="/anaveri">Ana veri</a> · <a href="/anaveri/12">Üretim</a></p>
+<h1>Ürün teknik bilgisi</h1>
+{% if bos %}
+<p class="error">Bu rol ana veri kaydı görmez.</p>
+{% else %}
+<p class="muted">Kaynak: ürün sahibi birimin teknik bilgi formları ve güvenlik bilgi formları. Değerler belgelerden aynen alınmıştır. Bütün satırlar taslaktır. Taşıma tehlikesi burada kayıtlıdır; asıl ürün kaydının tehlike listesine onaylı ürün ve teyitli tehlike sınıfı kataloğu olmadan yazılmaz. Kural önerileri kural motorunda henüz çalışmaz.</p>
+{% if not urunler %}
+<p>Ürün teknik bilgisi henüz yüklenmedi. Sunucuda <code>mdorm urun-teknik tohumla</code> komutu çalıştırılınca dolar.</p>
+{% endif %}
+{% for u in urunler %}
+<h2>{{ u.ad }}</h2>
+<p>Logo {{ u.firma }} · {{ u.urun_kodu }}{% if u.ayrinti.get("logo_adi") %} ({{ u.ayrinti.get("logo_adi") }}){% endif %}
+ · Aile: {{ u.ayrinti.get("aile", "—") }} · Derişim esası: {{ u.ayrinti.get("derisim_esasi", "—") }} · Satış birimi: {{ u.ayrinti.get("satis_birimi", "—") }}
+{% if u.ayrinti.get("gecerlilik_baslangic") %} · Geçerlilik başlangıcı: {{ u.ayrinti.get("gecerlilik_baslangic") }}{% endif %}
+ · Asıl ürün kaydı: {% if u.asil %}var ({{ u.asil.durum }}{% if u.asil.tehlike %}; tehlike {{ u.asil.tehlike | join(", ") }}{% else %}; tehlike yazılmamış{% endif %}){% else %}yok{% endif %}</p>
+{% if u.ayrinti.get("not") %}<p class="muted">{{ u.ayrinti.get("not") }}</p>{% endif %}
+{% for b in u.bolumler %}
+<h3>{{ b.baslik }}</h3>
+<table>
+  {% if b.tur == "KIMLIK" %}
+  <thead><tr><th>CAS</th><th>EC</th><th>Kimyasal kayıt no</th><th>Kayıt durumu</th><th>Tehlike ifadeleri</th><th>İşaretler</th><th>Tanım</th></tr></thead>
+  <tbody>{% for s in b.satirlar %}<tr><td>{{ s.ayrinti.get("cas", "") }}</td><td>{{ s.ayrinti.get("ec", "") }}</td><td>{{ s.ayrinti.get("kkdik_no", "") }}</td><td>{{ s.ayrinti.get("kkdik_durumu", "") }}</td><td>{{ s.ayrinti.get("h_ifadeleri", []) | join(", ") }}</td><td>{{ s.ayrinti.get("piktogram", []) | join(", ") }}</td><td>{{ s.ayrinti.get("tanim", "") }}</td></tr>{% endfor %}</tbody>
+  {% elif b.tur == "TEHLIKE" %}
+  <thead><tr><th>UN numarası</th><th>Ad</th><th>Sınıf</th><th>Ambalaj grubu</th><th>Tehlike no</th><th>Çevre zararlısı</th></tr></thead>
+  <tbody>{% for s in b.satirlar %}<tr><td>{{ s.ayrinti.get("un_numarasi", "") }}</td><td>{{ s.ad }}</td><td>{{ s.ayrinti.get("sinif", "") }}</td><td>{{ s.ayrinti.get("ambalaj_grubu", "") }}</td><td>{{ s.ayrinti.get("tehlike_no", "") }}</td><td>{{ "Evet" if s.ayrinti.get("cevre_zararli") else "Hayır" }}</td></tr>{% endfor %}</tbody>
+  {% elif b.tur == "SPEK" %}
+  <thead><tr><th>Parametre</th><th>Alt</th><th>Üst</th><th>Birim</th><th>Esas</th><th>Yöntem</th><th>Not</th></tr></thead>
+  <tbody>{% for s in b.satirlar %}<tr><td>{{ s.ad }}</td><td>{{ s.ayrinti.get("alt", "—") }}</td><td>{{ s.ayrinti.get("ust", "—") }}</td><td>{{ s.ayrinti.get("birim", "") }}</td><td>{{ s.ayrinti.get("esas", "") }}</td><td>{{ s.ayrinti.get("yontem", "") }}</td><td>{{ s.ayrinti.get("not", "") }}</td></tr>{% endfor %}</tbody>
+  {% elif b.tur == "BELGE" %}
+  <thead><tr><th>Belge</th><th>Tür</th><th>Revizyon</th><th>Revizyon tarihi</th><th>Dosya</th><th>Not</th></tr></thead>
+  <tbody>{% for s in b.satirlar %}<tr><td>{{ s.ayrinti.get("belge_no", "") }}</td><td>{{ "Teknik bilgi formu" if s.ayrinti.get("belge_turu") == "TDS" else "Güvenlik bilgi formu" }}</td><td>{{ s.ayrinti.get("revizyon", "") }}</td><td>{{ s.ayrinti.get("revizyon_tarihi", "") }}</td><td>{{ s.ayrinti.get("dosya", "") }}</td><td>{{ s.ayrinti.get("not", "") }}</td></tr>{% endfor %}</tbody>
+  {% else %}
+  <thead><tr><th>Öneri</th><th>Tetik</th><th>Durum</th></tr></thead>
+  <tbody>{% for s in b.satirlar %}<tr><td>{{ s.ad }}</td><td>{{ s.ayrinti.get("tetik", "") }}</td><td>{{ "Taslak" if s.durum == "TASLAK" else s.durum }}</td></tr>{% endfor %}</tbody>
+  {% endif %}
+</table>
+{% endfor %}
+{% endfor %}
+{% endif %}
+{% endblock %}

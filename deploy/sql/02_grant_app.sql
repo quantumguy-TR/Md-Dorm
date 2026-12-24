@@ -194,6 +194,11 @@ BEGIN
     GRANT SELECT, INSERT ON maliyet_tasarim TO mdorm_app;
     REVOKE UPDATE, DELETE, TRUNCATE ON maliyet_tasarim FROM mdorm_app;
   END IF;
+  -- 0083. Ürün teknik bilgisi yalnız eklenir; yeni hâl yeni sürümdür.
+  IF to_regclass('public.urun_teknik') IS NOT NULL THEN
+    GRANT SELECT, INSERT ON urun_teknik TO mdorm_app;
+    REVOKE UPDATE, DELETE, TRUNCATE ON urun_teknik FROM mdorm_app;
+  END IF;
   -- 0075. Risk satırları yalnız eklenir.
   IF to_regclass('public.party_risk') IS NOT NULL THEN
     GRANT SELECT, INSERT ON party_risk TO mdorm_app;
