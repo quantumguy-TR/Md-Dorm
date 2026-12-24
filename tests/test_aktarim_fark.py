@@ -48,7 +48,7 @@ def test_is_ortagi_fark(client, tmp_path):
             ["C6", firma, sektor, "YENİ A.Ş.", v[5]],
         ]), "logo", NOW, fark=True)
         session.commit()
-        assert ikinci["fark"] == {"ayni": 1, "degisen": 3, "yeni": 1, "eskiyen": 1, "kaynakta_yok": 1}
+        assert ikinci["fark"] == {"ayni": 1, "hareket": 0, "degisen": 3, "yeni": 1, "eskiyen": 1, "kaynakta_yok": 1}
         yeni = dict(session.execute(text("SELECT kaynak_anahtar, sorunlar FROM aktarim_satir WHERE parti_id = :p"), {"p": ikinci["parti"]}).all())
         assert set(yeni) == {"C1", "C3", "C4", "C6"}
         assert "KAYNAKTA_DEGISTI" in yeni["C1"] and "KAYNAKTA_DEGISTI" in yeni["C4"]
@@ -81,5 +81,26 @@ def test_kod_fark(client, tmp_path):
         b.write_text(bas + f"M1;Merkez;{firma}\nM2;Satış ve Pazarlama;{firma}\nM3;Üretim;{firma}\n", encoding="utf-8")
         sonuc = aktarim.yukle_kod(session, YUKLEYEN, b, "masraf_merkezi", "logo", NOW, fark=True)
         session.commit()
-        assert sonuc["fark"] == {"ayni": 1, "degisen": 1, "yeni": 1, "eskiyen": 1, "kaynakta_yok": 0}
+        assert sonuc["fark"] == {"ayni": 1, "hareket": 0, "degisen": 1, "yeni": 1, "eskiyen": 1, "kaynakta_yok": 0}
         assert session.execute(text("SELECT count(*) FROM aktarim_kod WHERE parti_id = :p"), {"p": sonuc["parti"]}).scalar() == 2
+
+
+def test_hareket_tarihi_yalniz_tazelenir(client, tmp_path):
+    from mdorm import aktarim, aktarim_uretim
+
+    with client.app.state.session_factory() as session:
+        firma = session.execute(text("SELECT firma_no FROM ref_logo_firm ORDER BY 1 LIMIT 1")).scalar()
+        bas = "kart_kodu;ad;firma_no;son_hareket_tarihi\n"
+        a = tmp_path / "m1.csv"
+        a.write_text(bas + f"K1;Tuz;{firma};2026-12-01\nK2;Kostik;{firma};2026-11-01\n", encoding="utf-8")
+        ilk = aktarim_uretim.yukle(session, YUKLEYEN, a, "malzeme", "logo", NOW)
+        session.commit()
+        b = tmp_path / "m2.csv"
+        b.write_text(bas + f"K1;Tuz;{firma};2026-12-20\nK2;Kostik Soda;{firma};2026-12-20\n", encoding="utf-8")
+        sonuc = aktarim_uretim.yukle(session, YUKLEYEN, b, "malzeme", "logo", NOW, fark=True)
+        session.commit()
+        assert sonuc["fark"]["hareket"] == 1 and sonuc["fark"]["degisen"] == 1
+        k1 = session.execute(text("SELECT ham->>'son_hareket_tarihi', durum FROM aktarim_kod WHERE parti_id = :p AND kod = 'K1'"),
+                             {"p": ilk["parti"]}).one()
+        assert k1[0] == "2026-12-20" and k1[1] == "TEMIZ"
+        assert session.execute(text("SELECT count(*) FROM aktarim_kod WHERE parti_id = :p"), {"p": sonuc["parti"]}).scalar() == 1

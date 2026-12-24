@@ -20,6 +20,10 @@ from datetime import datetime
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+# Her dökümde kendiliğinden ilerleyen alanlar: yalnız bunlar değiştiyse satır "değişmiş" sayılmaz,
+# önceki satırın bu alanları yerinde tazelenir (durum, düzeltme ve terfi korunur).
+HAREKET_ALANLARI = frozenset({"son_hareket", "son_hareket_tarihi"})
+
 FARK_SORUNLARI = {
     "KAYNAKTA_DEGISTI": "Kaynakta değişti; önceki hâli asıl kayda geçmiş ya da düzeltilmiş, iki hâli karşılaştırın",
 }
@@ -30,15 +34,17 @@ def imza(deger: dict) -> str:
 
 
 class Fark:
-    """Bir yüklemenin fark kararlarını tutar. onceki: anahtar -> (satır id, imza, durum, düzelten var mı, kaç satır)."""
+    """Bir yüklemenin fark kararlarını tutar. onceki: anahtar -> (satır id, imza, durum, düzelten var mı, kaç satır).
+    İmza (kararlı, tam) çiftidir: kararlı imza HAREKET_ALANLARI'nı dışarıda bırakır."""
 
     def __init__(self, onceki: dict):
         self.onceki = onceki
         self.gorulen: set = set()
         self.eskiyen: list[str] = []
-        self.sayac = {"ayni": 0, "degisen": 0, "yeni": 0}
+        self.tazelenen: list[tuple[str, dict]] = []
+        self.sayac = {"ayni": 0, "hareket": 0, "degisen": 0, "yeni": 0}
 
-    def karar(self, anahtar, satir_imza: str) -> str | None:
+    def karar(self, anahtar, satir_imza: tuple[str, str], ham: dict | None = None) -> str | None:
         """None: satır yazılmaz. '' : yazılır. 'KAYNAKTA_DEGISTI': yazılır ve işaretlenir."""
         if anahtar is None:
             self.sayac["yeni"] += 1
@@ -49,8 +55,13 @@ class Fark:
             self.sayac["yeni"] += 1
             return ""
         satir_id, eski_imza, durum, dokunuldu, adet = eski
-        if satir_imza == eski_imza:
+        if satir_imza[1] == eski_imza[1]:
             self.sayac["ayni"] += 1
+            return None
+        if satir_imza[0] == eski_imza[0]:
+            self.sayac["hareket"] += 1
+            self.tazelenen.append((satir_id, {str(k): v for k, v in (ham or {}).items()
+                                              if k is not None and str(k).strip().lower() in HAREKET_ALANLARI}))
             return None
         self.sayac["degisen"] += 1
         if durum in ("TEMIZ", "SORUNLU") and not dokunuldu and adet == 1:
@@ -109,6 +120,21 @@ def _topla(akis) -> dict:
         adet = eski[4] + 1 if eski and eski[5] == r["parti_id"] else 1
         sonuc[anahtar] = (r["id"], im, r["durum"], bool(r["dokunuldu"]), adet, r["parti_id"])
     return {k: v[:5] for k, v in sonuc.items()}
+
+
+def tazele(session: Session, tablo: str, tazelenen: list[tuple[str, dict]]) -> int:
+    """Yalnız hareket alanları ilerlemiş satırlarda önceki satırın ham verisindeki bu alanları günceller."""
+    if tablo not in ("aktarim_satir", "aktarim_kod"):
+        raise ValueError(tablo)
+    n = 0
+    for satir_id, alanlar in tazelenen:
+        if not alanlar:
+            continue
+        n += session.execute(
+            text(f"UPDATE {tablo} SET ham = ham || CAST(:j AS jsonb) WHERE id = :id"),
+            {"j": json.dumps(alanlar, ensure_ascii=False), "id": satir_id},
+        ).rowcount
+    return n
 
 
 def eskit(session: Session, tablo: str, idler: list[str], kim: str, now: datetime) -> int:
