@@ -49,6 +49,9 @@ def test_esles_ve_alan():
     assert [r["tur"] for r in alan["serhler"]] == ["HACIZ", "KONKORDATO"]
     assert alan["iflas_konkordato"] == "KONKORDATO" and str(alan["sermaye_tutar"]) == "250000"
     assert kyb.esles({"companies": [baska]}, vkn) == (None, 0)
+    t = kyb.alan_uret(_sirket(vkn, bayrak=["terkin", "mahkeme"]))
+    assert [r["tur"] for r in t["serhler"]] == ["DIGER", "DIGER"] and "TERKIN" in t["serhler"][0]["aciklama"]
+    assert "TERK" in t["durum"]
     assert kyb.alan_uret(None) == {"bulunamadi": True}
 
 
@@ -77,7 +80,7 @@ def test_tara_yazar_ve_risk_onerisi(client, tmp_path):
         p1 = _ortak(session, tmp_path, v1)
         p2 = _ortak(session, tmp_path, v2)
         p3 = _ortak(session, tmp_path, v3)
-        t = Sahte({v1: [_sirket(v1)], v2: [_sirket(v2, bayrak=["iflas"], band="kritik")]})
+        t = Sahte({v1: [_sirket(v1)], v2: [_sirket(v2, bayrak=["iflas", "terkin", "mahkeme"], band="kritik")]})
         assert kyb.tara(session, KOMUT, NOW, kuru=True, ayar=_ayar(), tasima=t)["aday"] == 3 and not t.cagri
         sonuc = kyb.tara(session, KOMUT, NOW, azami=10, ayar=_ayar(), tasima=t, uyu=lambda s: None)
         assert sonuc["durum"] == "TAMAM" and sonuc["kaydedilen"] == 3
@@ -87,14 +90,14 @@ def test_tara_yazar_ve_risk_onerisi(client, tmp_path):
                             {"p": p1}).one()
         assert tuple(s) == ("KYB_RADAR_ARAMA", "ARAMA", "0839126715000001", "AKTIF", False)
         # Altın kayıt değişmez: iş ortağı unvanı aynı kalır.
-        assert session.execute(text("SELECT count(*) FROM party_sicil_serh")).scalar() == 1
+        assert session.execute(text("SELECT count(*) FROM party_sicil_serh")).scalar() == 3
         # Kesilip yeniden başlarsa aynı kartlar yeniden aranmaz.
         assert kyb.tara(session, KOMUT, NOW, ayar=_ayar(), tasima=t)["aday"] == 0
         r = risk.hesapla(session, KOMUT, NOW, party_ids=[p1, p2, p3])
         assert r["bakilan"] == 3
         bulgu2 = {b["kod"] for b in risk.bulgular(session, p2, NOW)}
         bulgu3 = {b["kod"] for b in risk.bulgular(session, p3, NOW)}
-        assert "R3_IFLAS_KONKORDATO" in bulgu2 and "R4_SICIL_BULUNAMADI" in bulgu3
+        assert {"R3_IFLAS_KONKORDATO", "R2_SICIL_KAPALI"} <= bulgu2 and "R4_SICIL_BULUNAMADI" in bulgu3
         # Kural yalnız öneri üretir: seviye birim kararı olmadan Değerlendirilmedi kalır.
         assert risk.guncel(session, p2, NOW)["seviye"] == "DEGERLENDIRILMEDI"
 
