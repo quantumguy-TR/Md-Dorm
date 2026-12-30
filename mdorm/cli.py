@@ -459,8 +459,7 @@ def _sicil(args) -> int:
                 from mdorm import risk
 
                 ids = [r[0] for r in session.execute(
-                    text("SELECT DISTINCT party_id FROM party_sicil WHERE kaynak = :k AND sorgu_zamani >= :t"),
-                    {"k": kyb.KAYNAK, "t": simdi})]
+                    text("SELECT DISTINCT party_id FROM party_sicil WHERE kaynak = :k"), {"k": kyb.KAYNAK})]
                 sonuc["risk"] = risk.hesapla(session, actor, datetime.now(timezone.utc), party_ids=ids) if ids else {}
         elif args.islem == "ayar":
             from mdorm import tobb

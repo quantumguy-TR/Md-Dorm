@@ -34,9 +34,11 @@ KART = "ARAMA"
 
 DURUM = {"aktif": "AKTIF", "tasfiyede": "TASFIYEDE", "kapanmis": "KAPANMIS",
          "nakil_silinme": "NAKIL_SILINME", "tur_degistirdi": "TUR_DEGISTIRDI"}
-# KYB risk bayrağı → party_sicil_serh.tur (mdorm.risk kümeleriyle aynı adlar).
+# KYB risk bayrağı → party_sicil_serh.tur (mdorm.risk kümeleriyle aynı adlar). Şerh kısıtında
+# karşılığı olmayan terkin ve mahkeme DIGER türüyle yazılır, asıl bayrak açıklamada kalır.
 BAYRAK = {"konkordato": "KONKORDATO", "iflas": "IFLAS", "kayyim": "KAYYIM", "haciz": "HACIZ",
           "tasfiye": "TASFIYE", "terkin": "TERKIN", "mahkeme": "MAHKEME"}
+SERH_TUR = {"konkordato": "KONKORDATO", "iflas": "IFLAS", "kayyim": "KAYYIM", "haciz": "HACIZ", "tasfiye": "TASFIYE"}
 _ESLESME_DURUM_SIRASI = ("aktif", "tasfiyede", "tur_degistirdi", "nakil_silinme", "kapanmis")
 
 
@@ -174,19 +176,24 @@ def alan_uret(sirket: dict | None) -> dict:
     sermaye = sirket.get("capital")
     tutar = Decimal(str(sermaye)) if isinstance(sermaye, (int, float)) and not isinstance(sermaye, bool) else None
     bayraklar = [b for b in (sirket.get("active_risk_flags") or []) if isinstance(b, str)]
+    durum = DURUM.get(durum_kod, durum_kod.upper())
+    if "terkin" in bayraklar and "TERK" not in durum:
+        # Süren terkin bayrağı: risk kuralı R2 (sicil kapalı) durum metnindeki "TERK" ile görür.
+        durum = f"{durum} (TERKIN BAYRAGI)".strip()
     return {
         "bulunamadi": False,
         "unvan": str(sirket.get("name") or ""),
         "mersis_no": str(sirket.get("mersis_no") or ""),
         "vergi_no": str(sirket.get("tax_id") or ""),
-        "durum": DURUM.get(durum_kod, durum_kod.upper()),
+        "durum": durum,
         "il": str(sirket.get("city") or ""),
         "sermaye": str(sermaye) if tutar is not None else "",
         "sermaye_tutar": tutar,
         "sermaye_para_birimi": "TRY" if tutar is not None else "",
         "iflas_konkordato": "; ".join(BAYRAK[b] for b in bayraklar if b in ("iflas", "konkordato")),
         "kayit_turu": "SIRKET",
-        "serhler": [{"sira": i + 1, "tur": BAYRAK.get(b, b.upper()), "aciklama": "KYB Radar süren risk bayrağı",
+        "serhler": [{"sira": i + 1, "tur": SERH_TUR.get(b, "DIGER"),
+                     "aciklama": f"KYB Radar süren risk bayrağı: {BAYRAK.get(b, b.upper())}",
                      "karar_tarihi": None, "muhlet_bitis": None, "mahkeme": "", "durum": "SURUYOR"}
                     for i, b in enumerate(bayraklar)],
     }
@@ -252,9 +259,16 @@ def tara(session: Session, principal: Principal, now: datetime, *, azami: int = 
             alan = alan_uret(sirket)
             ham = {"kaynak": "fraud.com KYB Radar /v1/ara", "eslesen_sayisi": adet,
                    "toplam": y["govde"].get("total"), "sirket": sirket}
-            kaydet(session, aday["id"], alan, kaynak=KAYNAK, kart=KART, evidence_id=None, ham=ham,
-                   kaydeden=principal.sub, now=now)
-            session.commit()
+            try:
+                kaydet(session, aday["id"], alan, kaynak=KAYNAK, kart=KART, evidence_id=None, ham=ham,
+                       kaydeden=principal.sub, now=now)
+                session.commit()
+            except Exception as exc:  # tek kartın yazım hatası taramayı durdurmaz
+                session.rollback()
+                sayac["hata"] += 1
+                sayac["yazim_hatasi"] = sayac.get("yazim_hatasi", 0) + 1
+                sayac["son_hata"] = type(exc).__name__
+                continue
             sayac["kaydedilen"] += 1
             if sirket is None:
                 sayac["bulunamadi"] += 1
