@@ -154,6 +154,9 @@ def main(argv: list[str] | None = None) -> int:
     si_kr.add_argument("--klasor", required=True, help="ara.json, sirket.json, ubo.json, ag.json bulunan klasör")
     si_kr.add_argument("--kuru", action="store_true", help="Yazmadan ne yazılacağını gösterir")
     si_kr.add_argument("--risk", action="store_true", help="Yazdıktan sonra bu kartta risk kurallarını çalıştırır (öneri)")
+    si_tr = sicil_sub.add_parser("turet", help="Kontörsüz: unvandan şirket türü, kapanmış şirkette terkin tarihi (yeni TURETIM satırı); istek atmaz")
+    si_tr.add_argument("--kuru", action="store_true", help="Yazmadan kaç kartın dolacağını gösterir")
+    si_tr.add_argument("--party-id", action="append", default=None)
     sicil_sub.add_parser("ozet")
     sicil_sub.add_parser("ayar")
     sicil_sub.add_parser("bakiye")
@@ -472,6 +475,10 @@ def _sicil(args) -> int:
                 ids = [r[0] for r in session.execute(
                     text("SELECT DISTINCT party_id FROM party_sicil WHERE kaynak = :k"), {"k": kyb.KAYNAK})]
                 sonuc["risk"] = risk.hesapla(session, actor, datetime.now(timezone.utc), party_ids=ids) if ids else {}
+        elif args.islem == "turet":
+            from mdorm import sicil_turet
+
+            sonuc = sicil_turet.calistir(session, actor, datetime.now(timezone.utc), kuru=args.kuru, party_ids=args.party_id)
         elif args.islem == "kyb-rapor-yukle":
             from pathlib import Path
 

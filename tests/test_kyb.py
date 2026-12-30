@@ -282,3 +282,52 @@ def test_kyb_rapor_vkn_uyusmazsa_yazmaz(client, tmp_path):
         except kyb_rapor.RaporHatasi:
             pass
         assert session.execute(text("SELECT count(*) FROM party_sicil")).scalar() == 0
+
+
+def test_sirket_turu_unvandan():
+    from mdorm.sicil_turet import sirket_turu
+
+    assert sirket_turu("ZBAMM TEKNOLOJİ LİMİTED ŞİRKETİ") == "LİMİTED ŞİRKET"
+    assert sirket_turu("ÖRNEK İNŞ. TİC. LTD. ŞTİ.") == "LİMİTED ŞİRKET"
+    assert sirket_turu("Örnek Gıda Ltd.Şti") == "LİMİTED ŞİRKET"
+    assert sirket_turu("ÖRNEK DOKUMA ANONİM ŞİRKETİ") == "ANONİM ŞİRKET"
+    assert sirket_turu("ÖRNEK PETROL A.Ş.") == "ANONİM ŞİRKET"
+    assert sirket_turu("ÖRNEK A.Ş. İSTANBUL ŞUBESİ") == "ANONİM ŞİRKET"
+    assert sirket_turu("ÖRNEK KÖYÜ TARIMSAL KALKINMA KOOPERATİFİ") == "KOOPERATİF"
+    assert sirket_turu("ALİ VE VELİ KOLLEKTİF ŞİRKETİ") == "KOLLEKTİF ŞİRKET"
+    assert sirket_turu("AS TEKSTİL") == "" and sirket_turu("ÖRNEK VAKFI") == "" and sirket_turu("") == ""
+    assert sirket_turu("KAS MAKİNA") == "" and sirket_turu("ÖRNEK LTD ŞTİ") == "LİMİTED ŞİRKET"
+
+
+def test_sicil_turet(client, tmp_path):
+    """0.1.184: kontörsüz türetme yeni TURETIM satırı yazar; eski satır, şerh ve bant aynen kalır."""
+    from mdorm import sicil_turet
+
+    v1, v2, v3 = sentetik_vkn(), sentetik_vkn(), sentetik_vkn()
+    with client.app.state.session_factory() as session:
+        p1 = _ortak(session, tmp_path, v1)
+        p2 = _ortak(session, tmp_path, v2)
+        p3 = _ortak(session, tmp_path, v3)
+        s1 = dict(_sirket(v1, bayrak=["iflas"], band="yuksek"), name="ÖRNEK GIDA LTD. ŞTİ.")
+        s2 = dict(_sirket(v2, durum="kapanmis", mersis="0222222222200002"), name="ÖRNEK VAKFI")
+        t = Sahte({v1: [s1], v2: [s2]})
+        kyb.tara(session, KOMUT, NOW, azami=10, ayar=_ayar(), tasima=t, uyu=lambda s: None)
+        kuru = sicil_turet.calistir(session, KOMUT, NOW, kuru=True)
+        assert (kuru["kart"], kuru["isletme_turu"], kuru["terkin_tescil"]) == (2, 1, 1)
+        assert kuru["tur_dagilimi"] == {"LİMİTED ŞİRKET": 1}
+        once = session.execute(text("SELECT count(*) FROM party_sicil")).scalar()
+        sonuc = sicil_turet.calistir(session, KOMUT, NOW)
+        assert sonuc["yazilan"] == 2
+        assert session.execute(text("SELECT count(*) FROM party_sicil")).scalar() == once + 2
+        r1 = session.execute(text("SELECT id, kart, isletme_turu, unvan, ham FROM party_sicil WHERE party_id = :p ORDER BY sorgu_zamani DESC, id DESC LIMIT 1"),
+                             {"p": p1}).mappings().one()
+        assert (r1["kart"], r1["isletme_turu"]) == ("TURETIM", "LİMİTED ŞİRKET") and r1["ham"]["turetim"]["kural"]
+        assert session.execute(text("SELECT tur FROM party_sicil_serh WHERE sicil_id = :i"), {"i": r1["id"]}).scalars().all() == ["IFLAS"]
+        r2 = session.execute(text("SELECT isletme_turu, terkin_tescil::text FROM party_sicil WHERE party_id = :p AND kart = 'TURETIM'"),
+                             {"p": p2}).one()
+        assert tuple(r2) == ("", "2026-02-09")
+        kb = kyb.kart_bilgisi(session, p1)
+        assert kb["bant"] == "yuksek" and kb["bayraklar"] == ["iflas"]
+        # İkinci çalıştırma yeni satır yazmaz; bulunamayan kart (p3) hiç aday olmaz.
+        assert sicil_turet.calistir(session, KOMUT, NOW, kuru=True)["kart"] == 0
+        assert session.execute(text("SELECT count(*) FROM party_sicil WHERE party_id = :p AND kart = 'TURETIM'"), {"p": p3}).scalar() == 0
