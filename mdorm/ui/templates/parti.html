@@ -51,6 +51,18 @@
   {% endfor %}
 </table>
 {% endif %}
+{% if kyb %}
+{% set _bant = {'kritik': 'Kritik (60+)', 'yuksek': 'Yüksek (35–59)', 'orta': 'Orta (15–34)', 'dusuk': 'Düşük (1–14)', 'gostergesiz': 'Göstergesiz (0)'} %}
+<h2>KYB Radar (fraud.com)</h2>
+<p class="muted">Son arama {{ kyb.sorgu_zamani.strftime('%d.%m.%Y %H:%M') }} · Türkiye Ticaret Sicili Gazetesi ilanlarından derlenir · <a href="/risk/kyb">tüm sonuçlar</a></p>
+{% if kyb.bulunamadi %}<p class="chip warn">KYB Radar'da bu vergi numarasıyla şirket bulunamadı</p>{% else %}
+<table>
+  <tr><th>Risk bandı (puan)</th><td>{{ _bant.get(kyb.bant, kyb.bant or '-') }}{% if kyb.skor is not none %} ({{ kyb.skor }}){% endif %}</td><th>Süren bayraklar</th><td>{% for b in kyb.bayraklar %}<span class="chip warn">{{ b }}</span> {% else %}Yok{% endfor %}</td></tr>
+  <tr><th>MERSİS numarası</th><td>{{ kyb.mersis_no or '-' }}</td><th>Durum</th><td>{{ kyb.durum }}{% if kyb.kaynak_tarih %} ({{ kyb.kaynak_tarih }}){% endif %}</td></tr>
+  {% if kyb.son_ilan %}<tr><th>Son ilan tarihi</th><td colspan="3">{{ kyb.son_ilan }}</td></tr>{% endif %}
+</table>
+{% endif %}
+{% endif %}
 {% if kayit.party.party_type == 'TUZEL' or sicil %}
 <h2>Ticaret sicili</h2>
 {% if sicil %}

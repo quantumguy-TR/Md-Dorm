@@ -5,6 +5,7 @@
 <p class="muted">Kurallar yalnız öneri üretir. Geçerli seviye Satınalma, Finans ya da Hukuk'un gerekçeli kararıdır; karar yoksa "Değerlendirilmedi" görünür.</p>
 <p>Kurala bakılan kayıt: {{ ozet.kurala_bakilan }} · karar verilen kayıt: {{ ozet.karar_verilen }}
   {% for s, n in ozet.kural_onerisi.items() %} · öneri {{ ad[s] }}: {{ n }}{% endfor %}</p>
+<p><a href="/risk/kyb">fraud.com KYB Radar tarama sonuçlarının tamamı →</a></p>
 <h2>Karar bekleyenler (kural önerisi Yüksek ya da Orta)</h2>
 {% if satirlar %}
 <table>

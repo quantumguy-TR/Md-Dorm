@@ -543,6 +543,9 @@ def parti(party_id: str, request: Request):
         from mdorm import risk as _risk
 
         risk_durum = _risk.guncel(session, party_id, utcnow())
+        from mdorm import kyb as _kyb
+
+        kyb_bilgi = _kyb.kart_bilgisi(session, party_id) if tur == "TUZEL" else None
         from mdorm import kisi_kurum as _kk
         from mdorm.present import _gercek_tam
 
@@ -556,7 +559,8 @@ def parti(party_id: str, request: Request):
         ).first() is not None
     return templates.TemplateResponse(
         request, "parti.html", _ctx(request, kayit=view, sicil=sicil_kaydi, risk=risk_durum, risk_ad=_risk.SEVIYE_AD,
-                                    akis=akis, dogrulama=dogrulama, kurum_baglari=kurum_baglari, bireysel_musteri=bireysel)
+                                    akis=akis, dogrulama=dogrulama, kurum_baglari=kurum_baglari, bireysel_musteri=bireysel,
+                                    kyb=kyb_bilgi)
     )
 
 
@@ -1233,6 +1237,35 @@ def risk_liste(request: Request):
         s["title_raw"] = _risk_unvan(principal, s["party_type"], s["title_raw"])
     return templates.TemplateResponse(
         request, "risk_liste.html", _ctx(request, satirlar=satirlar, ozet=ozet, ad=_risk.SEVIYE_AD)
+    )
+
+
+@router.get("/risk/kyb", response_class=HTMLResponse)
+def risk_kyb(request: Request, bant: str = "", bayrak: str = "", durum: str = "", oneri: str = "", q: str = "", sayfa: int = 1):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    if not _risk_gorur(principal):
+        return templates.TemplateResponse(request, "hata.html", _ctx(request, mesaj="Bu ekran risk kararı verenler içindir."), status_code=403)
+    from mdorm import kyb as _kyb
+    from mdorm import risk as _risk
+
+    bant = bant if bant in _kyb.BANT_AD else ""
+    bayrak = bayrak if bayrak in _kyb.BAYRAK_AD or bayrak == "herhangi" else ""
+    durum = durum if durum in ("aktif", "aktif_disi", "bulunamadi") else ""
+    oneri = oneri if oneri in ("YUKSEK", "ORTA", "DUSUK") else ""
+    q = (q or "")[:80]
+    with _session(request) as session:
+        v = _kyb.ekran(session, principal, bant=bant, bayrak=bayrak, durum=durum, oneri=oneri, q=q, sayfa=sayfa)
+    for s in v["satirlar"]:
+        s["title_raw"] = _risk_unvan(principal, s["party_type"], s["title_raw"])
+    from urllib.parse import urlencode
+
+    suzgec = {k: x for k, x in {"bant": bant, "bayrak": bayrak, "durum": durum, "oneri": oneri, "q": q}.items() if x}
+    return templates.TemplateResponse(
+        request, "risk_kyb.html",
+        _ctx(request, v=v, suzgec=suzgec, sorgu=urlencode(suzgec), bant_ad=_kyb.BANT_AD, bant_sira=_kyb.BANT_SIRA,
+             bayrak_ad=_kyb.BAYRAK_AD, durum_ad=_kyb.DURUM_AD, ad=_risk.SEVIYE_AD),
     )
 
 

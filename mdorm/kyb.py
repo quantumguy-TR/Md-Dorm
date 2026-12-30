@@ -289,3 +289,104 @@ def tara(session: Session, principal: Principal, now: datetime, *, azami: int = 
                  object_ref="sicil:kyb", detail={k: str(v) for k, v in sonuc.items()})
     session.commit()
     return sonuc
+
+
+# --- Ekran (0.1.178): KYB sonuçları listesi ve kart bilgisi --------------------------------
+
+BANT_AD = {"kritik": "Kritik (60+)", "yuksek": "Yüksek (35–59)", "orta": "Orta (15–34)", "dusuk": "Düşük (1–14)",
+           "gostergesiz": "Göstergesiz (0)"}
+BANT_SIRA = ("kritik", "yuksek", "orta", "dusuk", "gostergesiz")
+BAYRAK_AD = {"konkordato": "Konkordato", "iflas": "İflas", "kayyim": "Kayyım", "haciz": "Haciz", "tasfiye": "Tasfiye",
+             "terkin": "Terkin", "mahkeme": "Mahkeme kararı"}
+DURUM_AD = {"AKTIF": "Aktif", "TASFIYEDE": "Tasfiyede", "KAPANMIS": "Kapanmış", "NAKIL_SILINME": "Başka sicile nakil",
+            "TUR_DEGISTIRDI": "Tür değiştirdi"}
+
+_SON_KYB = f"""
+    SELECT DISTINCT ON (s.party_id) s.party_id, s.id AS sicil_id, s.sorgu_zamani, s.mersis_no, s.unvan AS kyb_unvan,
+           s.durum, s.il, s.bulunamadi, s.ham
+    FROM party_sicil s WHERE s.kaynak = '{KAYNAK}'
+    ORDER BY s.party_id, s.sorgu_zamani DESC, s.id DESC
+"""
+
+
+def _satir(r: dict) -> dict:
+    sirket = (r.get("ham") or {}).get("sirket") or {}
+    rs = sirket.get("risk_score") or {}
+    return {
+        "party_id": r["party_id"], "code": r["code"], "party_type": r["party_type"], "title_raw": r["title_raw"],
+        "scope_sektor": r["scope_sektor"], "scope_firma": r["scope_firma"],
+        "sorgu_zamani": r["sorgu_zamani"], "mersis_no": r["mersis_no"], "kyb_unvan": r["kyb_unvan"], "durum": r["durum"],
+        "il": r["il"], "bulunamadi": r["bulunamadi"], "bant": str(rs.get("band") or ""), "skor": rs.get("score"),
+        "bayraklar": [b for b in (sirket.get("active_risk_flags") or []) if isinstance(b, str)],
+        "oneri": r.get("oneri"), "karar": r.get("karar"),
+    }
+
+
+def _tum(session: Session) -> list[dict]:
+    rows = session.execute(text(f"""
+        WITH k AS ({_SON_KYB})
+        SELECT k.*, p.code, p.party_type, p.title_raw, p.scope_sektor, p.scope_firma,
+               (SELECT r.seviye FROM party_risk r WHERE r.party_id = k.party_id AND r.tur = 'KURAL'
+                ORDER BY r.zaman DESC, r.id DESC LIMIT 1) AS oneri,
+               (SELECT r.seviye FROM party_risk r WHERE r.party_id = k.party_id AND r.tur = 'KARAR'
+                  AND (r.gecerlilik_bitis IS NULL OR r.gecerlilik_bitis > CURRENT_DATE)
+                ORDER BY r.zaman DESC, r.id DESC LIMIT 1) AS karar
+        FROM k JOIN party p ON p.id = k.party_id
+    """)).mappings().all()
+    return [_satir(dict(r)) for r in rows]
+
+
+def ekran(session: Session, principal: Principal, *, bant: str = "", bayrak: str = "", durum: str = "", oneri: str = "",
+          q: str = "", sayfa: int = 1, sayfa_boyu: int = 100) -> dict:
+    """Kapsama göre süzülmüş KYB sonuçları: özet sayılar + süzülmüş, sayfalı liste."""
+    from mdorm.scope import scope_matches
+
+    hepsi = [s for s in _tum(session) if scope_matches(principal, s["scope_sektor"], s["scope_firma"])]
+    ozet = {"toplam": len(hepsi), "eslesen": sum(not s["bulunamadi"] for s in hepsi),
+            "bulunamadi": sum(bool(s["bulunamadi"]) for s in hepsi),
+            "bayrakli": sum(bool(s["bayraklar"]) for s in hepsi),
+            "aktif_disi": sum((not s["bulunamadi"]) and not (s["durum"] or "").startswith("AKTIF") for s in hepsi),
+            "bant": {b: sum(s["bant"] == b for s in hepsi) for b in BANT_SIRA},
+            "bayrak": {b: sum(b in s["bayraklar"] for s in hepsi) for b in BAYRAK_AD},
+            "oneri": {o: sum(s["oneri"] == o for s in hepsi) for o in ("YUKSEK", "ORTA", "DUSUK")},
+            "karar_verilen": sum(s["karar"] is not None for s in hepsi),
+            "son_sorgu": max((s["sorgu_zamani"] for s in hepsi), default=None)}
+    sec = hepsi
+    if bant:
+        sec = [s for s in sec if s["bant"] == bant]
+    if bayrak == "herhangi":
+        sec = [s for s in sec if s["bayraklar"]]
+    elif bayrak:
+        sec = [s for s in sec if bayrak in s["bayraklar"]]
+    if durum == "bulunamadi":
+        sec = [s for s in sec if s["bulunamadi"]]
+    elif durum == "aktif_disi":
+        sec = [s for s in sec if not s["bulunamadi"] and not (s["durum"] or "").startswith("AKTIF")]
+    elif durum == "aktif":
+        sec = [s for s in sec if (s["durum"] or "").startswith("AKTIF")]
+    if oneri:
+        sec = [s for s in sec if s["oneri"] == oneri]
+    if q:
+        qq = q.strip().casefold()
+        sec = [s for s in sec if qq in (s["code"] or "").casefold() or qq in (s["title_raw"] or "").casefold()
+               or qq in (s["kyb_unvan"] or "").casefold() or qq in (s["mersis_no"] or "")]
+    agirlik = {"YUKSEK": 0, "ORTA": 1, "DUSUK": 2}
+    sec.sort(key=lambda s: (agirlik.get(s["oneri"] or "", 3), -(s["skor"] or 0), s["code"] or ""))
+    sayfa = max(1, int(sayfa))
+    bas = (sayfa - 1) * sayfa_boyu
+    return {"ozet": ozet, "satirlar": sec[bas:bas + sayfa_boyu], "bulunan": len(sec), "sayfa": sayfa,
+            "sayfa_sayisi": max(1, -(-len(sec) // sayfa_boyu))}
+
+
+def kart_bilgisi(session: Session, party_id: str) -> dict | None:
+    """İş ortağı sayfası için son KYB araması (risk skoru ve bandı dahil)."""
+    r = session.execute(text(f"SELECT * FROM ({_SON_KYB}) k WHERE k.party_id = :p"), {"p": party_id}).mappings().one_or_none()
+    if r is None:
+        return None
+    sirket = (r["ham"] or {}).get("sirket") or {}
+    rs = sirket.get("risk_score") or {}
+    return {"sorgu_zamani": r["sorgu_zamani"], "bulunamadi": r["bulunamadi"], "mersis_no": r["mersis_no"],
+            "durum": r["durum"], "bant": str(rs.get("band") or ""), "skor": rs.get("score"),
+            "bayraklar": [b for b in (sirket.get("active_risk_flags") or []) if isinstance(b, str)],
+            "son_ilan": str(sirket.get("last_announcement_date") or "")[:10],
+            "kaynak_tarih": str((sirket.get("status") or {}).get("date") or "")[:10]}
