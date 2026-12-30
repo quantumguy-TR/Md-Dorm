@@ -297,6 +297,13 @@ def test_sirket_turu_unvandan():
     assert sirket_turu("ALİ VE VELİ KOLLEKTİF ŞİRKETİ") == "KOLLEKTİF ŞİRKET"
     assert sirket_turu("AS TEKSTİL") == "" and sirket_turu("ÖRNEK VAKFI") == "" and sirket_turu("") == ""
     assert sirket_turu("KAS MAKİNA") == "" and sirket_turu("ÖRNEK LTD ŞTİ") == "LİMİTED ŞİRKET"
+    # Sunucudaki 86 tanınmayan unvandan çıkan desenler (30.12.2026)
+    assert sirket_turu("ÖRNEK LİMİTED  ŞİRKETİ") == "LİMİTED ŞİRKET"
+    assert sirket_turu("ÖRNEK ANONİM ŞTİ") == "ANONİM ŞİRKET" and sirket_turu("ÖRNEK ANONİM ŞİKETİ") == "ANONİM ŞİRKET"
+    assert sirket_turu("ÖRNEK BANKASI TÜRK ANONİM ORTAKLIĞI") == "ANONİM ŞİRKET"
+    assert sirket_turu("ÖRNEK ANONİM TÜRK SİGORTA ŞİRKETİ") == "ANONİM ŞİRKET"
+    assert sirket_turu("ÖRNEK DERNEĞİ İKTİSADİ İŞLETMESİ") == "İKTİSADİ İŞLETME"
+    assert sirket_turu("ÖRNEK BELEDİYESİ FEN İŞLERİ") == ""
 
 
 def test_sicil_turet(client, tmp_path):

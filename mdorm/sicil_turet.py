@@ -31,14 +31,16 @@ KURAL = "UNVAN-EKI-1 / KAPANIS-TARIHI-1"
 
 # (desen, şirket türü). Raporun founding.legal_form biçimiyle aynı yazım.
 _EKLER = (
-    (r"SERMAYES[İI] PAYLARA B[ÖO]L[ÜU]NM[ÜU][ŞS] KOMAND[İI]T [ŞS][İI]RKET[İI]?", "SERMAYESİ PAYLARA BÖLÜNMÜŞ KOMANDİT ŞİRKET"),
-    (r"KOMAND[İI]T [ŞS][İI]RKET[İI]?", "KOMANDİT ŞİRKET"),
-    (r"KOLLEKT[İI]F [ŞS][İI]RKET[İI]?", "KOLLEKTİF ŞİRKET"),
+    (r"SERMAYES[İI]\s+PAYLARA\s+B[ÖO]L[ÜU]NM[ÜU][ŞS]\s+KOMAND[İI]T\s+[ŞS][İI]R?KET[İI]?", "SERMAYESİ PAYLARA BÖLÜNMÜŞ KOMANDİT ŞİRKET"),
+    (r"KOMAND[İI]T\s+([ŞS][İI]R?KET[İI]?|[ŞS]T[İI])", "KOMANDİT ŞİRKET"),
+    (r"KOLLEKT[İI]F\s+([ŞS][İI]R?KET[İI]?|[ŞS]T[İI])", "KOLLEKTİF ŞİRKET"),
     (r"KOOPERAT[İI]F[İI]?", "KOOPERATİF"),
-    (r"ANON[İI]M [ŞS][İI]RKET[İI]?", "ANONİM ŞİRKET"),
+    # ANONİM ŞİRKETİ / ŞTİ / ŞİKETİ (yazım hatası) / ORTAKLIĞI / "ANONİM TÜRK SİGORTA ŞİRKETİ"
+    (r"ANON[İI]M(\s+[A-ZÇĞİÖŞÜ]+){0,3}?\s+([ŞS][İI]R?KET[İI]?|[ŞS]T[İI]|ORTAKLI[ĞG]I)", "ANONİM ŞİRKET"),
     (r"(?<![A-ZÇĞİÖŞÜ])(A\s*\.\s*[ŞS]\.?|AŞ)(?![A-ZÇĞİÖŞÜ])", "ANONİM ŞİRKET"),
-    (r"L[İI]M[İI]TED [ŞS][İI]RKET[İI]?", "LİMİTED ŞİRKET"),
+    (r"L[İI]M[İI]TED\s+([ŞS][İI]R?KET[İI]?|[ŞS]T[İI])", "LİMİTED ŞİRKET"),
     (r"(?<![A-ZÇĞİÖŞÜ])LTD\s*\.?\s*([ŞS]T[İI]\.?)?", "LİMİTED ŞİRKET"),
+    (r"[İI]KT[İI]SAD[İI]\s+[İI][ŞS]LETMES[İI]", "İKTİSADİ İŞLETME"),
 )
 
 

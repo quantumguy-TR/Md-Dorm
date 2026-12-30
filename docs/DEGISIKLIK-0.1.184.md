@@ -17,7 +17,8 @@
 - Raporda hiç bulunmayan alanlar boş kalır: ticaret sicil müdürlüğü, firma nevi ve alt grubu, adres kodu (UAVT).
 - Yeni komut `mdorm sicil turet [--kuru] [--party-id <id>]` (30.12.2026 kullanıcı: "kontör harcamadan alabileceğimiz tüm verileri alalım").
   API'ye istek atmaz. Son sicil satırı KYB olan kartlarda boş alanları eldeki veriden türetir: şirket türü unvanın tür ekinden
-  (LİMİTED ŞİRKETİ / LTD. ŞTİ., ANONİM ŞİRKETİ / A.Ş., KOOPERATİFİ, KOLLEKTİF, KOMANDİT; tanınmazsa boş), terkin tescil tarihi yalnız
+  (LİMİTED ŞİRKETİ / LTD. ŞTİ., ANONİM ŞİRKETİ / A.Ş. / ANONİM ORTAKLIĞI, KOOPERATİFİ, KOLLEKTİF, KOMANDİT, İKTİSADİ İŞLETMESİ;
+  belediye ve kamu kurumu gibi tanınmayanlar boş), terkin tescil tarihi yalnız
   durumu KAPANMIS olan şirkette aramanın durum tarihinden. party_sicil eklemeli olduğu için son satır kişi/şerh/şube satırlarıyla
   aynen kopyalanır (kart TURETIM, ham'da `turetim` notu: kaynak satır, kural, "sicil kaydı değildir"). Elle ya da TOBB'dan daha
   yeni satırı olan kart ve bulunamayan kart atlanır; ikinci çalıştırma yeni satır yazmaz. Önce `--kuru` ile sayı ve örnekler görülür.
