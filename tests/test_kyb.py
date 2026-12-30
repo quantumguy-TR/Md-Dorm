@@ -108,3 +108,38 @@ def test_tara_kapali_ve_anahtar_yok(client, tmp_path):
         assert kyb.tara(session, KOMUT, NOW, ayar=kyb.KybAyar(etkin=False), tasima=Sahte({}))["durum"] == "KAPALI"
         assert kyb.tara(session, KOMUT, NOW, ayar=kyb.KybAyar(etkin=True), tasima=Sahte({}))["durum"] == "ANAHTAR_YOK"
         assert session.execute(text("SELECT count(*) FROM party_sicil")).scalar() == 0
+
+
+def test_kyb_ekrani_ve_kart(client, tmp_path):
+    """0.1.178: /risk/kyb özet + süzgeç, iş ortağı sayfasında KYB bandı."""
+    from tests.test_kapsam_054 import _login, _user
+
+    v1, v2, v3 = sentetik_vkn(), sentetik_vkn(), sentetik_vkn()
+    with client.app.state.session_factory() as session:
+        p1 = _ortak(session, tmp_path, v1)
+        p2 = _ortak(session, tmp_path, v2)
+        p3 = _ortak(session, tmp_path, v3)
+        t = Sahte({v1: [_sirket(v1)], v2: [_sirket(v2, bayrak=["iflas"], band="kritik", mersis="0222222222200002")]})
+        kyb.tara(session, KOMUT, NOW, azami=10, ayar=_ayar(), tasima=t, uyu=lambda s: None)
+        risk.hesapla(session, KOMUT, NOW, party_ids=[p1, p2, p3])
+    _user(client, "kyb.satinalma", "risk_satinalma", "tum", "tum")
+    _login(client, "kyb.satinalma")
+    r = client.get("/risk/kyb")
+    assert r.status_code == 200
+    assert f"/partiler/{p1}" in r.text and f"/partiler/{p2}" in r.text and f"/partiler/{p3}" in r.text
+    assert "Kritik (60+): 1" in r.text and "İflas: 1" in r.text
+    kritik = client.get("/risk/kyb?bant=kritik").text
+    assert f"/partiler/{p2}" in kritik and f"/partiler/{p1}" not in kritik
+    yok = client.get("/risk/kyb?durum=bulunamadi").text
+    assert f"/partiler/{p3}" in yok and f"/partiler/{p2}" not in yok
+    ara = client.get("/risk/kyb?q=0222222222200002").text
+    assert f"/partiler/{p2}" in ara and f"/partiler/{p1}" not in ara
+    assert client.get("/risk/kyb?bant=<x>&sayfa=1").status_code == 200
+    assert "/risk/kyb" in client.get("/risk").text
+    with client.app.state.session_factory() as session:
+        assert kyb.kart_bilgisi(session, p3)["bulunamadi"] is True
+    _user(client, "kyb.okur", "yazar", "tum", "tum")
+    _login(client, "kyb.okur")
+    kart = client.get(f"/partiler/{p2}")
+    assert kart.status_code == 200
+    assert "KYB Radar (fraud.com)" in kart.text and "Kritik (60+) (3)" in kart.text and "iflas" in kart.text

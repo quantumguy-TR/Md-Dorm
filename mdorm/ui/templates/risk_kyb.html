@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}KYB Radar sonuçları{% endblock %}
+{% block body %}
+<h1>KYB Radar (fraud.com) tarama sonuçları</h1>
+<p class="muted">Her satır bir iş ortağı kartına bağlı son KYB Radar aramasıdır (ticaret sicili kaydı, kaynak KYB_RADAR_ARAMA). Bilgiler Türkiye Ticaret Sicili Gazetesi ilanlarından derlenir. Kural önerisi yalnız öneridir; geçerli risk seviyesi Satınalma, Finans ya da Hukuk'un kararıdır. <a href="/risk">Risk ekranına dön</a></p>
+{% set o = v.ozet %}
+<table>
+  <tr><th>Sorgulanan kart</th><td>{{ '{:,}'.format(o.toplam).replace(',', '.') }}</td><th>Eşleşen</th><td>{{ '{:,}'.format(o.eslesen).replace(',', '.') }}</td>
+      <th>Sicilde bulunamadı</th><td><a href="/risk/kyb?durum=bulunamadi">{{ '{:,}'.format(o.bulunamadi).replace(',', '.') }}</a></td></tr>
+  <tr><th>Risk bayraklı</th><td><a href="/risk/kyb?bayrak=herhangi">{{ o.bayrakli }}</a></td><th>Aktif dışı</th><td><a href="/risk/kyb?durum=aktif_disi">{{ o.aktif_disi }}</a></td>
+      <th>Son sorgu</th><td>{{ o.son_sorgu.strftime('%d.%m.%Y %H:%M') if o.son_sorgu else '-' }}</td></tr>
+</table>
+<h2>fraud.com risk bandı</h2>
+<p>{% for b in bant_sira %}<a class="chip{% if suzgec.bant == b %} warn{% endif %}" href="/risk/kyb?bant={{ b }}">{{ bant_ad[b] }}: {{ o.bant[b] }}</a> {% endfor %}</p>
+<h2>Süren risk bayrakları</h2>
+<p>{% for b, n in o.bayrak.items() %}<a class="chip{% if suzgec.bayrak == b %} warn{% endif %}" href="/risk/kyb?bayrak={{ b }}">{{ bayrak_ad[b] }}: {{ n }}</a> {% endfor %}</p>
+<h2>MD-DORM kural önerisi</h2>
+<p>{% for s, n in o.oneri.items() %}<a class="chip{% if suzgec.oneri == s %} warn{% endif %}" href="/risk/kyb?oneri={{ s }}">{{ ad[s] }}: {{ '{:,}'.format(n).replace(',', '.') }}</a> {% endfor %} · karar verilen: {{ o.karar_verilen }}</p>
+
+<form method="get" action="/risk/kyb" class="filtre">
+  <label>Ara <input name="q" value="{{ suzgec.q or '' }}" placeholder="kod, unvan ya da MERSİS no"></label>
+  <label>Bant <select name="bant"><option value="">Tümü</option>{% for b in bant_sira %}<option value="{{ b }}" {% if suzgec.bant == b %}selected{% endif %}>{{ bant_ad[b] }}</option>{% endfor %}</select></label>
+  <label>Bayrak <select name="bayrak"><option value="">Tümü</option><option value="herhangi" {% if suzgec.bayrak == 'herhangi' %}selected{% endif %}>Herhangi bir bayrak</option>{% for b, a in bayrak_ad.items() %}<option value="{{ b }}" {% if suzgec.bayrak == b %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></label>
+  <label>Durum <select name="durum"><option value="">Tümü</option><option value="aktif" {% if suzgec.durum == 'aktif' %}selected{% endif %}>Aktif</option><option value="aktif_disi" {% if suzgec.durum == 'aktif_disi' %}selected{% endif %}>Aktif dışı</option><option value="bulunamadi" {% if suzgec.durum == 'bulunamadi' %}selected{% endif %}>Bulunamadı</option></select></label>
+  <label>Öneri <select name="oneri"><option value="">Tümü</option>{% for s in ('YUKSEK', 'ORTA', 'DUSUK') %}<option value="{{ s }}" {% if suzgec.oneri == s %}selected{% endif %}>{{ ad[s] }}</option>{% endfor %}</select></label>
+  <button type="submit">Süz</button> <a href="/risk/kyb">Temizle</a>
+</form>
+
+<p>Bulunan: {{ v.bulunan }} kayıt · sayfa {{ v.sayfa }} / {{ v.sayfa_sayisi }}</p>
+{% if v.satirlar %}
+<table>
+  <thead><tr><th>Kod</th><th>Unvan (iş ortağı kartı)</th><th>MERSİS no</th><th>Sicil durumu</th><th>İl</th><th>KYB bandı (puan)</th><th>Bayraklar</th><th>Kural önerisi</th><th>Karar</th><th>Sorgu</th></tr></thead>
+  <tbody>
+  {% for s in v.satirlar %}
+  <tr>
+    <td><a href="/partiler/{{ s.party_id }}">{{ s.code }}</a></td>
+    <td>{{ s.title_raw }}</td>
+    <td>{{ s.mersis_no or '-' }}</td>
+    <td>{% if s.bulunamadi %}<span class="chip warn">Bulunamadı</span>{% else %}{{ s.durum }}{% endif %}</td>
+    <td>{{ s.il or '-' }}</td>
+    <td>{% if s.bant %}{{ bant_ad.get(s.bant, s.bant) }}{% if s.skor is not none %} ({{ s.skor }}){% endif %}{% else %}-{% endif %}</td>
+    <td>{% for b in s.bayraklar %}<span class="chip warn">{{ bayrak_ad.get(b, b) }}</span> {% endfor %}</td>
+    <td><a href="/risk/{{ s.party_id }}">{{ ad.get(s.oneri, '-') if s.oneri else '-' }}</a></td>
+    <td>{{ ad.get(s.karar, s.karar) if s.karar else 'Değerlendirilmedi' }}</td>
+    <td>{{ s.sorgu_zamani.strftime('%d.%m.%Y') }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p>{% if v.sayfa > 1 %}<a href="/risk/kyb?{{ sorgu }}{% if sorgu %}&amp;{% endif %}sayfa={{ v.sayfa - 1 }}">← önceki</a>{% endif %}
+   {% if v.sayfa < v.sayfa_sayisi %} <a href="/risk/kyb?{{ sorgu }}{% if sorgu %}&amp;{% endif %}sayfa={{ v.sayfa + 1 }}">sonraki →</a>{% endif %}</p>
+{% else %}
+<p class="muted">Bu süzgeçte kayıt yok. Tarama yapılmadıysa BT "mdorm sicil kyb-tara" komutunu çalıştırır.</p>
+{% endif %}
+{% endblock %}
