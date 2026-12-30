@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}KYB unvan adayları{% endblock %}
+{% block body %}
+<h1>KYB unvan adayları: vergi numarasıyla bulunamayan şirketler</h1>
+<p class="muted">Bu kartlar fraud.com KYB Radar'da vergi numarasıyla bulunamadı. Ücretsiz aramada unvanla bulunan en iyi aday, MERSİS numarasıyla yeniden aranarak doğrulandı. Sık rastlanan neden şahıs işletmesidir: sicilde işletme sahibinin T.C. kimlik numarasıyla kayıtlıdır. Adayın risk bayrağı ve bandı onaylanana kadar kartın siciline ve risk kurallarına yansımaz. Onay, adayın bu şirket olduğunu teyit ettiğiniz anlamına gelir; onaylanınca kartın sicil satırı adayın arama sonucuyla yazılır.</p>
+{% if hata %}<p class="chip warn">{{ hata }}</p>{% endif %}
+{% if sonuc %}<p class="chip">{{ sonuc }}</p>{% endif %}
+<p>{% for d, a in durum_ad.items() %}<a class="chip{% if suzgec.durum == d %} warn{% endif %}" href="/kyb-aday?durum={{ d }}">{{ a }}: {{ v.ozet[d] }}</a> {% endfor %}</p>
+<form method="get" action="/kyb-aday" class="filtre">
+  <label>Durum <select name="durum"><option value="">Tümü</option>{% for d, a in durum_ad.items() %}<option value="{{ d }}" {% if suzgec.durum == d %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></label>
+  <label>Ara <input name="q" value="{{ suzgec.q or '' }}" placeholder="kod, unvan ya da MERSİS no"></label>
+  <button type="submit">Süz</button>
+</form>
+<p>Bulunan: {{ v.bulunan }} kart · sayfa {{ v.sayfa }} / {{ v.sayfa_sayisi }}</p>
+{% if v.satirlar %}
+<form method="post" action="/kyb-aday/karar">
+  <input type="hidden" name="csrf" value="{{ principal.csrf }}">
+  <input type="hidden" name="q" value="{{ suzgec.q }}">
+  <table>
+    <thead><tr><th></th><th>Kod</th><th>MD-DORM unvanı</th><th>MD-DORM vergi no</th><th>Aday unvanı</th><th>Benzerlik</th><th>MERSİS no</th><th>Aday vergi kimliği</th><th>İl</th><th>Sicil durumu</th><th>Risk bandı / bayrak</th><th>Durum</th></tr></thead>
+    <tbody>
+    {% for r in v.satirlar %}
+    <tr>
+      <td>{% if r.durum == 'ADAY' %}<input type="checkbox" name="party_id" value="{{ r.party_id }}">{% endif %}</td>
+      <td><a href="/partiler/{{ r.party_id }}">{{ r.code }}</a></td>
+      <td>{{ r.title_raw }}</td>
+      <td>{{ r.vkn or '-' }}</td>
+      <td>{{ r.aday_unvan }}</td>
+      <td>{% if r.benzerlik is not none %}%{{ '%.0f' % r.benzerlik }}{% else %}-{% endif %}</td>
+      <td>{{ r.mersis_no }}</td>
+      <td>{{ r.aday_vergi_no or '-' }}{% if r.isaretler.get('sahis_isletmesi') %} <span class="chip">şahıs işletmesi</span>{% endif %}</td>
+      <td>{{ r.il or '-' }}</td>
+      <td>{{ r.aday_durum or '-' }}</td>
+      <td>{{ r.bant or '-' }}{% for b in r.bayraklar %} <span class="chip warn">{{ b }}</span>{% endfor %}</td>
+      <td>{{ durum_ad[r.durum] }}{% if r.durum != 'ADAY' %} · {{ r.pozisyon }} · {{ r.neden }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if suzgec.durum == 'ADAY' %}
+  <p><label>Gerekçe <input name="neden" required minlength="3" size="60" placeholder="ör. unvan ve adres aynı şirket, sahibin kimliğiyle teyit edildi"></label></p>
+  <p>
+    <button type="submit" name="islem" value="onayla">Seçilenleri onayla</button>
+    <button type="submit" name="islem" value="reddet" class="ghost">Seçilenleri reddet</button>
+  </p>
+  {% endif %}
+</form>
+<p>{% if v.sayfa > 1 %}<a href="/kyb-aday?{{ sorgu }}&amp;sayfa={{ v.sayfa - 1 }}">← önceki</a>{% endif %}
+   {% if v.sayfa < v.sayfa_sayisi %} <a href="/kyb-aday?{{ sorgu }}&amp;sayfa={{ v.sayfa + 1 }}">sonraki →</a>{% endif %}</p>
+{% else %}
+<p class="muted">Bu süzgeçte aday yok. Adaylar BT'nin "mdorm sicil kyb-aday-yukle" komutuyla yüklenir.</p>
+{% endif %}
+{% endblock %}

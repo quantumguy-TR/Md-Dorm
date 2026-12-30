@@ -157,6 +157,9 @@ def main(argv: list[str] | None = None) -> int:
     si_tr = sicil_sub.add_parser("turet", help="Kontörsüz: unvandan şirket türü, kapanmış şirkette terkin tarihi (yeni TURETIM satırı); istek atmaz")
     si_tr.add_argument("--kuru", action="store_true", help="Yazmadan kaç kartın dolacağını gösterir")
     si_tr.add_argument("--party-id", action="append", default=None)
+    si_ad = sicil_sub.add_parser("kyb-aday-yukle", help="Unvanla bulunup MERSİS ile doğrulanan KYB adaylarını (JSONL) ADAY olarak yazar; onay ekrandan; istek atmaz")
+    si_ad.add_argument("--dosya", required=True)
+    si_ad.add_argument("--kuru", action="store_true")
     sicil_sub.add_parser("ozet")
     sicil_sub.add_parser("ayar")
     sicil_sub.add_parser("bakiye")
@@ -475,6 +478,18 @@ def _sicil(args) -> int:
                 ids = [r[0] for r in session.execute(
                     text("SELECT DISTINCT party_id FROM party_sicil WHERE kaynak = :k"), {"k": kyb.KAYNAK})]
                 sonuc["risk"] = risk.hesapla(session, actor, datetime.now(timezone.utc), party_ids=ids) if ids else {}
+        elif args.islem == "kyb-aday-yukle":
+            from pathlib import Path
+
+            from mdorm import kyb_aday
+            from mdorm.errors import MdormError as _ME
+
+            try:
+                sonuc = kyb_aday.yukle(session, actor, datetime.now(timezone.utc), dosya=Path(args.dosya), kuru=args.kuru)
+            except _ME as exc:
+                session.rollback()
+                print(json.dumps({"durum": "HATA", "neden": exc.mesaj}, ensure_ascii=False))
+                return 2
         elif args.islem == "turet":
             from mdorm import sicil_turet
 

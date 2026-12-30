@@ -165,6 +165,8 @@ WRITE_ALLOWLIST = {
     ("POST", "/api/v1/taraf/altin-aday"): "CLM altın adayını kuyruğa alır. Altın kayıt bu uçta açılmaz. Onay ayrı uçtadır.",
     ("POST", "/api/v1/taraf/altin-aday/{aday_id}/oneri"): "Veri sorumlusu bağlama, yeni kayıt veya red önerir. Öneren kendi adayını onaylamaz.",
     ("POST", "/api/v1/taraf/altin-aday/{aday_id}/onay"): "İkinci kişi öneriyi onaylar. Karar satırı yalnız eklenir. Öneren onaylayamaz.",
+    ("POST", "/altin-isaret/karar"): "Kural (yerel komut) ADAY önerir, tüm kapsamlı Ana Veri Birimi gerekçeyle onaylar ya da reddeder. Satırlar yalnız eklenir.",
+    ("POST", "/kyb-aday/karar"): "Yerel komut ADAY yükler, tüm kapsamlı Ana Veri Birimi gerekçeyle onaylar; öneren onaylayamaz. Satırlar yalnız eklenir.",
     ("POST", "/api/v1/taraf/grup-sirket"): "Grup şirket listesine VKN özeti önerilir. Düz numara saklanmaz. Yayın ayrı onay ucundadır.",
     ("POST", "/api/v1/taraf/grup-sirket/{kayit_id}/onay"): "Grup şirket kaydını önerenden ayrı Veri Yönetimi onaylar. Kart bu uçta açılmaz.",
     ("POST", "/api/v1/taraf/aday"): "Veri Yönetimi aday taraf açar. Aktiflik bu uçta yoktur. ERP kapısı ayrıdır.",

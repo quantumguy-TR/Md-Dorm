@@ -549,6 +549,9 @@ def parti(party_id: str, request: Request):
         from mdorm import altin_isaret as _ai
 
         altin_isaret = _ai.kart_durumu(session, party_id)
+        from mdorm import kyb_aday as _ka
+
+        kyb_aday = _ka.kart_durumu(session, party_id)
         from mdorm import kisi_kurum as _kk
         from mdorm.present import _gercek_tam
 
@@ -563,7 +566,8 @@ def parti(party_id: str, request: Request):
     return templates.TemplateResponse(
         request, "parti.html", _ctx(request, kayit=view, sicil=sicil_kaydi, risk=risk_durum, risk_ad=_risk.SEVIYE_AD,
                                     akis=akis, dogrulama=dogrulama, kurum_baglari=kurum_baglari, bireysel_musteri=bireysel,
-                                    kyb=kyb_bilgi, altin_isaret=altin_isaret)
+                                    kyb=kyb_bilgi, altin_isaret=altin_isaret,
+                                    kyb_aday=kyb_aday)
     )
 
 
@@ -1389,6 +1393,54 @@ async def altin_isaret_karar(request: Request):
         return RedirectResponse("/altin-isaret?" + urlencode({**geri, "hata": exc.mesaj}), status_code=303)
     ozet = f"onaylanan {r['onaylanan']}, reddedilen {r['reddedilen']}, kontrolü geçmeyen {r['kontrol_gecmedi']}, aday olmayan {r['aday_degil']}"
     return RedirectResponse("/altin-isaret?" + urlencode({**geri, "sonuc": ozet}), status_code=303)
+
+
+@router.get("/kyb-aday", response_class=HTMLResponse)
+def kyb_aday_sayfa(request: Request, durum: str = "ADAY", q: str = "", sayfa: int = 1, hata: str = "", sonuc: str = ""):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    from mdorm import kyb_aday as _ka
+
+    if not _ka.onaylar(principal):
+        return templates.TemplateResponse(request, "hata.html", _ctx(request, kod="YETKI", mesaj="KYB unvan adaylarını tüm kapsamlı Ana Veri Birimi görür ve onaylar."), status_code=403)
+    durum = durum if durum in _ka.DURUM_AD or durum == "" else "ADAY"
+    q = (q or "")[:80]
+    with _session(request) as session:
+        v = _ka.ekran(session, durum=durum, q=q, sayfa=sayfa)
+    from urllib.parse import urlencode
+
+    suzgec = {"durum": durum, "q": q}
+    return templates.TemplateResponse(
+        request, "kyb_aday.html",
+        _ctx(request, v=v, suzgec=suzgec, sorgu=urlencode({k: x for k, x in suzgec.items() if x}), durum_ad=_ka.DURUM_AD,
+             hata=hata, sonuc=sonuc),
+    )
+
+
+@router.post("/kyb-aday/karar")
+async def kyb_aday_karar(request: Request):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    form = await request.form()
+    _form_csrf(principal, str(form.get("csrf") or ""))
+    from urllib.parse import urlencode
+
+    from mdorm import kyb_aday as _ka
+    from mdorm.party import utcnow as _now
+
+    islem = str(form.get("islem") or "")
+    q = str(form.get("q") or "")[:80]
+    geri = {"durum": "ADAY", "q": q}
+    try:
+        with _session(request) as session:
+            ids = [str(x) for x in form.getlist("party_id")]
+            r = _ka.karar(session, principal, _now(), ids, onay=islem == "onayla", neden=str(form.get("neden") or ""))
+    except MdormError as exc:
+        return RedirectResponse("/kyb-aday?" + urlencode({**geri, "hata": exc.mesaj}), status_code=303)
+    ozet = f"onaylanan {r['onaylanan']}, reddedilen {r['reddedilen']}, kontrolü geçmeyen {r['kontrol_gecmedi']}, aday olmayan {r['aday_degil']}"
+    return RedirectResponse("/kyb-aday?" + urlencode({**geri, "sonuc": ozet}), status_code=303)
 
 
 @router.get("/grup-sirket", response_class=HTMLResponse)
