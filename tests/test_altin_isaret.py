@@ -113,3 +113,31 @@ def test_ekran_ve_toplu_onay(client, tmp_path):
     bos = client.post("/altin-isaret/karar", data={"csrf": oturum["csrf"], "islem": "onayla", "neden": "x y z"},
                       follow_redirects=False)
     assert bos.status_code == 303 and "hata=" in bos.headers["location"]
+
+
+def test_unvan_benzerlik_yuzdesi(client, tmp_path):
+    from tests.test_kapsam_054 import _login, _user
+
+    with client.app.state.session_factory() as session:
+        v, p = _hazirla(session, tmp_path)
+        altin_isaret.oner(session, KOMUT, NOW)
+        e = altin_isaret.ekran(session, durum="ADAY", sinif="UNVAN_FARKI")
+        satir = [r for r in e["satirlar"] if r["party_id"] == p["unvan"]][0]
+        assert 0 < satir["benzerlik"] < 100
+        kova = next(k for k, (a, u) in altin_isaret.BENZERLIK_ARALIK.items() if a <= satir["benzerlik"] < u)
+        assert e["benzerlik_dagilim"][kova] == 1 and sum(e["benzerlik_dagilim"].values()) == 1
+        assert altin_isaret.ekran(session, durum="ADAY", sinif="UNVAN_FARKI", benzerlik=kova)["bulunan"] == 1
+        baska = next(k for k in altin_isaret.BENZERLIK_ARALIK if k != kova)
+        assert altin_isaret.ekran(session, durum="ADAY", sinif="UNVAN_FARKI", benzerlik=baska)["bulunan"] == 0
+        tam = [r for r in altin_isaret.ekran(session, sinif="TAM")["satirlar"] if r["party_id"] == p["tam"]][0]
+        assert tam["benzerlik"] == 100.0
+    _user(client, "ai.benz", "onaylayici", "tum", "tum")
+    oturum = _login(client, "ai.benz")
+    r = client.get(f"/altin-isaret?durum=ADAY&sinif=UNVAN_FARKI&benzerlik={kova}")
+    assert r.status_code == 200 and "Benzerlik" in r.text and f"%{satir['benzerlik']:.0f}" in r.text
+    k = client.post("/altin-isaret/karar", data={"csrf": oturum["csrf"], "islem": "onayla", "sinif": "UNVAN_FARKI",
+                                                "benzerlik": baska, "kapsam": "suzulen", "neden": "yüksek benzerlik"},
+                    follow_redirects=False)
+    assert "hata=" in k.headers["location"]  # o kovada kart yok: seçim boş
+    with client.app.state.session_factory() as session:
+        assert altin_isaret.kart_durumu(session, p["unvan"])["durum"] == "ADAY"

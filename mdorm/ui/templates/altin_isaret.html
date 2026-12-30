@@ -14,9 +14,14 @@
   </tbody>
 </table>
 
+<h2>Unvanı farklı adaylarda benzerlik</h2>
+<p class="muted">Benzerlik, iki unvan aynı kurallarla sadeleştirildikten sonra (büyük harf, A.Ş./LTD. ŞTİ. gibi eklerin birleştirilmesi, noktalama) harf üçlülerine göre ölçülür; MD-DORM'un mükerrer eşleme eşikleriyle aynı yöntemdir. Yüksek benzerlik büyük olasılıkla yazım farkıdır; düşük benzerlikte iki unvanı mutlaka okuyun.</p>
+<p>{% for k, a in benzerlik_ad.items() %}<a class="chip{% if suzgec.benzerlik == k %} warn{% endif %}" href="/altin-isaret?durum=ADAY&amp;sinif=UNVAN_FARKI&amp;benzerlik={{ k }}">{{ a }}: {{ v.benzerlik_dagilim[k] }}</a> {% endfor %}</p>
+
 <form method="get" action="/altin-isaret" class="filtre">
   <label>Durum <select name="durum"><option value="">Tümü</option>{% for d, a in durum_ad.items() %}<option value="{{ d }}" {% if suzgec.durum == d %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></label>
   <label>Sınıf <select name="sinif"><option value="">Tümü</option>{% for s, a in sinif_ad.items() %}<option value="{{ s }}" {% if suzgec.sinif == s %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></label>
+  <label>Benzerlik <select name="benzerlik"><option value="">Tümü</option>{% for k, a in benzerlik_ad.items() %}<option value="{{ k }}" {% if suzgec.benzerlik == k %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></label>
   <label>Ara <input name="q" value="{{ suzgec.q or '' }}" placeholder="kod, unvan ya da MERSİS no"></label>
   <button type="submit">Süz</button>
 </form>
@@ -27,8 +32,9 @@
   <input type="hidden" name="csrf" value="{{ principal.csrf }}">
   <input type="hidden" name="sinif" value="{{ suzgec.sinif }}">
   <input type="hidden" name="q" value="{{ suzgec.q }}">
+  <input type="hidden" name="benzerlik" value="{{ suzgec.benzerlik }}">
   <table>
-    <thead><tr><th></th><th>Kod</th><th>MD-DORM unvanı</th><th>fraud.com unvanı</th><th>MERSİS no</th><th>Sınıf</th><th>Durum</th><th>Son işlem</th></tr></thead>
+    <thead><tr><th></th><th>Kod</th><th>MD-DORM unvanı</th><th>fraud.com unvanı</th><th>Benzerlik</th><th>MERSİS no</th><th>Sınıf</th><th>Durum</th><th>Son işlem</th></tr></thead>
     <tbody>
     {% for r in v.satirlar %}
     <tr>
@@ -36,6 +42,7 @@
       <td><a href="/partiler/{{ r.party_id }}">{{ r.code }}</a></td>
       <td>{{ r.title_raw }}</td>
       <td>{{ r.kyb_unvan or '-' }}</td>
+      <td>{% if r.benzerlik is not none %}%{{ '%.0f' % r.benzerlik }}{% else %}-{% endif %}</td>
       <td>{{ r.mersis_no or '-' }}</td>
       <td>{{ sinif_ad[r.sinif] }}</td>
       <td>{{ durum_ad[r.durum] }}</td>
