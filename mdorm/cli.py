@@ -143,6 +143,12 @@ def main(argv: list[str] | None = None) -> int:
     si_sorgu.add_argument("--yenile-gun", type=int, default=None)
     si_sorgu.add_argument("--bekle", type=float, default=None)
     si_sorgu.add_argument("--kaynak", default=None, choices=["TOBB", "APIVOM"])
+    si_kyb = sicil_sub.add_parser("kyb-tara", help="fraud.com KYB Radar ücretsiz araması; sicil önerisi yazar, kontör harcamaz")
+    si_kyb.add_argument("--azami", type=int, default=100)
+    si_kyb.add_argument("--party-id", action="append", default=[])
+    si_kyb.add_argument("--yenile-gun", type=int, default=None)
+    si_kyb.add_argument("--kuru", action="store_true", help="Yalnız aday sayısını verir; istek atmaz, yazmaz")
+    si_kyb.add_argument("--risk", action="store_true", help="Bitince taranan kartlarda risk kurallarını çalıştırır (öneri)")
     sicil_sub.add_parser("ozet")
     sicil_sub.add_parser("ayar")
     sicil_sub.add_parser("bakiye")
@@ -440,6 +446,22 @@ def _sicil(args) -> int:
             sonuc = sicil.toplu_sorgu(session, actor, datetime.now(timezone.utc), kart=args.kart, azami=args.azami,
                                       party_ids=args.party_id or None, yenile_gun=args.yenile_gun, bekle=args.bekle,
                                       kaynak=args.kaynak)
+        elif args.islem == "kyb-tara":
+            import sys
+
+            from mdorm import kyb
+
+            simdi = datetime.now(timezone.utc)
+            sonuc = kyb.tara(session, actor, simdi, azami=args.azami, party_ids=args.party_id or None,
+                             yenile_gun=args.yenile_gun, kuru=args.kuru,
+                             ilerleme=lambda d: print(json.dumps(d, ensure_ascii=False), file=sys.stderr, flush=True))
+            if args.risk and not args.kuru:
+                from mdorm import risk
+
+                ids = [r[0] for r in session.execute(
+                    text("SELECT DISTINCT party_id FROM party_sicil WHERE kaynak = :k AND sorgu_zamani >= :t"),
+                    {"k": kyb.KAYNAK, "t": simdi})]
+                sonuc["risk"] = risk.hesapla(session, actor, datetime.now(timezone.utc), party_ids=ids) if ids else {}
         elif args.islem == "ayar":
             from mdorm import tobb
 
