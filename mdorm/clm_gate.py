@@ -172,9 +172,11 @@ class ClmDogrulayiciGate:
 
 
 class NexusOkuyucuGate:
-    """Nexus kalite özeti okuyucusu. Tek uç, yalnız GET. Belirteç ayrı dosyadadır, değeri yazdırılmaz."""
+    """Nexus kalite özeti okuyucusu. İki uç (kalite özeti, KYB özeti), yalnız GET. Belirteç ayrı dosyadadır, değeri yazdırılmaz."""
 
     YOL = "/api/v1/kalite-ozeti"
+    # 0.1.182: aynı okuyucu iş ortağı huni ve KYB risk özetini de okur (firma adı içerir).
+    YOLLAR = ("/api/v1/kalite-ozeti", "/api/v1/kyb-ozeti")
     ROL = "NEXUS_KALITE_OKUYUCU"
 
     def __init__(self, settings: Settings, acl_reader=None):
@@ -215,7 +217,7 @@ class NexusOkuyucuGate:
 
 def nexus_okuyucu_yolu(method: str, path: str) -> bool:
     text = path.split("?", 1)[0].rstrip("/")
-    return method in {"GET", "HEAD"} and text == NexusOkuyucuGate.YOL
+    return method in {"GET", "HEAD"} and text in NexusOkuyucuGate.YOLLAR
 
 
 def dogrulama_yolu(method: str, path: str) -> bool:

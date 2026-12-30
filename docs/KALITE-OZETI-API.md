@@ -51,3 +51,32 @@ Sonuç sunucuda 60 saniye bellekte tutulur. Nexus birkaç dakikada bir sorup ken
 ## Sorun türü ve boyut eşlemesi
 
 `mdorm/kalite_ozeti.py` içindeki `SORUN_BOYUTU`. Yükleme modülüne yeni sorun kodu eklenirse boyutu da buraya yazılır (`tests/test_kalite_ozeti.py` bunu sınar).
+
+## KYB özeti (0.1.182): `GET /api/v1/kyb-ozeti`
+
+Aynı Nexus okuyucu belirteci ve hız sınırıyla okunur. Kalite özetinden farklı olarak **firma adı ve Logo kart kodu içerir**; Nexus ekranında kimin göreceği Nexus izniyle belirlenir.
+
+```json
+{
+  "surum": 1, "olcum_zamani": "...Z", "mdorm_surum": "0.1.182.dev0", "son_kyb_sorgusu": "...Z",
+  "tanimlar": {"musteri_onek": ["120"], "calisan_onek": ["195", "196", "335"], "riskli_bant": ["kritik", "yuksek"], "riskli": "..."},
+  "huni": {"is_ortagi": 0, "gercek": 0, "tuzel": 0, "calisan": 0, "calisan_musteri": 0, "gercek_musteri": 0, "gercek_diger": 0,
+           "logo_bagli": 0, "musteri": 0, "tuzel_musteri": 0, "tuzel_vkn": 0, "tuzel_vkn_yok": 0, "taranan": 0, "taranan_musteri": 0,
+           "bulunan": 0, "bulunamadi": 0, "tuzel_taranmadi": 0, "riskli": 0, "riskli_musteri": 0, "riskli_agir_bayrak": 0},
+  "kart": {"toplam": 0, "gercek": 0, "tuzel": 0, "tur_bilinmiyor": 0, "bagli": 0, "musteri": 0, "musteri_bagli": 0, "calisan": 0, "riskli": 0},
+  "venn": {"kumeler": {"A": "Müşteri", "B": "Tüzel kişi", "C": "fraud.com'da taranan", "D": "Riskli"},
+           "bolgeler": {"A_B_C": 0, "A_B": 0, "A": 0, "B_C": 0, "B": 0, "A_C": 0, "C": 0, "hicbiri": 0},
+           "riskli_musteri": 0, "riskli_musteri_degil": 0},
+  "bant": {"kritik": 0, "yuksek": 0, "orta": 0, "dusuk": 0, "gostergesiz": 0, "yok": 0},
+  "bayrak": {"konkordato": 0, "iflas": 0, "kayyim": 0, "haciz": 0, "tasfiye": 0, "terkin": 0, "mahkeme": 0},
+  "riskli_bant": {}, "riskli_oneri": {}, "riskli_firma_kumesi": {"701+707": 0},
+  "riskli_liste": [{"party_id": "...", "kod": "...", "unvan": "...", "grup_ici": false, "musteri": true, "bant": "yuksek",
+                    "skor": "40", "bayraklar": ["iflas"], "kyb_durum": "AKTIF", "oneri": "YUKSEK",
+                    "kartlar": [{"firma_no": "702", "kart_kodu": "120.16.03"}]}],
+  "notlar": ["..."]
+}
+```
+
+- Bölge adları: `A_B_C` = müşteri ∩ tüzel ∩ taranan; `A_B` = müşteri ∩ tüzel, taranmamış; `A` = yalnız müşteri (gerçek kişi müşteri); `hicbiri` = müşteri olmayan, taranmamış gerçek kişi. Bölgelerin toplamı `huni.is_ortagi`.
+- Kart sayıları (firma + kart kodu) tekildir; `bagli` = asıl kayda geçmiş iş ortağına bağlı kart.
+- Bakiye bu uçta yoktur; Nexus Logo'dan okur.
