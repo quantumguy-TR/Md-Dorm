@@ -18,6 +18,7 @@ GET_ALLOW = {
     ("GET", "/urun-teknik"): "Ürün teknik bilgisi müşteriye verilen teknik bilgi ve güvenlik bilgi formlarından gelir; kişi ya da tutar taşımaz, kapsam süzgeci gerekmez.",
     ("GET", "/grup-sirket"): "Grup şirket listesini yalnız Veri Yönetimi açar; VKN gösterilmez (yalnız maskeli gerekçe), başkası 403 alır.",
     ("GET", "/risk"): "Karar bekleyen liste risk.bekleyenler içinde kapsam çiftleriyle süzülür; kapsam dışı kayıt dönmez.",
+    ("GET", "/altin-isaret"): "Tüm aday listesi yalnız tüm kapsamlı Ana Veri Birimi'ne açılır (altin_isaret.onaylar); kapsamlı kullanıcı 403 alır.",
     ("GET", "/risk/kyb"): "KYB sonuç listesi kyb.ekran içinde kapsam çiftleriyle süzülür; özet sayılar da yalnız görülen kayıtlardan çıkar.",
     ("GET", "/v1/health"): "Sağlık ucu kiracı kaydı taşımaz. Kapsam süzgeci bu uçta aranmaz.",
     ("GET", "/v1/gaps"): "Boşluk dizini sabit metindir. Kiracı kaydı yoktur.",

@@ -158,6 +158,10 @@ def main(argv: list[str] | None = None) -> int:
     ri_hesap.add_argument("--azami", type=int, default=1000)
     ri_hesap.add_argument("--party-id", action="append", default=[])
     risk_sub.add_parser("ozet")
+    alt_p = sub.add_parser("altin-isaret", help="Doğrulanmış ve eksiksiz müşteri kartına altın kayıt adayı önerisi (onay ekrandan)")
+    alt_sub = alt_p.add_subparsers(dest="islem", required=True)
+    al_oner = alt_sub.add_parser("oner", help="ALTIN-KAYIT-1 kuralını çalıştırır: ADAY / DUSTU yazar")
+    al_oner.add_argument("--kuru", action="store_true", help="Yalnız sayar, yazmaz")
     kisi_p = sub.add_parser("kisi", help="Tekil kişi kartı ile kurum (yetkili/ortak) bağı")
     kisi_sub = kisi_p.add_subparsers(dest="islem", required=True)
     ki_oner = kisi_sub.add_parser("oner", help="Sicilden bağ önerisi üretir (onay ekrandan)")
@@ -280,6 +284,8 @@ def main(argv: list[str] | None = None) -> int:
         return _sicil(args)
     if args.komut == "risk":
         return _risk(args)
+    if args.komut == "altin-isaret":
+        return _altin_isaret(args)
     if args.komut == "kisi":
         import json
 
@@ -516,6 +522,29 @@ def _risk(args) -> int:
             sonuc = risk.hesapla(session, actor, datetime.now(timezone.utc), party_ids=args.party_id or None, azami=args.azami)
         else:
             sonuc = risk.ozet(session)
+    except MdormError as exc:
+        session.rollback()
+        print(exc.mesaj)
+        return 2
+    finally:
+        session.close()
+    print(json.dumps(sonuc, ensure_ascii=False))
+    return 0
+
+
+def _altin_isaret(args) -> int:
+    """Altın kayıt işareti önerisi. Çıktıya yalnız sayılar yazılır."""
+    import json
+    from datetime import datetime, timezone
+
+    from mdorm import altin_isaret
+    from mdorm.errors import MdormError
+    from mdorm.security import Principal
+
+    _settings, session = _session()
+    actor = Principal("yerel-komut:altin-isaret", "POZ-BT-01", "yerel-komut", ("BT_YONETICISI",), (), ())
+    try:
+        sonuc = altin_isaret.oner(session, actor, datetime.now(timezone.utc), kuru=args.kuru)
     except MdormError as exc:
         session.rollback()
         print(exc.mesaj)

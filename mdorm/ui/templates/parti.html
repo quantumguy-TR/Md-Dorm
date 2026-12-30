@@ -51,6 +51,12 @@
   {% endfor %}
 </table>
 {% endif %}
+{% if altin_isaret %}
+{% set _ad = {'ADAY': 'Altın kayıt adayı (onay bekliyor)', 'ONAYLANDI': 'Altın kayıt (doğrulanmış ve eksiksiz)', 'REDDEDILDI': 'Altın kayıt önerisi reddedildi', 'DUSTU': 'Altın kayıt işareti düştü'} %}
+<h2>Altın kayıt işareti</h2>
+<p><span class="chip{% if altin_isaret.durum != 'ONAYLANDI' %} warn{% endif %}">{{ _ad.get(altin_isaret.durum, altin_isaret.durum) }}</span>
+  {{ altin_isaret.zaman.strftime('%d.%m.%Y %H:%M') }} · {{ altin_isaret.pozisyon }} · {{ altin_isaret.neden }}</p>
+{% endif %}
 {% if kyb %}
 {% set _bant = {'kritik': 'Kritik (60+)', 'yuksek': 'Yüksek (35–59)', 'orta': 'Orta (15–34)', 'dusuk': 'Düşük (1–14)', 'gostergesiz': 'Göstergesiz (0)'} %}
 <h2>KYB Radar (fraud.com)</h2>
