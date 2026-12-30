@@ -204,6 +204,11 @@ BEGIN
     GRANT SELECT, INSERT ON party_risk TO mdorm_app;
     REVOKE UPDATE, DELETE, TRUNCATE ON party_risk FROM mdorm_app;
   END IF;
+  -- 0085. Altın kayıt işareti satırları yalnız eklenir.
+  IF to_regclass('public.party_altin_isaret') IS NOT NULL THEN
+    GRANT SELECT, INSERT ON party_altin_isaret TO mdorm_app;
+    REVOKE UPDATE, DELETE, TRUNCATE ON party_altin_isaret FROM mdorm_app;
+  END IF;
   -- 0077. Eşleme eşikleri yalnız göçle eklenir; uygulama okur.
   IF to_regclass('public.esleme_esik') IS NOT NULL THEN
     GRANT SELECT ON esleme_esik TO mdorm_app;

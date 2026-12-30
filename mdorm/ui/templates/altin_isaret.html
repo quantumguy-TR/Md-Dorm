@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Altın kayıt işareti{% endblock %}
+{% block body %}
+<h1>Altın kayıt işareti: doğrulanmış ve eksiksiz müşteri kartları</h1>
+<p class="muted">Kural ALTIN-KAYIT-1 yalnız öneri üretir. Kart, Logo'da 120 (alıcılar) hesap kodlu tüzel müşteri olmalı; fraud.com KYB Radar'da vergi numarasıyla eşleşmiş, sicil durumu aktif, süren risk bayrağı yok, risk bandı düşük ya da göstergesiz, MD-DORM risk önerisi Düşük; MERSİS, il, adres, vergi dairesi ve firma bağı dolu, açık aktarım sorunu yok. İşaret, Ana Veri Birimi'nin gerekçeli onayıyla konur. Sözleşme/CLM yaşamını (finans kapısı) değiştirmez.</p>
+{% if hata %}<p class="chip warn">{{ hata }}</p>{% endif %}
+{% if sonuc %}<p class="chip">{{ sonuc }}</p>{% endif %}
+<table>
+  <thead><tr><th>Durum</th>{% for s, a in sinif_ad.items() %}<th>{{ a }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for d, a in durum_ad.items() %}
+  <tr><td><a href="/altin-isaret?durum={{ d }}">{{ a }}</a></td>{% for s in sinif_ad %}<td><a href="/altin-isaret?durum={{ d }}&amp;sinif={{ s }}">{{ v.ozet[d][s] }}</a></td>{% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<form method="get" action="/altin-isaret" class="filtre">
+  <label>Durum <select name="durum"><option value="">Tümü</option>{% for d, a in durum_ad.items() %}<option value="{{ d }}" {% if suzgec.durum == d %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></label>
+  <label>Sınıf <select name="sinif"><option value="">Tümü</option>{% for s, a in sinif_ad.items() %}<option value="{{ s }}" {% if suzgec.sinif == s %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></label>
+  <label>Ara <input name="q" value="{{ suzgec.q or '' }}" placeholder="kod, unvan ya da MERSİS no"></label>
+  <button type="submit">Süz</button>
+</form>
+
+<p>Bulunan: {{ v.bulunan }} kart · sayfa {{ v.sayfa }} / {{ v.sayfa_sayisi }}</p>
+{% if v.satirlar %}
+<form method="post" action="/altin-isaret/karar">
+  <input type="hidden" name="csrf" value="{{ principal.csrf }}">
+  <input type="hidden" name="sinif" value="{{ suzgec.sinif }}">
+  <input type="hidden" name="q" value="{{ suzgec.q }}">
+  <table>
+    <thead><tr><th></th><th>Kod</th><th>MD-DORM unvanı</th><th>fraud.com unvanı</th><th>MERSİS no</th><th>Sınıf</th><th>Durum</th><th>Son işlem</th></tr></thead>
+    <tbody>
+    {% for r in v.satirlar %}
+    <tr>
+      <td>{% if r.durum == 'ADAY' %}<input type="checkbox" name="party_id" value="{{ r.party_id }}">{% endif %}</td>
+      <td><a href="/partiler/{{ r.party_id }}">{{ r.code }}</a></td>
+      <td>{{ r.title_raw }}</td>
+      <td>{{ r.kyb_unvan or '-' }}</td>
+      <td>{{ r.mersis_no or '-' }}</td>
+      <td>{{ sinif_ad[r.sinif] }}</td>
+      <td>{{ durum_ad[r.durum] }}</td>
+      <td>{{ r.zaman.strftime('%d.%m.%Y %H:%M') }} · {{ r.pozisyon }}{% if r.durum != 'ADAY' %} · {{ r.neden }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if suzgec.durum == 'ADAY' %}
+  <p><label>Gerekçe <input name="neden" required minlength="3" size="60" placeholder="ör. KYB Radar ile doğrulandı, kart eksiksiz"></label></p>
+  <p>
+    <button type="submit" name="islem" value="onayla">Seçilenleri onayla</button>
+    <button type="submit" name="islem" value="reddet" class="ghost">Seçilenleri reddet</button>
+  </p>
+  <p><label><input type="checkbox" name="kapsam" value="suzulen"> Seçim yerine bu süzgeçteki aday kartların tamamına uygula ({{ v.bulunan }} kart, en çok 5.000)</label></p>
+  <p class="muted">"Yalnız unvan yazımı farklı" sınıfında onay, iki unvanın aynı şirketi gösterdiğini teyit ettiğiniz anlamına gelir. Onay anında kontroller yeniden yapılır; verisi bozulan kart onaylanmaz.</p>
+  {% endif %}
+</form>
+<p>{% if v.sayfa > 1 %}<a href="/altin-isaret?{{ sorgu }}&amp;sayfa={{ v.sayfa - 1 }}">← önceki</a>{% endif %}
+   {% if v.sayfa < v.sayfa_sayisi %} <a href="/altin-isaret?{{ sorgu }}&amp;sayfa={{ v.sayfa + 1 }}">sonraki →</a>{% endif %}</p>
+{% else %}
+<p class="muted">Bu süzgeçte kart yok. Kural henüz çalışmadıysa BT "mdorm altin-isaret oner" komutunu çalıştırır.</p>
+{% endif %}
+
+<h2>Kontroller</h2>
+<ul>{% for k, a in kontrol_ad.items() %}<li>{{ a }}</li>{% endfor %}</ul>
+{% endblock %}
