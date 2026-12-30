@@ -338,3 +338,53 @@ def test_sicil_turet(client, tmp_path):
         # İkinci çalıştırma yeni satır yazmaz; bulunamayan kart (p3) hiç aday olmaz.
         assert sicil_turet.calistir(session, KOMUT, NOW, kuru=True)["kart"] == 0
         assert session.execute(text("SELECT count(*) FROM party_sicil WHERE party_id = :p AND kart = 'TURETIM'"), {"p": p3}).scalar() == 0
+
+
+def test_kyb_aday_yukle_ve_onay(client, tmp_path):
+    """0.1.185: bulunamayan karta unvan adayı ADAY yazılır; onaya kadar sicil ve bant değişmez; onayda KYB satırı yazılır."""
+    import json
+
+    from mdorm import kyb_aday
+    from mdorm.errors import MdormError
+    from tests.test_kapsam_054 import _login, _user
+
+    v1, v2 = sentetik_vkn(), sentetik_vkn()
+    with client.app.state.session_factory() as session:
+        p1 = _ortak(session, tmp_path, v1)
+        p2 = _ortak(session, tmp_path, v2)
+        kyb.tara(session, KOMUT, NOW, azami=10, ayar=_ayar(), tasima=Sahte({v2: [_sirket(v2)]}), uyu=lambda s: None)
+        assert kyb.kart_bilgisi(session, p1)["bulunamadi"] is True
+        aday = dict(_sirket("213******42", bayrak=["iflas"], band="yuksek", mersis="0333333333300001"), name="ALİ ÖRNEK GIDA")
+        dosya = tmp_path / "dogrulama.jsonl"
+        dosya.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in [
+            {"party_id": p1, "benzerlik": 0.97, "isaretler": {"sahis_isletmesi": True}, "sirket": aday},
+            {"party_id": p2, "benzerlik": 0.99, "isaretler": {}, "sirket": aday},  # p2 zaten eşleşmiş: atlanır
+        ]), encoding="utf-8")
+        kuru = kyb_aday.yukle(session, KOMUT, NOW, dosya=dosya, kuru=True)
+        assert (kuru["yazilan"], kuru["bulunamadi_degil"]) == (1, 1)
+        assert session.execute(text("SELECT count(*) FROM party_kyb_aday")).scalar() == 0
+        kyb_aday.yukle(session, KOMUT, NOW, dosya=dosya)
+        assert kyb_aday.yukle(session, KOMUT, NOW, dosya=dosya)["zaten_var"] == 1
+        # Onaya kadar kartın sicili ve bandı değişmez
+        assert kyb.kart_bilgisi(session, p1)["bulunamadi"] is True
+        try:
+            kyb_aday.karar(session, KOMUT, NOW, [p1], onay=True, neden="deneme")
+            raise AssertionError("yetki hatası bekleniyordu")
+        except MdormError as exc:
+            assert exc.kod == "YETKI"
+    _user(client, "kyb.aday", "onaylayici", "tum", "tum")
+    oturum = _login(client, "kyb.aday")
+    sayfa = client.get("/kyb-aday")
+    assert sayfa.status_code == 200 and "ALİ ÖRNEK GIDA" in sayfa.text and "şahıs işletmesi" in sayfa.text
+    kart = client.get(f"/partiler/{p1}")
+    assert kart.status_code == 200 and "KYB unvan adayı" in kart.text
+    r = client.post("/kyb-aday/karar", data={"csrf": oturum["csrf"], "party_id": p1, "islem": "onayla",
+                                             "neden": "Unvan ve sahibi aynı"}, follow_redirects=False)
+    assert r.status_code == 303 and "onaylanan+1" in r.headers["location"], r.headers["location"]
+    with client.app.state.session_factory() as session:
+        kb = kyb.kart_bilgisi(session, p1)
+        assert kb["bulunamadi"] is False and kb["bant"] == "yuksek" and kb["bayraklar"] == ["iflas"]
+        assert kyb_aday.kart_durumu(session, p1)["durum"] == "ONAYLANDI"
+        ham = session.execute(text("SELECT ham FROM party_sicil WHERE party_id = :p ORDER BY sorgu_zamani DESC, id DESC LIMIT 1"),
+                              {"p": p1}).scalar()
+        assert ham["eslesme"]["neden"] == "Unvan ve sahibi aynı"

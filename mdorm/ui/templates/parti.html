@@ -57,6 +57,14 @@
 <p><span class="chip{% if altin_isaret.durum != 'ONAYLANDI' %} warn{% endif %}">{{ _ad.get(altin_isaret.durum, altin_isaret.durum) }}</span>
   {{ altin_isaret.zaman.strftime('%d.%m.%Y %H:%M') }} · {{ altin_isaret.pozisyon }} · {{ altin_isaret.neden }}</p>
 {% endif %}
+{% if kyb_aday %}
+{% set _kad = {'ADAY': 'Unvanla bulunan sicil adayı (Ana Veri Birimi onayı bekliyor)', 'ONAYLANDI': 'Unvanla bulunan sicil kaydı onaylandı', 'REDDEDILDI': 'Unvanla bulunan sicil adayı reddedildi'} %}
+<h2>KYB unvan adayı</h2>
+<p><span class="chip{% if kyb_aday.durum != 'ONAYLANDI' %} warn{% endif %}">{{ _kad.get(kyb_aday.durum, kyb_aday.durum) }}</span>
+  {{ kyb_aday.aday_unvan }} · MERSİS {{ kyb_aday.mersis_no }}{% if kyb_aday.benzerlik is not none %} · unvan benzerliği %{{ '%.0f' % kyb_aday.benzerlik }}{% endif %}
+  · {{ kyb_aday.zaman.strftime('%d.%m.%Y %H:%M') }} · {{ kyb_aday.pozisyon }}{% if kyb_aday.durum != 'ADAY' %} · {{ kyb_aday.neden }}{% endif %}</p>
+{% if kyb_aday.durum == 'ADAY' %}<p class="muted">Adayın risk bayrağı ve bandı onaylanana kadar bu kartın siciline ve risk kurallarına yansımaz.</p>{% endif %}
+{% endif %}
 {% if kyb %}
 {% set _bant = {'kritik': 'Kritik (60+)', 'yuksek': 'Yüksek (35–59)', 'orta': 'Orta (15–34)', 'dusuk': 'Düşük (1–14)', 'gostergesiz': 'Göstergesiz (0)'} %}
 <h2>KYB Radar (fraud.com)</h2>
