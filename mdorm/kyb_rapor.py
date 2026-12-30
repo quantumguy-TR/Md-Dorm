@@ -119,10 +119,16 @@ def _ortak(k: dict, sira: int) -> dict:
     ad = _metin(_al(k, "name", "full_name"))
     pay = _al(k, "share_pct", "percentage", "pct", "share")
     yuzde = Decimal(str(pay)) if isinstance(pay, (int, float)) and not isinstance(pay, bool) else None
-    return {"tur": "ORTAK", "sira": sira, "kimlik_maskeli": _metin(_al(k, "id_masked", "tckn", "tax_id")), "ad_unvan": ad,
-            "gorev": "Ortak", "temsil_sekli": "", "yetki_baslangic": _tarih(_al(k, "since", "date")), "yetki_suresi": "",
-            "musterek": "", "pay": str(pay) if pay is not None else "", "kisi_turu": "", "yetki_bitis": None,
-            "yetki_kapsami": "", "teyit_gerekir": False, "pay_tutar": None, "pay_yuzde": yuzde}
+    tutar = _al(k, "share_amount", "amount")
+    tutar = Decimal(str(tutar)) if isinstance(tutar, (int, float)) and not isinstance(tutar, bool) else None
+    tip = _metin(_al(k, "type")).casefold()
+    ilan = _metin(_al(k, "announcement_no", "ilan_no"))
+    return {"tur": "ORTAK", "sira": sira, "kimlik_maskeli": _metin(_al(k, "id_masked", "national_id", "tckn", "tax_id")),
+            "ad_unvan": ad, "gorev": "Ortak", "temsil_sekli": "",
+            "yetki_baslangic": _tarih(_al(k, "registered_date", "since", "date", "start_date")), "yetki_suresi": "",
+            "musterek": "", "pay": f"%{pay}" if pay is not None else "",
+            "kisi_turu": "TUZEL" if tip in ("tuzel", "tüzel") else ("GERCEK" if tip else ""), "yetki_bitis": None,
+            "yetki_kapsami": f"TTSG ilan {ilan}" if ilan else "", "teyit_gerekir": False, "pay_tutar": tutar, "pay_yuzde": yuzde}
 
 
 def _serhler(rapor: dict, ara_sirket: dict) -> list[dict]:
@@ -174,6 +180,7 @@ def alan_uret(veri: dict, vkn: str) -> tuple[dict, dict]:
         sermaye = ara_sirket.get("capital")
     tutar = Decimal(str(sermaye)) if isinstance(sermaye, (int, float)) and not isinstance(sermaye, bool) else None
     adres = birlesik.get("address") if isinstance(birlesik.get("address"), dict) else {}
+    grup = birlesik.get("group") if isinstance(birlesik.get("group"), dict) else {}
     kurulus = birlesik.get("founding") if isinstance(birlesik.get("founding"), dict) else {}
     nace = _al(kurulus, "nace_code", "nace_codes", "nace") or birlesik.get("nace_code")
     nace_liste = [_metin(n) for n in (nace if isinstance(nace, list) else [nace]) if _metin(n)]
@@ -194,7 +201,8 @@ def alan_uret(veri: dict, vkn: str) -> tuple[dict, dict]:
         "sicil_no": _metin(birlesik.get("trade_registry_no") or birlesik.get("registry_no")),
         "sicil_mudurlugu": _metin(birlesik.get("registry_office") or birlesik.get("trade_registry_office")),
         "isletme_turu": _metin(_al(kurulus, "legal_form", "type")) or _metin(birlesik.get("legal_form")),
-        "vergi_dairesi": _metin(birlesik.get("tax_office")),
+        "vergi_dairesi": _metin(_al(kurulus, "tax_office")) or _metin(birlesik.get("tax_office")),
+        "faaliyet_konusu": _metin(_al(kurulus, "nace_description")) or _metin(birlesik.get("nace_description")),
         "nace_ana": nace_liste[0] if nace_liste else "", "nace_kodlari": nace_liste,
         "merkez_sube": "MERKEZ",
         "kurulus_tescil": _tarih(_al(kurulus, "date", "founding_date", "registration_date", "registered_at")
@@ -206,7 +214,7 @@ def alan_uret(veri: dict, vkn: str) -> tuple[dict, dict]:
         "sermaye": str(sermaye) if tutar is not None else "", "sermaye_tutar": tutar,
         "sermaye_para_birimi": "TRY" if tutar is not None else "",
         "iflas_konkordato": "; ".join(r["tur"] for r in serhler if r["tur"] in ("IFLAS", "KONKORDATO")),
-        "sube_sayisi": len(subeler) if subeler else None,
+        "sube_sayisi": len(subeler) if subeler else (grup.get("branch_count") if isinstance(grup.get("branch_count"), int) else None),
         "ortaklik_notu": ubo_not, "kayit_turu": "SIRKET",
         "kisiler": [_kisi(k, i + 1) for i, k in enumerate(yonetim)] + [_ortak(k, i + 1) for i, k in enumerate(ortaklar)],
         "serhler": serhler,

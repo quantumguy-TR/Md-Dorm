@@ -145,36 +145,54 @@ def test_kyb_ekrani_ve_kart(client, tmp_path):
     assert "KYB Radar (fraud.com)" in kart.text and "Kritik (60+) (3)" in kart.text and "iflas" in kart.text
 
 
-def _rapor_klasoru(tmp_path, vkn, mersis="0784000481982944"):
+def _rapor_klasoru(tmp_path, vkn, mersis="0784000481982944", ad="kyb-rapor"):
+    """fraud.com /v1/sirket yanıtının gerçek yapısı (30.12.2026 iki canlı rapordan, kişisel veriler örnek):
+    company{...} içinde künye ve adres; status, group, founding, management, shareholders, branches, risk_flags,
+    data_date üst düzeyde. Sunucudaki dosyalar {istek_ucu, http_status, yanit} sargısıyla saklanır."""
     import json
 
-    d = tmp_path / "kyb-rapor"
+    d = tmp_path / ad
     d.mkdir()
     ara = _sirket(vkn, bayrak=["iflas"], band="yuksek", mersis=mersis)
     sirket = {
-        "company": {"mersis_no": mersis, "name": "ÖRNEK DOKUMA ANONİM ŞİRKETİ", "tax_id": vkn, "trade_registry_no": "54692",
-                    "status": {"status": "aktif", "date": None}, "capital": 114000000, "tax_office": "ERTUĞRULGAZİ",
-                    "address": {"address": "ÖRNEK MAH. NO:5 OSMANGAZİ/BURSA", "city": "BURSA", "district": "OSMANGAZİ",
-                                "companies_at_address": 9, "risky_companies_at_address": 5}},
-        "founding": {"date": "1999-04-12", "legal_form": "Anonim Şirket", "nace_code": "13.30.01"},
-        "branches": [{"name": "Ankara Şubesi", "mersis_no": mersis[:-1] + "5", "status": "kapanmis"},
-                     {"name": "Doğubayazıt Şubesi", "mersis_no": mersis[:-1] + "7", "status": "aktif"}],
-        "shareholders": [],
+        "company": {"mersis_no": mersis, "name": "ÖRNEK DOKUMA ANONİM ŞİRKETİ", "tax_id": vkn, "tax_id_source": "mersis_tuzel",
+                    "trade_registry_no": "54692", "capital": 114000000, "capital_declared_date": "2022-03-01T00:00:00Z",
+                    "sole_proprietorship": False,
+                    "address": {"address": "ÖRNEK MAH. NO:5 OSMANGAZİ / BURSA", "city": "BURSA", "district": "OSMANGAZI",
+                                "start_date": "2015-01-01T00:00:00Z", "companies_at_address": 9, "risky_companies_at_address": 5}},
+        "status": {"status": "aktif", "date": None},
+        "group": {"entity_no": "0" + vkn, "main_mersis_no": mersis, "record_count": 3, "ambiguous": False, "branch_count": 2},
+        "branches": [{"name": "Ankara Şubesi", "mersis_no": mersis[:-1] + "5", "status": "kapanmis", "match_method": "mersis"},
+                     {"name": "Doğubayazıt Şubesi", "mersis_no": mersis[:-1] + "7", "status": "aktif", "match_method": "mersis"}],
+        "previous_records": [], "next_record": None,
+        "shareholders": [{"name": "Ali Örnek", "type": "gercek", "share_amount": 8500000, "share_pct": 100,
+                          "national_id": "498******66", "registered_date": "2026-06-25T00:00:00Z", "announcement_no": "36591"}],
+        "ownership_warning": None,
         "management": [
-            {"name": "ÖRNEK DENETİM LTD. ŞTİ.", "role": "Denetçi", "start_date": "2026-11-19", "announcement_no": "21453"},
-            {"name": "Ali Örnek", "id_masked": "498******66", "role": "YK Başkanı", "start_date": "2025-12-22",
-             "representation": "müşterek", "announcement_no": "23161"},
+            {"name": "ÖRNEK DENETİM LTD. ŞTİ.", "title": "Denetçi", "start_date": "2026-11-19T00:00:00Z", "announcement_no": "21453"},
+            {"name": "Ali Örnek", "national_id": "498******66", "title": "Yönetim Kurulu Başkanı",
+             "authority": "Müştereken Temsile Yetkilidir", "start_date": "2025-12-22T00:00:00Z", "announcement_no": "23161"},
         ],
-        "risk_flags": [{"flag": "iflas", "active": True, "last_stage": "talep", "first_date": "2021-05-26",
-                        "last_date": "2021-05-26", "event_count": 1, "evidence_announcement_no": 297652},
+        "beneficial_ownership": {"threshold_pct": 25, "chain": [], "beneficial_owners": [], "status": "undetermined", "unresolved_pct": 100},
+        "risk_score": {"score": 42, "band": "yuksek", "indicator_count": 4, "unverified": False,
+                       "components": [{"component": "iflas", "points": 12, "value": "1", "evidence": "talep", "date": "2021-05-26"}]},
+        "risk_flags": [{"flag": "iflas", "active": True, "last_stage": "talep", "first_date": "2021-05-26T00:00:00Z",
+                        "last_date": "2021-05-26T00:00:00Z", "event_count": 1, "evidence_announcement_no": "297652"},
                        {"flag": "haciz", "active": False}],
-        "data_date": "2026-12-28",
+        "court_decisions": [], "review_signals": [],
+        "changes": {"ownership": {"last_change_date": None, "changes_last_12_months": 0}},
+        "founding": {"source": "founding_announcement", "founding_date": "1999-04-12T00:00:00Z", "legal_form": "ANONİM ŞİRKET",
+                     "nace_code": "13.30.01", "nace_description": "Kumaş boyama", "tax_office": "ERTUĞRULGAZİ VERGİ DAİRESİ"},
+        "data_date": "2026-12-28T00:00:00Z",
     }
-    yaz = {"ara": {"status": 200, "body": {"total": 1, "companies": [ara]}}, "sirket": {"status": 200, "body": sirket},
-           "ubo": {"status": "undetermined", "unresolved_pct": 100, "beneficial_owners": [], "chain": []},
-           "ag": {"links": [{"mersis_no": "0274163097500001"}] * 3}}
-    for ad, v in yaz.items():
-        (d / f"{ad}.json").write_text(json.dumps(v, ensure_ascii=False), encoding="utf-8")
+    sar = lambda uc, g: {"istek_ucu": uc, "http_status": 200, "yanit": g}  # noqa: E731
+    yaz = {"ara": sar("/v1/ara", {"total": 1, "companies": [ara]}), "sirket": sar("/v1/sirket", sirket),
+           "ubo": sar("/v1/sirket/ubo", {"mersis_no": mersis, "threshold_pct": 25, "status": "undetermined", "unresolved_pct": 100,
+                                         "beneficial_owners": [], "chain": [], "chain_warnings": []}),
+           "ag": sar("/v1/sirket/ag", {"mersis_no": mersis, "connections": [{"mersis_no": "0274163097500001", "strength": "guclu"}] * 3,
+                                       "summary": {"guclu": 3}, "total": 3})}
+    for ad_, v in yaz.items():
+        (d / f"{ad_}.json").write_text(json.dumps(v, ensure_ascii=False), encoding="utf-8")
     return d
 
 
@@ -187,28 +205,69 @@ def test_kyb_rapor_yukle(client, tmp_path):
         p = _ortak(session, tmp_path, vkn)
         d = _rapor_klasoru(tmp_path, vkn)
         kuru = kyb_rapor.yukle(session, KOMUT, NOW, party_id=p, klasor=d, kuru=True)
-        assert kuru["durum"] == "KURU" and kuru["kisi"] == 2 and kuru["sube"] == 2 and kuru["ag_baglanti"] == 3
+        assert kuru["durum"] == "KURU" and kuru["kisi"] == 2 and kuru["ortak"] == 1 and kuru["sube"] == 2 and kuru["ag_baglanti"] == 3
+        assert kuru["adres"] == "ÖRNEK MAH. NO:5 OSMANGAZİ / BURSA"
         assert session.execute(text("SELECT count(*) FROM party_sicil")).scalar() == 0
         s = kyb_rapor.yukle(session, KOMUT, NOW, party_id=p, klasor=d)
-        r = session.execute(text("SELECT kaynak, kart, sicil_no, ilce, durum, sube_sayisi, ham, adres, vergi_dairesi, isletme_turu, nace_ana, kurulus_tescil::text AS kt FROM party_sicil WHERE id = :i"),
-                            {"i": s["sicil_id"]}).mappings().one()
-        assert (r["adres"], r["vergi_dairesi"], r["isletme_turu"], r["nace_ana"], r["kt"]) == (
-            "ÖRNEK MAH. NO:5 OSMANGAZİ/BURSA", "ERTUĞRULGAZİ", "Anonim Şirket", "13.30.01", "1999-04-12")
-        assert (r["kaynak"], r["kart"], r["sicil_no"], r["ilce"], r["durum"], r["sube_sayisi"]) == (
-            "KYB_RADAR_ARAMA", "RAPOR", "54692", "OSMANGAZİ", "AKTIF", 2)
+        r = session.execute(text(
+            """SELECT kaynak, kart, sicil_no, il, ilce, durum, sube_sayisi, ham, adres, vergi_dairesi, isletme_turu, nace_ana,
+                      nace_kodlari, faaliyet_konusu, kurulus_tescil::text AS kt, merkez_sube FROM party_sicil WHERE id = :i"""),
+            {"i": s["sicil_id"]}).mappings().one()
+        assert (r["adres"], r["vergi_dairesi"], r["isletme_turu"], r["nace_ana"], list(r["nace_kodlari"]), r["faaliyet_konusu"], r["kt"]) == (
+            "ÖRNEK MAH. NO:5 OSMANGAZİ / BURSA", "ERTUĞRULGAZİ VERGİ DAİRESİ", "ANONİM ŞİRKET", "13.30.01", ["13.30.01"],
+            "Kumaş boyama", "1999-04-12")
+        assert (r["kaynak"], r["kart"], r["sicil_no"], r["il"], r["ilce"], r["durum"], r["sube_sayisi"], r["merkez_sube"]) == (
+            "KYB_RADAR_ARAMA", "RAPOR", "54692", "BURSA", "OSMANGAZI", "AKTIF", 2, "MERKEZ")
         assert r["ham"]["sirket"]["risk_score"]["band"] == "yuksek" and r["ham"]["ubo"]["status"] == "undetermined"
+        assert r["ham"]["data_date"].startswith("2026-12-28")
         serh = session.execute(text("SELECT tur, aciklama, karar_tarihi FROM party_sicil_serh WHERE sicil_id = :i"),
                                {"i": s["sicil_id"]}).all()
         assert len(serh) == 1 and serh[0][0] == "IFLAS" and serh[0][2] is None
         assert "talep" in serh[0][1] and "297652" in serh[0][1] and "2021-05-26" in serh[0][1]
-        kisi = session.execute(text("SELECT tur, gorev, musterek, yetki_baslangic::text FROM party_sicil_kisi WHERE sicil_id = :i ORDER BY tur, sira"),
-                               {"i": s["sicil_id"]}).all()
-        assert [tuple(k) for k in kisi] == [("DENETCI", "Denetçi", "", "2026-11-19"), ("YETKILI", "YK Başkanı", "EVET", "2025-12-22")]
+        kisi = session.execute(text(
+            """SELECT tur, gorev, musterek, yetki_baslangic::text, temsil_sekli, yetki_kapsami, pay_yuzde::text, pay_tutar::text, kisi_turu
+               FROM party_sicil_kisi WHERE sicil_id = :i ORDER BY tur, sira"""), {"i": s["sicil_id"]}).all()
+        assert [tuple(k) for k in kisi] == [
+            ("DENETCI", "Denetçi", "", "2026-11-19", "", "TTSG ilan 21453", None, None, "TUZEL"),
+            ("ORTAK", "Ortak", "", "2026-06-25", "", "TTSG ilan 36591", "100", "8500000", "GERCEK"),
+            ("YETKILI", "Yönetim Kurulu Başkanı", "EVET", "2025-12-22", "Müştereken Temsile Yetkilidir", "TTSG ilan 23161", None, None, "GERCEK")]
         # Ekran ve iş ortağı kutusu son satırı okur: bant ve bayrak aynı kalır.
         kb = kyb.kart_bilgisi(session, p)
         assert kb["bant"] == "yuksek" and kb["bayraklar"] == ["iflas"]
         r3 = risk.hesapla(session, KOMUT, NOW, party_ids=[p])
         assert r3["bakilan"] == 1 and "R3_IFLAS_KONKORDATO" in {b["kod"] for b in risk.bulgular(session, p, NOW)}
+    from tests.test_kapsam_054 import _login, _user
+
+    _user(client, "kyb.rapor", "yazar", "tum", "tum")
+    _login(client, "kyb.rapor")
+    sayfa = client.get(f"/partiler/{p}")
+    assert sayfa.status_code == 200
+    for metin in ("ERTUĞRULGAZİ VERGİ DAİRESİ", "13.30.01", "ANONİM ŞİRKET", "12.04.1999", "Müştereken Temsile Yetkilidir"):
+        assert metin in sayfa.text, metin
+
+
+def test_kyb_rapor_founding_yok_subesiz(client, tmp_path):
+    """Kuruluş ilanı olmayan rapor (founding null) ve şubesiz şirket: alanlar boş kalır, şube sayısı 0 yazılır."""
+    import json
+
+    from mdorm import kyb_rapor
+
+    vkn = sentetik_vkn()
+    with client.app.state.session_factory() as session:
+        p = _ortak(session, tmp_path, vkn)
+        d = _rapor_klasoru(tmp_path, vkn)
+        g = json.loads((d / "sirket.json").read_text(encoding="utf-8"))
+        g["yanit"].update(founding=None, branches=[], group={"branch_count": 0}, risk_flags=[], shareholders=[])
+        for m in g["yanit"]["management"]:
+            m.pop("authority", None)
+            m.pop("national_id", None)
+        (d / "sirket.json").write_text(json.dumps(g, ensure_ascii=False), encoding="utf-8")
+        alan, _ = kyb_rapor.alan_uret(kyb_rapor.oku(d), vkn)
+        assert alan["kurulus_tescil"] is None and alan["isletme_turu"] == "" and alan["nace_kodlari"] == []
+        assert alan["vergi_dairesi"] == "" and alan["sube_sayisi"] == 0 and alan["adres"]
+        assert [k["tur"] for k in alan["kisiler"]] == ["DENETCI", "YETKILI"] and alan["kisiler"][1]["temsil_sekli"] == ""
+        # Rapor bayrak listesi boşsa arama sonucundaki süren bayrağa düşülür.
+        assert [r["tur"] for r in alan["serhler"]] == ["IFLAS"]
 
 
 def test_kyb_rapor_vkn_uyusmazsa_yazmaz(client, tmp_path):

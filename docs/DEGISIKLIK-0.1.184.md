@@ -8,3 +8,10 @@
   gerçek faydalanıcı özeti (`ortaklik_notu`) ve ham yanıtların tamamı (gerçek faydalanıcı zinciri ve bağlantı ağı dahil).
 - VKN ya da MERSİS uyuşmazsa hiçbir şey yazılmaz. Altın kayıt değişmez; risk kuralları yalnız öneri üretir.
 - KYB ekranı ve iş ortağı kutusu son KYB satırını okur; rapor satırı arama sonucunu da taşıdığı için bant ve bayrak aynı görünür.
+- Yanıt yapısı düzeltmesi (30.12.2026, ZBAMM Teknoloji raporuyla bulundu): `/v1/sirket` yanıtında künye ve adres `company`
+  içinde; `status`, `group`, `founding`, `management`, `shareholders`, `branches`, `risk_flags`, `data_date` üst düzeyde.
+  Açık adres `company.address.address`; `founding.legal_form` → şirket türü, `founding.founding_date` → kuruluş tescil tarihi,
+  `founding.nace_code` → ana faaliyet ve NACE kodları, `founding.nace_description` → amaç ve konu, `founding.tax_office` →
+  vergi dairesi; ortaklar pay yüzdesi, pay tutarı, tescil tarihi ve TTSG ilan numarasıyla yazılır; şube yoksa şube sayısı
+  `group.branch_count` (0). `founding` boş gelebilir (Sunteks raporunda yok); o zaman bu alanlar boş kalır.
+- Raporda hiç bulunmayan alanlar boş kalır: ticaret sicil müdürlüğü, firma nevi ve alt grubu, adres kodu (UAVT).
