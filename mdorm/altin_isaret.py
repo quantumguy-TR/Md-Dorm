@@ -267,7 +267,28 @@ def karar(session: Session, principal: Principal, now: datetime, party_ids: list
     return sayac
 
 
-def ekran(session: Session, *, durum: str = "ADAY", sinif: str = "", q: str = "", sayfa: int = 1,
+BENZERLIK_ARALIK = {"90": (90.0, 101.0), "70": (70.0, 90.0), "50": (50.0, 70.0), "0": (0.0, 50.0)}
+BENZERLIK_AD = {"90": "%90 ve üstü", "70": "%70–89", "50": "%50–69", "0": "%50'nin altı"}
+
+
+def _benzerlik(session: Session, satirlar: list[dict]) -> None:
+    """MD-DORM unvanı ile fraud.com unvanının benzerlik yüzdesi. Eşleme eşikleriyle aynı ölçü:
+    iki unvan normalize_title ile katlanır, PostgreSQL pg_trgm similarity() ile karşılaştırılır (0–100)."""
+    cift = [(i, normalize_title(r.get("title_raw") or ""), normalize_title(r.get("kyb_unvan") or ""))
+            for i, r in enumerate(satirlar) if r.get("kyb_unvan")]
+    for r in satirlar:
+        r["benzerlik"] = None
+    if not cift:
+        return
+    rows = session.execute(
+        text("SELECT k, similarity(a, b) FROM unnest(CAST(:k AS int[]), CAST(:a AS text[]), CAST(:b AS text[])) AS t(k, a, b)"),
+        {"k": [c[0] for c in cift], "a": [c[1] for c in cift], "b": [c[2] for c in cift]},
+    ).all()
+    for k, v in rows:
+        satirlar[k]["benzerlik"] = round(float(v or 0.0) * 100, 1)
+
+
+def ekran(session: Session, *, durum: str = "ADAY", sinif: str = "", q: str = "", benzerlik: str = "", sayfa: int = 1,
           sayfa_boyu: int = 100) -> dict:
     """Güncel işaretler: özet + süzülmüş liste. Liste tüm kapsamlı Ana Veri Birimi içindir."""
     rows = session.execute(
@@ -281,16 +302,24 @@ def ekran(session: Session, *, durum: str = "ADAY", sinif: str = "", q: str = ""
         )
     ).mappings().all()
     hepsi = [dict(r) for r in rows]
+    _benzerlik(session, hepsi)
     ozet = {d: {s: sum(r["durum"] == d and r["sinif"] == s for r in hepsi) for s in SINIF_AD} for d in DURUM_AD}
     sec = [r for r in hepsi if (not durum or r["durum"] == durum) and (not sinif or r["sinif"] == sinif)]
     if q:
         qq = q.strip().casefold()
         sec = [r for r in sec if qq in (r["code"] or "").casefold() or qq in (r["title_raw"] or "").casefold()
                or qq in (r["mersis_no"] or "")]
-    sec.sort(key=lambda r: (r["sinif"] != "TAM", r["code"] or ""))
+    if benzerlik in BENZERLIK_ARALIK:
+        alt, ust = BENZERLIK_ARALIK[benzerlik]
+        sec = [r for r in sec if r["benzerlik"] is not None and alt <= r["benzerlik"] < ust]
+    # Önce TAM, sonra unvan farkı benzerliği yüksekten düşüğe.
+    sec.sort(key=lambda r: (r["sinif"] != "TAM", -(r["benzerlik"] or 0.0), r["code"] or ""))
+    farkli = [r for r in hepsi if r["sinif"] == "UNVAN_FARKI" and r["durum"] == "ADAY"]
+    dagilim = {k: sum(1 for r in farkli if r["benzerlik"] is not None and a <= r["benzerlik"] < u)
+               for k, (a, u) in BENZERLIK_ARALIK.items()}
     sayfa = max(1, int(sayfa))
     bas = (sayfa - 1) * sayfa_boyu
-    return {"ozet": ozet, "satirlar": sec[bas:bas + sayfa_boyu], "tum_idler": [r["party_id"] for r in sec],
+    return {"ozet": ozet, "benzerlik_dagilim": dagilim, "satirlar": sec[bas:bas + sayfa_boyu], "tum_idler": [r["party_id"] for r in sec],
             "bulunan": len(sec), "sayfa": sayfa, "sayfa_sayisi": max(1, -(-len(sec) // sayfa_boyu))}
 
 

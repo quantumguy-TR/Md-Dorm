@@ -1334,8 +1334,8 @@ def risk_karar(
 
 
 @router.get("/altin-isaret", response_class=HTMLResponse)
-def altin_isaret_sayfa(request: Request, durum: str = "ADAY", sinif: str = "", q: str = "", sayfa: int = 1, hata: str = "",
-                       sonuc: str = ""):
+def altin_isaret_sayfa(request: Request, durum: str = "ADAY", sinif: str = "", q: str = "", benzerlik: str = "",
+                       sayfa: int = 1, hata: str = "", sonuc: str = ""):
     principal = _principal(request)
     if principal is None:
         return RedirectResponse("/giris", status_code=303)
@@ -1346,15 +1346,16 @@ def altin_isaret_sayfa(request: Request, durum: str = "ADAY", sinif: str = "", q
     durum = durum if durum in _ai.DURUM_AD or durum == "" else "ADAY"
     sinif = sinif if sinif in _ai.SINIF_AD else ""
     q = (q or "")[:80]
+    benzerlik = benzerlik if benzerlik in _ai.BENZERLIK_ARALIK else ""
     with _session(request) as session:
-        v = _ai.ekran(session, durum=durum, sinif=sinif, q=q, sayfa=sayfa)
+        v = _ai.ekran(session, durum=durum, sinif=sinif, q=q, benzerlik=benzerlik, sayfa=sayfa)
     from urllib.parse import urlencode
 
-    suzgec = {"durum": durum, "sinif": sinif, "q": q}
+    suzgec = {"durum": durum, "sinif": sinif, "q": q, "benzerlik": benzerlik}
     return templates.TemplateResponse(
         request, "altin_isaret.html",
         _ctx(request, v=v, suzgec=suzgec, sorgu=urlencode({k: x for k, x in suzgec.items() if x}), durum_ad=_ai.DURUM_AD,
-             sinif_ad=_ai.SINIF_AD, kontrol_ad=_ai.KONTROL_AD, hata=hata, sonuc=sonuc),
+             sinif_ad=_ai.SINIF_AD, kontrol_ad=_ai.KONTROL_AD, benzerlik_ad=_ai.BENZERLIK_AD, hata=hata, sonuc=sonuc),
     )
 
 
@@ -1374,11 +1375,13 @@ async def altin_isaret_karar(request: Request):
     sinif = str(form.get("sinif") or "")
     sinif = sinif if sinif in _ai.SINIF_AD else ""
     q = str(form.get("q") or "")[:80]
-    geri = {"durum": "ADAY", "sinif": sinif, "q": q}
+    benzerlik = str(form.get("benzerlik") or "")
+    benzerlik = benzerlik if benzerlik in _ai.BENZERLIK_ARALIK else ""
+    geri = {"durum": "ADAY", "sinif": sinif, "q": q, "benzerlik": benzerlik}
     try:
         with _session(request) as session:
             if str(form.get("kapsam") or "") == "suzulen":
-                ids = _ai.ekran(session, durum="ADAY", sinif=sinif, q=q, sayfa_boyu=1)["tum_idler"]
+                ids = _ai.ekran(session, durum="ADAY", sinif=sinif, q=q, benzerlik=benzerlik, sayfa_boyu=1)["tum_idler"]
             else:
                 ids = [str(x) for x in form.getlist("party_id")]
             r = _ai.karar(session, principal, _now(), ids, onay=islem == "onayla", neden=str(form.get("neden") or ""))
