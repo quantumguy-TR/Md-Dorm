@@ -9,7 +9,7 @@
 <p>Bu alanda öğe yok.</p>
 {% else %}
 <table>
-  <thead><tr><th>Öğe</th><th>Sentetik kayıt</th>{% if tasarim %}<th>Tasarım satırı</th>{% endif %}{% if aktarilan %}<th>Kaynaktan aktarılan</th><th>Temiz</th><th>Asıl kayda geçen</th>{% endif %}</tr></thead>
+  <thead><tr><th>Öğe</th><th>Kayıt</th>{% if tasarim %}<th>Tasarım satırı</th>{% endif %}{% if aktarilan %}<th>Kaynaktan aktarılan</th><th>Temiz</th><th>Asıl kayda geçen</th>{% endif %}</tr></thead>
   <tbody>
   {% for oge in ogeler %}
     <tr>

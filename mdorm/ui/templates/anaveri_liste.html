@@ -8,14 +8,14 @@
   <button type="submit">Ara</button>
 </form>
 {% if not kayitlar %}
-<p>Bu öğede görünen kayıt yok. Sentetik yük DEV komutuyla yazılır.</p>
+<p>Bu öğede görünen kayıt yok.</p>
 {% else %}
 <table>
   <thead><tr><th>Kayıt</th><th>Durum</th></tr></thead>
   <tbody>
   {% for kayit in kayitlar %}
     <tr>
-      <td><a href="/anaveri/{{ sira }}/{{ indeks }}/{{ kayit.id }}">{{ kayit.ad }}</a> {% if kayit.sentetik %}<span class="chip warn">SENTETİK</span>{% endif %}</td>
+      <td><a href="/anaveri/{{ sira }}/{{ indeks }}/{{ kayit.id }}">{{ kayit.ad }}</a></td>
       <td>{{ kayit.durum }}</td>
     </tr>
   {% endfor %}

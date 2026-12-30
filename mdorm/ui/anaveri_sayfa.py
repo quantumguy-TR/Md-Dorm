@@ -32,8 +32,9 @@ _TABLO = {
     ),
 }
 
-# sira, öğe adı -> tablo, görünen sütun, süzgeç
-_SUZGEC = {
+# sira, öğe adı -> tablo, görünen sütun, deneme kaydı süzgeci. Bu süzgeç yalnız ilk geliştirmede yazılan
+# deneme (SENTETİK) kayıtlarını tanır; ekran bunları göstermez, sayıya katmaz.
+_DENEME = {
     (1, "Şirketin tahsilat kanalları"): ("collection_channel", "name", "name LIKE 'SENTETİK tahsilat kanalı%'"),
     (1, "Online Tahsilat"): ("collection_channel", "name", "name LIKE 'SENTETİK online tahsilat%'"),
     (1, "Bankalar"): ("bank_master", "name", "code LIKE 'SENTETIK-BNK-%'"),
@@ -90,10 +91,62 @@ _SUZGEC = {
 
 def _markalar() -> None:
     for ad in ("Tuvtürk", "Shell", "Total", "BYD", "Jaecco", "FIAT", "Jeep", "Alfa Romeo", "Opel", "Citroen", "DS", "Peugeot"):
-        _SUZGEC[(4, ad)] = ("brand", "name", f"name LIKE 'SENTETİK {ad} %'")
+        _DENEME[(4, ad)] = ("brand", "name", f"name LIKE 'SENTETİK {ad} %'")
 
 
 _markalar()
+
+# Gerçek kayıt süzgeci: öğenin gerçek kayıtları hangi tür alanıyla ayrılır. Yazılmayan öğe tablonun tümüdür.
+_TUR = {
+    (1, "Online Tahsilat"): "kind = 'ONLINE'",
+    (1, "DBS"): "kind = 'DBS'",
+    (1, "POSlar"): "kind = 'POS'",
+    (1, "Teminat Mektupları"): "kind = 'TEMINAT_MEKTUBU'",
+    (1, "İpotek"): "kind = 'IPOTEK'",
+    (1, "Çekler"): "kind = 'CEK'",
+    (1, "Senetler"): "kind = 'SENET'",
+    (4, "Tuvtürk"): "(name ILIKE '%tuvt%' OR name ILIKE '%TÜVTÜRK%')",
+    (5, "Akaryakıt"): "location_kind = 'AKARYAKIT'",
+    (5, "GES"): "location_kind = 'GES'",
+    (6, "Gerçek Kişi (MERNIS)"): "party_type = 'GERCEK'",
+    (6, "Tüzel Kişi (MERSIS)"): "party_type = 'TUZEL'",
+    (7, "Kargo"): "kind = 'KARGO'",
+    (7, "Nakliye"): "kind = 'NAKLIYE'",
+    (7, "Navlun"): "kind = 'NAVLUN'",
+    (7, "Depo İçi Transfer Operasyonları"): "kind = 'DEPO_ICI'",
+    (7, "Satınalma Hizmetleri"): "kind = 'SATINALMA'",
+    (7, "Satış Hizmetleri"): "kind = 'SATIS'",
+    (8, "İthalat"): "direction = 'ITHALAT'",
+    (8, "İhracat"): "direction = 'IHRACAT'",
+    (9, "ISG"): "kind = 'ISG'",
+    (9, "Çevre"): "kind = 'CEVRE'",
+    (9, "Teknoloji"): "kind = 'TEKNOLOJI'",
+    (9, "Temizlik"): "kind = 'TEMIZLIK'",
+    (13, "Taraf Kartı (MERSIS / MERNIS bağlı)"): (
+        "id IN (SELECT unnest(ARRAY[party_a, party_b, karsi_taraf_id, company_party_id]) FROM contract_card)"
+    ),
+}
+for _ad in ("Shell", "Total", "BYD", "Jaecco", "FIAT", "Jeep", "Alfa Romeo", "Opel", "Citroen", "Peugeot"):
+    _TUR[(4, _ad)] = f"name ILIKE '%{_ad}%'"
+_TUR[(4, "DS")] = "(name ILIKE 'DS %' OR name = 'DS' OR name ILIKE '% DS %')"
+
+
+def _deneme_disi(tablo: str, deneme: str) -> str:
+    """Deneme kaydını dışarıda bırakan koşul: ad süzgeci ve deneme kayıt defteri (sentetik_kayit)."""
+    kimlik = _kimlik(tablo)
+    return (
+        f"NOT COALESCE(({deneme}), false) AND NOT EXISTS "
+        f"(SELECT 1 FROM sentetik_kayit sk WHERE sk.tablo = '{tablo}' AND sk.kimlik = {tablo}.{kimlik})"
+    )
+
+
+def _suzgec_kur() -> dict:
+    sonuc = {}
+    for anahtar, (tablo, sutun, deneme) in _DENEME.items():
+        tur = _TUR.get(anahtar, "true")
+        ad_disi = f"COALESCE(CAST({sutun} AS text), '') NOT LIKE 'SENTET%'"
+        sonuc[anahtar] = (tablo, sutun, f"({tur}) AND {ad_disi} AND {_deneme_disi(tablo, deneme)}")
+    return sonuc
 
 
 def _nexus_ozet(request: Request) -> tuple[list, list]:
@@ -323,17 +376,26 @@ def _kimlik(tablo: str) -> str:
     return "code" if tablo == "contract_type" else "id"
 
 
+# Ekranın kullandığı süzgeç: öğenin gerçek kayıtları, deneme kaydı hariç.
+_SUZGEC = _suzgec_kur()
+
+
+def _sutunlar(session, tablo: str) -> set[str]:
+    return {
+        str(ad)
+        for ad in session.execute(
+            text("SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = :t"),
+            {"t": tablo},
+        ).scalars()
+    }
+
+
+def _kapsamli(session, tablo: str) -> bool:
+    return {"scope_sektor", "scope_firma"} <= _sutunlar(session, tablo)
+
+
 def _kapsam(session, principal, tablo: str) -> tuple[str, dict]:
-    var = session.execute(
-        text(
-            """
-            SELECT count(*) FROM information_schema.columns
-            WHERE table_schema = 'public' AND table_name = :t AND column_name IN ('scope_sektor', 'scope_firma')
-            """
-        ),
-        {"t": tablo},
-    ).scalar()
-    if int(var or 0) < 2:
+    if not _kapsamli(session, tablo):
         return "", {}
     from mdorm.scope import scope_sql
 
@@ -343,7 +405,10 @@ def _kapsam(session, principal, tablo: str) -> tuple[str, dict]:
 def _say(session, principal, tablo: str, suzgec: str) -> int:
     ek, params = _kapsam(session, principal, tablo)
     where = suzgec if not ek else f"({suzgec}) AND ({ek})"
-    rows = session.execute(text(f"SELECT * FROM {tablo} WHERE {where}"), params).mappings().all()
+    if tablo != "party" and not _kapsamli(session, tablo):
+        return int(session.execute(text(f"SELECT count(*) FROM {tablo} WHERE {where}"), params).scalar() or 0)
+    # Gerçek iş ortağı on binlerce satırdır: yalnız kapsam sütunları okunur, görünürlük satır satır denetlenir.
+    rows = session.execute(text(f"SELECT scope_sektor, scope_firma FROM {tablo} WHERE {where}"), params).mappings().all()
     return sum(1 for row in rows if _gorunur(session, principal, tablo, dict(row)))
 
 
@@ -367,7 +432,9 @@ def _alan_adet(session, principal, sira: int) -> int:
     toplam = 0
     for tablo in _TABLO[sira]:
         ek, params = _kapsam(session, principal, tablo)
-        sql = f"SELECT * FROM {tablo}" + (f" WHERE {ek}" if ek else "")
+        denemeler = [suzgec for t, _s, suzgec in _DENEME.values() if t == tablo]
+        kosul = _deneme_disi(tablo, " OR ".join(f"({d})" for d in denemeler) if denemeler else "false")
+        sql = f"SELECT * FROM {tablo} WHERE {kosul}" + (f" AND ({ek})" if ek else "")
         rows = session.execute(text(sql), params).mappings().all()
         toplam += sum(1 for row in rows if _gorunur(session, principal, tablo, dict(row)))
     return toplam
@@ -391,7 +458,11 @@ def _liste(session, principal, secim, q: str, sayfa: int):
         where.append(f"CAST({sutun} AS text) ILIKE :q")
         params["q"] = f"%{q.strip()}%"
     kimlik = _kimlik(tablo)
-    rows = session.execute(text(f"SELECT * FROM {tablo} WHERE {' AND '.join(where)} ORDER BY {sutun}"), params).mappings().all()
+    var = _sutunlar(session, tablo)
+    secilen = [ad for ad in dict.fromkeys((kimlik, sutun, "status", "party_type", "scope_sektor", "scope_firma")) if ad in var]
+    rows = session.execute(
+        text(f"SELECT {', '.join(secilen)} FROM {tablo} WHERE {' AND '.join(where)} ORDER BY {sutun}"), params
+    ).mappings().all()
     gorunen = [row for row in rows if _gorunur(session, principal, tablo, dict(row))]
     bas = (sayfa - 1) * _SAYFA
     dilim = gorunen[bas:bas + _SAYFA]
@@ -403,7 +474,7 @@ def _liste(session, principal, secim, q: str, sayfa: int):
             from mdorm.present import mask
 
             metin = mask(str(row.get(sutun) or "")) or ""
-        kayitlar.append({"id": govde.get(kimlik), "ad": metin, "durum": govde.get("status") or "", "sentetik": True})
+        kayitlar.append({"id": govde.get(kimlik), "ad": metin, "durum": govde.get("status") or ""})
     return kayitlar, len(gorunen)
 
 
