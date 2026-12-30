@@ -152,10 +152,11 @@ def _rapor_klasoru(tmp_path, vkn, mersis="0784000481982944"):
     d.mkdir()
     ara = _sirket(vkn, bayrak=["iflas"], band="yuksek", mersis=mersis)
     sirket = {
-        "mersis_no": mersis, "name": "ÖRNEK DOKUMA ANONİM ŞİRKETİ", "tax_id": vkn, "trade_registry_no": "54692",
-        "status": {"status": "aktif", "date": None}, "capital": 114000000, "founding": None,
-        "address": {"text": "ÖRNEK MAH. NO:5 OSMANGAZİ/BURSA", "city": "BURSA", "district": "OSMANGAZİ",
-                    "companies_at_address": 9, "risky_companies_at_address": 5},
+        "company": {"mersis_no": mersis, "name": "ÖRNEK DOKUMA ANONİM ŞİRKETİ", "tax_id": vkn, "trade_registry_no": "54692",
+                    "status": {"status": "aktif", "date": None}, "capital": 114000000, "tax_office": "ERTUĞRULGAZİ",
+                    "address": {"address": "ÖRNEK MAH. NO:5 OSMANGAZİ/BURSA", "city": "BURSA", "district": "OSMANGAZİ",
+                                "companies_at_address": 9, "risky_companies_at_address": 5}},
+        "founding": {"date": "1999-04-12", "legal_form": "Anonim Şirket", "nace_code": "13.30.01"},
         "branches": [{"name": "Ankara Şubesi", "mersis_no": mersis[:-1] + "5", "status": "kapanmis"},
                      {"name": "Doğubayazıt Şubesi", "mersis_no": mersis[:-1] + "7", "status": "aktif"}],
         "shareholders": [],
@@ -189,8 +190,10 @@ def test_kyb_rapor_yukle(client, tmp_path):
         assert kuru["durum"] == "KURU" and kuru["kisi"] == 2 and kuru["sube"] == 2 and kuru["ag_baglanti"] == 3
         assert session.execute(text("SELECT count(*) FROM party_sicil")).scalar() == 0
         s = kyb_rapor.yukle(session, KOMUT, NOW, party_id=p, klasor=d)
-        r = session.execute(text("SELECT kaynak, kart, sicil_no, ilce, durum, sube_sayisi, ham FROM party_sicil WHERE id = :i"),
+        r = session.execute(text("SELECT kaynak, kart, sicil_no, ilce, durum, sube_sayisi, ham, adres, vergi_dairesi, isletme_turu, nace_ana, kurulus_tescil::text AS kt FROM party_sicil WHERE id = :i"),
                             {"i": s["sicil_id"]}).mappings().one()
+        assert (r["adres"], r["vergi_dairesi"], r["isletme_turu"], r["nace_ana"], r["kt"]) == (
+            "ÖRNEK MAH. NO:5 OSMANGAZİ/BURSA", "ERTUĞRULGAZİ", "Anonim Şirket", "13.30.01", "1999-04-12")
         assert (r["kaynak"], r["kart"], r["sicil_no"], r["ilce"], r["durum"], r["sube_sayisi"]) == (
             "KYB_RADAR_ARAMA", "RAPOR", "54692", "OSMANGAZİ", "AKTIF", 2)
         assert r["ham"]["sirket"]["risk_score"]["band"] == "yuksek" and r["ham"]["ubo"]["status"] == "undetermined"

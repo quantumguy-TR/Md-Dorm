@@ -156,23 +156,31 @@ def alan_uret(veri: dict, vkn: str) -> tuple[dict, dict]:
     if ara_sirket is None:
         raise RaporHatasi("Arama yanıtında bu VKN ile birebir eşleşen şirket yok.")
     rapor = veri["sirket"] if isinstance(veri["sirket"], dict) else {}
+    # Yanıt: üst düzeyde company{...} ile management, shareholders, branches, risk_flags, founding, data_date.
+    # Eski/düz biçimde hepsi tek sözlükte olabilir; her alan önce üst düzeyde, sonra company içinde aranır.
     rapor_sirket = rapor.get("company") if isinstance(rapor.get("company"), dict) else rapor
-    mersis = _metin(_al(rapor_sirket, "mersis_no")) or str(ara_sirket.get("mersis_no") or "")
+    birlesik = {**rapor_sirket, **{k: v for k, v in rapor.items() if k != "company" and v not in (None, "", [], {})}}
+    mersis = _metin(rapor_sirket.get("mersis_no") or rapor.get("mersis_no")) or str(ara_sirket.get("mersis_no") or "")
     if mersis != str(ara_sirket.get("mersis_no") or ""):
         raise RaporHatasi("Rapor MERSİS numarası arama sonucuyla aynı değil.")
-    rv = _metin(_al(rapor_sirket, "tax_id"))
+    rv = _metin(rapor_sirket.get("tax_id") or rapor.get("tax_id"))
     if rv and rv != vkn:
         raise RaporHatasi("Rapor vergi numarası iş ortağının VKN'si ile aynı değil.")
-    durum_kod = _metin(_al(rapor_sirket, "status")) or str((ara_sirket.get("status") or {}).get("status") or "")
-    sermaye = _al(rapor_sirket, "capital")
+    durum_kod = _metin(birlesik.get("status")) or str((ara_sirket.get("status") or {}).get("status") or "")
+    sermaye = birlesik.get("capital")
+    if isinstance(sermaye, dict):
+        sermaye = _al(sermaye, "amount", "value", "capital")
     if sermaye is None:
         sermaye = ara_sirket.get("capital")
     tutar = Decimal(str(sermaye)) if isinstance(sermaye, (int, float)) and not isinstance(sermaye, bool) else None
-    adres = rapor_sirket.get("address") if isinstance(rapor_sirket.get("address"), dict) else {}
-    yonetim = _liste(rapor_sirket, "management", "officers", "directors", "executives", "authorized_persons")
-    ortaklar = _liste(rapor_sirket, "shareholders", "partners")
-    subeler = _liste(rapor_sirket, "branches")
-    serhler = _serhler(rapor_sirket, ara_sirket)
+    adres = birlesik.get("address") if isinstance(birlesik.get("address"), dict) else {}
+    kurulus = birlesik.get("founding") if isinstance(birlesik.get("founding"), dict) else {}
+    nace = _al(kurulus, "nace_code", "nace_codes", "nace") or birlesik.get("nace_code")
+    nace_liste = [_metin(n) for n in (nace if isinstance(nace, list) else [nace]) if _metin(n)]
+    yonetim = _liste(birlesik, "management", "officers", "directors", "executives", "authorized_persons")
+    ortaklar = _liste(birlesik, "shareholders", "partners")
+    subeler = _liste(birlesik, "branches")
+    serhler = _serhler(birlesik, ara_sirket)
     ubo = veri.get("ubo") if isinstance(veri.get("ubo"), dict) else {}
     ubo_not = ""
     if ubo:
@@ -181,16 +189,20 @@ def alan_uret(veri: dict, vkn: str) -> tuple[dict, dict]:
                    f"kişi {len(ubo.get('beneficial_owners') or [])}")
     alan = {
         "bulunamadi": False,
-        "unvan": _metin(_al(rapor_sirket, "name", "title")) or str(ara_sirket.get("name") or ""),
+        "unvan": _metin(birlesik.get("name") or birlesik.get("title")) or str(ara_sirket.get("name") or ""),
         "mersis_no": mersis, "vergi_no": vkn,
-        "sicil_no": _metin(_al(rapor_sirket, "trade_registry_no", "registry_no")),
-        "sicil_mudurlugu": _metin(_al(rapor_sirket, "registry_office", "trade_registry_office")),
+        "sicil_no": _metin(birlesik.get("trade_registry_no") or birlesik.get("registry_no")),
+        "sicil_mudurlugu": _metin(birlesik.get("registry_office") or birlesik.get("trade_registry_office")),
+        "isletme_turu": _metin(_al(kurulus, "legal_form", "type")) or _metin(birlesik.get("legal_form")),
+        "vergi_dairesi": _metin(birlesik.get("tax_office")),
+        "nace_ana": nace_liste[0] if nace_liste else "", "nace_kodlari": nace_liste,
         "merkez_sube": "MERKEZ",
-        "kurulus_tescil": _tarih(_al(rapor_sirket, "founding", "founding_date", "registration_date")),
+        "kurulus_tescil": _tarih(_al(kurulus, "date", "founding_date", "registration_date", "registered_at")
+                                 or birlesik.get("founding_date")) if kurulus or birlesik.get("founding_date") else None,
         "durum": DURUM.get(durum_kod, durum_kod.upper()),
-        "adres": _metin(_al(adres, "text", "full", "full_text", "line")) if adres else _metin(_al(rapor_sirket, "address")),
-        "il": _metin(_al(adres, "city")) or _metin(_al(rapor_sirket, "city")) or str(ara_sirket.get("city") or ""),
-        "ilce": _metin(_al(adres, "district")) or _metin(_al(rapor_sirket, "district")),
+        "adres": _metin(_al(adres, "address", "text", "full", "full_text", "line")) if adres else _metin(birlesik.get("address")),
+        "il": _metin(adres.get("city")) or _metin(birlesik.get("city")) or str(ara_sirket.get("city") or ""),
+        "ilce": _metin(adres.get("district")) or _metin(birlesik.get("district")),
         "sermaye": str(sermaye) if tutar is not None else "", "sermaye_tutar": tutar,
         "sermaye_para_birimi": "TRY" if tutar is not None else "",
         "iflas_konkordato": "; ".join(r["tur"] for r in serhler if r["tur"] in ("IFLAS", "KONKORDATO")),
@@ -206,7 +218,7 @@ def alan_uret(veri: dict, vkn: str) -> tuple[dict, dict]:
     }
     ham = {"kaynak": "fraud.com KYB Radar /v1/sirket + /ubo + /ag (ücretli rapor, dosyadan)",
            "eslesen_sayisi": adet, "sirket": ara_sirket, "rapor": rapor, "ubo": veri.get("ubo"), "ag": veri.get("ag"),
-           "data_date": _metin(_al(rapor_sirket, "data_date"))}
+           "data_date": _metin(birlesik.get("data_date"))}
     return alan, ham
 
 
