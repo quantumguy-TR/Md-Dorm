@@ -149,6 +149,14 @@ def main(argv: list[str] | None = None) -> int:
     si_kyb.add_argument("--yenile-gun", type=int, default=None)
     si_kyb.add_argument("--kuru", action="store_true", help="Yalnız aday sayısını verir; istek atmaz, yazmaz")
     si_kyb.add_argument("--risk", action="store_true", help="Bitince taranan kartlarda risk kurallarını çalıştırır (öneri)")
+    si_kr = sicil_sub.add_parser("kyb-rapor-yukle", help="Sunucuda saklanan fraud.com KYB tam rapor dosyalarını sicil kaydı olarak yazar; istek atmaz, kontör harcamaz")
+    si_kr.add_argument("--party-id", required=True)
+    si_kr.add_argument("--klasor", required=True, help="ara.json, sirket.json, ubo.json, ag.json bulunan klasör")
+    si_kr.add_argument("--kuru", action="store_true", help="Yazmadan ne yazılacağını gösterir")
+    si_kr.add_argument("--risk", action="store_true", help="Yazdıktan sonra bu kartta risk kurallarını çalıştırır (öneri)")
+    si_tr = sicil_sub.add_parser("turet", help="Kontörsüz: unvandan şirket türü, kapanmış şirkette terkin tarihi (yeni TURETIM satırı); istek atmaz")
+    si_tr.add_argument("--kuru", action="store_true", help="Yazmadan kaç kartın dolacağını gösterir")
+    si_tr.add_argument("--party-id", action="append", default=None)
     sicil_sub.add_parser("ozet")
     sicil_sub.add_parser("ayar")
     sicil_sub.add_parser("bakiye")
@@ -467,6 +475,26 @@ def _sicil(args) -> int:
                 ids = [r[0] for r in session.execute(
                     text("SELECT DISTINCT party_id FROM party_sicil WHERE kaynak = :k"), {"k": kyb.KAYNAK})]
                 sonuc["risk"] = risk.hesapla(session, actor, datetime.now(timezone.utc), party_ids=ids) if ids else {}
+        elif args.islem == "turet":
+            from mdorm import sicil_turet
+
+            sonuc = sicil_turet.calistir(session, actor, datetime.now(timezone.utc), kuru=args.kuru, party_ids=args.party_id)
+        elif args.islem == "kyb-rapor-yukle":
+            from pathlib import Path
+
+            from mdorm import kyb_rapor
+
+            try:
+                sonuc = kyb_rapor.yukle(session, actor, datetime.now(timezone.utc), party_id=args.party_id,
+                                        klasor=Path(args.klasor), kuru=args.kuru)
+            except kyb_rapor.RaporHatasi as exc:
+                session.rollback()
+                print(json.dumps({"durum": "HATA", "neden": str(exc)}, ensure_ascii=False))
+                return 2
+            if args.risk and not args.kuru:
+                from mdorm import risk
+
+                sonuc["risk"] = risk.hesapla(session, actor, datetime.now(timezone.utc), party_ids=[args.party_id])
         elif args.islem == "ayar":
             from mdorm import tobb
 
