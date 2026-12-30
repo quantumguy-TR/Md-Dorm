@@ -143,3 +143,80 @@ def test_kyb_ekrani_ve_kart(client, tmp_path):
     kart = client.get(f"/partiler/{p2}")
     assert kart.status_code == 200
     assert "KYB Radar (fraud.com)" in kart.text and "Kritik (60+) (3)" in kart.text and "iflas" in kart.text
+
+
+def _rapor_klasoru(tmp_path, vkn, mersis="0784000481982944"):
+    import json
+
+    d = tmp_path / "kyb-rapor"
+    d.mkdir()
+    ara = _sirket(vkn, bayrak=["iflas"], band="yuksek", mersis=mersis)
+    sirket = {
+        "mersis_no": mersis, "name": "ÖRNEK DOKUMA ANONİM ŞİRKETİ", "tax_id": vkn, "trade_registry_no": "54692",
+        "status": {"status": "aktif", "date": None}, "capital": 114000000, "founding": None,
+        "address": {"text": "ÖRNEK MAH. NO:5 OSMANGAZİ/BURSA", "city": "BURSA", "district": "OSMANGAZİ",
+                    "companies_at_address": 9, "risky_companies_at_address": 5},
+        "branches": [{"name": "Ankara Şubesi", "mersis_no": mersis[:-1] + "5", "status": "kapanmis"},
+                     {"name": "Doğubayazıt Şubesi", "mersis_no": mersis[:-1] + "7", "status": "aktif"}],
+        "shareholders": [],
+        "management": [
+            {"name": "ÖRNEK DENETİM LTD. ŞTİ.", "role": "Denetçi", "start_date": "2026-11-19", "announcement_no": "21453"},
+            {"name": "Ali Örnek", "id_masked": "498******66", "role": "YK Başkanı", "start_date": "2025-12-22",
+             "representation": "müşterek", "announcement_no": "23161"},
+        ],
+        "risk_flags": [{"flag": "iflas", "active": True, "last_stage": "talep", "first_date": "2021-05-26",
+                        "last_date": "2021-05-26", "event_count": 1, "evidence_announcement_no": 297652},
+                       {"flag": "haciz", "active": False}],
+        "data_date": "2026-12-28",
+    }
+    yaz = {"ara": {"status": 200, "body": {"total": 1, "companies": [ara]}}, "sirket": {"status": 200, "body": sirket},
+           "ubo": {"status": "undetermined", "unresolved_pct": 100, "beneficial_owners": [], "chain": []},
+           "ag": {"links": [{"mersis_no": "0274163097500001"}] * 3}}
+    for ad, v in yaz.items():
+        (d / f"{ad}.json").write_text(json.dumps(v, ensure_ascii=False), encoding="utf-8")
+    return d
+
+
+def test_kyb_rapor_yukle(client, tmp_path):
+    """0.1.184: sunucuda saklanan ücretli rapor dosyaları istek atmadan sicil kaydına yazılır."""
+    from mdorm import kyb_rapor
+
+    vkn = sentetik_vkn()
+    with client.app.state.session_factory() as session:
+        p = _ortak(session, tmp_path, vkn)
+        d = _rapor_klasoru(tmp_path, vkn)
+        kuru = kyb_rapor.yukle(session, KOMUT, NOW, party_id=p, klasor=d, kuru=True)
+        assert kuru["durum"] == "KURU" and kuru["kisi"] == 2 and kuru["sube"] == 2 and kuru["ag_baglanti"] == 3
+        assert session.execute(text("SELECT count(*) FROM party_sicil")).scalar() == 0
+        s = kyb_rapor.yukle(session, KOMUT, NOW, party_id=p, klasor=d)
+        r = session.execute(text("SELECT kaynak, kart, sicil_no, ilce, durum, sube_sayisi, ham FROM party_sicil WHERE id = :i"),
+                            {"i": s["sicil_id"]}).mappings().one()
+        assert (r["kaynak"], r["kart"], r["sicil_no"], r["ilce"], r["durum"], r["sube_sayisi"]) == (
+            "KYB_RADAR_ARAMA", "RAPOR", "54692", "OSMANGAZİ", "AKTIF", 2)
+        assert r["ham"]["sirket"]["risk_score"]["band"] == "yuksek" and r["ham"]["ubo"]["status"] == "undetermined"
+        serh = session.execute(text("SELECT tur, aciklama, karar_tarihi FROM party_sicil_serh WHERE sicil_id = :i"),
+                               {"i": s["sicil_id"]}).all()
+        assert len(serh) == 1 and serh[0][0] == "IFLAS" and serh[0][2] is None
+        assert "talep" in serh[0][1] and "297652" in serh[0][1] and "2021-05-26" in serh[0][1]
+        kisi = session.execute(text("SELECT tur, gorev, musterek, yetki_baslangic::text FROM party_sicil_kisi WHERE sicil_id = :i ORDER BY tur, sira"),
+                               {"i": s["sicil_id"]}).all()
+        assert [tuple(k) for k in kisi] == [("DENETCI", "Denetçi", "", "2026-11-19"), ("YETKILI", "YK Başkanı", "EVET", "2025-12-22")]
+        # Ekran ve iş ortağı kutusu son satırı okur: bant ve bayrak aynı kalır.
+        kb = kyb.kart_bilgisi(session, p)
+        assert kb["bant"] == "yuksek" and kb["bayraklar"] == ["iflas"]
+        r3 = risk.hesapla(session, KOMUT, NOW, party_ids=[p])
+        assert r3["bakilan"] == 1 and "R3_IFLAS_KONKORDATO" in {b["kod"] for b in risk.bulgular(session, p, NOW)}
+
+
+def test_kyb_rapor_vkn_uyusmazsa_yazmaz(client, tmp_path):
+    from mdorm import kyb_rapor
+
+    with client.app.state.session_factory() as session:
+        p = _ortak(session, tmp_path, sentetik_vkn())
+        d = _rapor_klasoru(tmp_path, sentetik_vkn())
+        try:
+            kyb_rapor.yukle(session, KOMUT, NOW, party_id=p, klasor=d)
+            raise AssertionError("hata bekleniyordu")
+        except kyb_rapor.RaporHatasi:
+            pass
+        assert session.execute(text("SELECT count(*) FROM party_sicil")).scalar() == 0
