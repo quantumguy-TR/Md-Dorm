@@ -64,33 +64,44 @@ def onaylar(principal: Principal | None) -> bool:
 
 
 _KARTLAR = f"""
-WITH musteri AS (
-    SELECT DISTINCT a.party_id FROM aktarim_satir a
-    WHERE a.durum = 'TERFI' AND a.party_id IS NOT NULL AND coalesce(a.ham ->> 'kart_kodu', '') LIKE '{MUSTERI_ONEK}%'
+WITH ak AS (
+    -- Aktarım satırları kart başına tek geçişte toplanır (0.1.180: kart başına alt sorgu tüm tabloyu tarıyordu).
+    SELECT a.party_id,
+           bool_or(a.durum = 'TERFI' AND coalesce(a.ham ->> 'kart_kodu', '') LIKE '{MUSTERI_ONEK}%') AS musteri,
+           bool_or(a.durum = 'TERFI' AND coalesce(a.diger ->> 'il', a.ham ->> 'il', '') <> '') AS logo_il,
+           bool_or(a.durum = 'TERFI' AND coalesce(a.diger ->> 'adres', a.ham ->> 'adres', '') <> '') AS adres,
+           bool_or(a.durum = 'TERFI' AND coalesce(a.diger ->> 'vergi_dairesi', a.ham ->> 'vergi_dairesi', '') <> '') AS vergi_dairesi,
+           bool_or(a.durum IN ('SORUNLU', 'KAYNAKTA_DEGISTI')) AS aktarim_sorun
+    FROM aktarim_satir a WHERE a.party_id IS NOT NULL {{ak_ek}}
+    GROUP BY a.party_id
 ), kyb AS (
     SELECT DISTINCT ON (s.party_id) s.party_id, s.id AS sicil_id, s.unvan, s.mersis_no, s.vergi_no, s.durum, s.il,
            s.bulunamadi, s.ham
-    FROM party_sicil s WHERE s.kaynak = '{KYB_KAYNAK}'
+    FROM party_sicil s WHERE s.kaynak = '{KYB_KAYNAK}' {{s_ek}}
     ORDER BY s.party_id, s.sorgu_zamani DESC, s.id DESC
+), vkn AS (
+    SELECT i.party_id, array_agg(i.id_value) AS vkn FROM party_identifier i
+    WHERE i.id_type = 'VKN' AND i.active GROUP BY i.party_id
+), oneri AS (
+    SELECT DISTINCT ON (r.party_id) r.party_id, r.seviye FROM party_risk r WHERE r.tur = 'KURAL'
+    ORDER BY r.party_id, r.zaman DESC, r.id DESC
+), engel AS (
+    SELECT DISTINCT r.party_id FROM party_risk r WHERE r.tur = 'KARAR' AND r.seviye IN ('ORTA', 'YUKSEK')
+      AND (r.gecerlilik_bitis IS NULL OR r.gecerlilik_bitis > CURRENT_DATE)
+), bag AS (
+    SELECT l.party_id, count(*) AS firma_bagi FROM party_company_link l WHERE l.status = 'AKTIF' GROUP BY l.party_id
 )
 SELECT p.id, p.code, p.status, p.title_raw, p.title_norm, p.party_type, p.scope_sektor, p.scope_firma,
-       (SELECT array_agg(i.id_value) FROM party_identifier i WHERE i.party_id = p.id AND i.id_type = 'VKN' AND i.active) AS vkn,
-       k.sicil_id, k.unvan AS kyb_unvan, k.mersis_no, k.vergi_no AS kyb_vkn, k.durum AS kyb_durum, k.il AS kyb_il,
-       k.bulunamadi, k.ham,
-       (SELECT r.seviye FROM party_risk r WHERE r.party_id = p.id AND r.tur = 'KURAL' ORDER BY r.zaman DESC, r.id DESC LIMIT 1) AS oneri,
-       EXISTS (SELECT 1 FROM party_risk r WHERE r.party_id = p.id AND r.tur = 'KARAR' AND r.seviye IN ('ORTA', 'YUKSEK')
-               AND (r.gecerlilik_bitis IS NULL OR r.gecerlilik_bitis > CURRENT_DATE)) AS karar_engel,
-       (SELECT count(*) FROM party_company_link l WHERE l.party_id = p.id AND l.status = 'AKTIF') AS firma_bagi,
-       (SELECT bool_or(coalesce(a.diger ->> 'il', a.ham ->> 'il', '') <> '') FROM aktarim_satir a
-         WHERE a.party_id = p.id AND a.durum = 'TERFI') AS logo_il,
-       (SELECT bool_or(coalesce(a.diger ->> 'adres', a.ham ->> 'adres', '') <> '') FROM aktarim_satir a
-         WHERE a.party_id = p.id AND a.durum = 'TERFI') AS adres,
-       (SELECT bool_or(coalesce(a.diger ->> 'vergi_dairesi', a.ham ->> 'vergi_dairesi', '') <> '') FROM aktarim_satir a
-         WHERE a.party_id = p.id AND a.durum = 'TERFI') AS vergi_dairesi,
-       EXISTS (SELECT 1 FROM aktarim_satir a WHERE a.party_id = p.id AND a.durum IN ('SORUNLU', 'KAYNAKTA_DEGISTI')) AS aktarim_sorun
+       v.vkn, k.sicil_id, k.unvan AS kyb_unvan, k.mersis_no, k.vergi_no AS kyb_vkn, k.durum AS kyb_durum, k.il AS kyb_il,
+       k.bulunamadi, k.ham, o.seviye AS oneri, (e.party_id IS NOT NULL) AS karar_engel,
+       coalesce(b.firma_bagi, 0) AS firma_bagi, ak.logo_il, ak.adres, ak.vergi_dairesi, ak.aktarim_sorun
 FROM party p
-JOIN musteri m ON m.party_id = p.id
+JOIN ak ON ak.party_id = p.id AND ak.musteri
 LEFT JOIN kyb k ON k.party_id = p.id
+LEFT JOIN vkn v ON v.party_id = p.id
+LEFT JOIN oneri o ON o.party_id = p.id
+LEFT JOIN engel e ON e.party_id = p.id
+LEFT JOIN bag b ON b.party_id = p.id
 WHERE p.party_type = 'TUZEL' {{ek}}
 ORDER BY p.code
 """
@@ -141,8 +152,11 @@ def _guncel(session: Session, party_ids: list[str] | None = None) -> dict[str, d
 
 
 def degerlendir(session: Session, party_ids: list[str] | None = None) -> list[dict]:
-    ek = "AND p.id = ANY (:ids)" if party_ids else ""
-    rows = session.execute(text(_KARTLAR.format(ek=ek)), {"ids": party_ids} if party_ids else {}).mappings().all()
+    if party_ids:
+        sql = _KARTLAR.format(ek="AND p.id = ANY (:ids)", ak_ek="AND a.party_id = ANY (:ids)", s_ek="AND s.party_id = ANY (:ids)")
+    else:
+        sql = _KARTLAR.format(ek="", ak_ek="", s_ek="")
+    rows = session.execute(text(sql), {"ids": party_ids} if party_ids else {}).mappings().all()
     sonuc = []
     for r in rows:
         k = _kontrol(dict(r))
