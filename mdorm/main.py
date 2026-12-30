@@ -28,6 +28,7 @@ from mdorm.altin_aday import router as altin_router
 from mdorm.ilerleme_api import router as ilerleme_router
 from mdorm.clm_taraf import router as clm_router
 from mdorm.kalite_ozeti import router as kalite_router
+from mdorm.kyb_ozeti import router as kyb_ozeti_router
 from mdorm.config import Settings, get_settings
 from mdorm.db import assert_runtime_db, make_engine, make_session_factory
 from mdorm.clm_gate import clm_path_allowed, nexus_okuyucu_yolu
@@ -296,6 +297,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(anaveri_router)
     app.include_router(clm_router)
     app.include_router(kalite_router)
+    app.include_router(kyb_ozeti_router)
     app.include_router(altin_router)
     app.include_router(ilerleme_router)
     app.include_router(extra_router)
