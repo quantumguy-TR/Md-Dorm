@@ -552,6 +552,9 @@ def parti(party_id: str, request: Request):
         from mdorm import kyb_aday as _ka
 
         kyb_aday = _ka.kart_durumu(session, party_id)
+        from mdorm import tur_duzeltme as _td
+
+        tur_duzelt = _td.kart_durumu(session, party_id)
         from mdorm import kisi_kurum as _kk
         from mdorm.present import _gercek_tam
 
@@ -567,7 +570,7 @@ def parti(party_id: str, request: Request):
         request, "parti.html", _ctx(request, kayit=view, sicil=sicil_kaydi, risk=risk_durum, risk_ad=_risk.SEVIYE_AD,
                                     akis=akis, dogrulama=dogrulama, kurum_baglari=kurum_baglari, bireysel_musteri=bireysel,
                                     kyb=kyb_bilgi, altin_isaret=altin_isaret,
-                                    kyb_aday=kyb_aday)
+                                    kyb_aday=kyb_aday, tur_duzelt=tur_duzelt)
     )
 
 
@@ -1393,6 +1396,67 @@ async def altin_isaret_karar(request: Request):
         return RedirectResponse("/altin-isaret?" + urlencode({**geri, "hata": exc.mesaj}), status_code=303)
     ozet = f"onaylanan {r['onaylanan']}, reddedilen {r['reddedilen']}, kontrolü geçmeyen {r['kontrol_gecmedi']}, aday olmayan {r['aday_degil']}"
     return RedirectResponse("/altin-isaret?" + urlencode({**geri, "sonuc": ozet}), status_code=303)
+
+
+@router.get("/tur-duzelt", response_class=HTMLResponse)
+def tur_duzelt_sayfa(request: Request, durum: str = "ADAY", sinif: str = "", q: str = "", sayfa: int = 1, hata: str = "", sonuc: str = ""):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    from mdorm import tur_duzeltme as _td
+    from mdorm.present import _gercek_tam
+
+    if not _td.onaylar(principal):
+        return templates.TemplateResponse(request, "hata.html", _ctx(request, kod="YETKI", mesaj="Kart türü düzeltmesini tüm kapsamlı Ana Veri Birimi görür ve onaylar."), status_code=403)
+    durum = durum if durum in _td.DURUM_AD or durum == "" else "ADAY"
+    sinif = sinif if sinif in _td.SINIF_AD else ""
+    q = (q or "")[:80]
+    with _session(request) as session:
+        v = _td.ekran(session, durum=durum, sinif=sinif, q=q, sayfa=sayfa)
+    if not _gercek_tam(principal):
+        for r in v["satirlar"]:
+            if r["party_type"] == "GERCEK":
+                r["title_raw"] = "(gerçek kişi)"
+    from urllib.parse import urlencode
+
+    suzgec = {"durum": durum, "sinif": sinif, "q": q}
+    return templates.TemplateResponse(
+        request, "tur_duzelt.html",
+        _ctx(request, v=v, suzgec=suzgec, sorgu=urlencode({k: x for k, x in suzgec.items() if x}), durum_ad=_td.DURUM_AD,
+             sinif_ad=_td.SINIF_AD, hata=hata, sonuc=sonuc),
+    )
+
+
+@router.post("/tur-duzelt/karar")
+async def tur_duzelt_karar(request: Request):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    form = await request.form()
+    _form_csrf(principal, str(form.get("csrf") or ""))
+    from urllib.parse import urlencode
+
+    from mdorm import tur_duzeltme as _td
+    from mdorm.party import utcnow as _now
+
+    islem = str(form.get("islem") or "")
+    sinif = str(form.get("sinif") or "")
+    sinif = sinif if sinif in _td.SINIF_AD else ""
+    q = str(form.get("q") or "")[:80]
+    geri = {"durum": "ADAY", "sinif": sinif, "q": q}
+    try:
+        with _session(request) as session:
+            if str(form.get("kapsam") or "") == "tumu":
+                if not _td.onaylar(principal):
+                    raise MdormError("YETKI", "Kart türü düzeltmesini tüm kapsamlı Ana Veri Birimi onaylar.", 403)
+                ids = _td.ekran(session, durum="ADAY", sinif=sinif, q=q)["tum_idler"]
+            else:
+                ids = [str(x) for x in form.getlist("party_id")]
+            r = _td.karar(session, principal, _now(), ids, onay=islem == "onayla", neden=str(form.get("neden") or ""))
+    except MdormError as exc:
+        return RedirectResponse("/tur-duzelt?" + urlencode({**geri, "hata": exc.mesaj}), status_code=303)
+    ozet = f"onaylanan {r['onaylanan']}, reddedilen {r['reddedilen']}, kontrolü geçmeyen {r['kontrol_gecmedi']}, aday olmayan {r['aday_degil']}"
+    return RedirectResponse("/tur-duzelt?" + urlencode({**geri, "sonuc": ozet}), status_code=303)
 
 
 @router.get("/kyb-aday", response_class=HTMLResponse)

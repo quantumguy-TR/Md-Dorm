@@ -383,7 +383,9 @@ def terfi(session: Session, principal: Principal, parti: str, now: datetime, *, 
             baglanan += 1
         else:
             row = {
-                "tur": g["tur"], "unvan_aday": g["unvan"], "vkn_aday": [g["vkn"]] if g["vkn"] else [],
+                # 0.1.186: "tuzel" yazıp yalnız T.C. kimlik numarası taşıyan satır kişidir (11.12 aktarımındaki 1.157 kart);
+                # kaynak satırın türü (fark anahtarı) değişmez, yalnız açılan kartın türü düzelir.
+                "tur": "GERCEK" if g["tckn"] and not g["vkn"] else g["tur"], "unvan_aday": g["unvan"], "vkn_aday": [g["vkn"]] if g["vkn"] else [],
                 "tckn_aday": [g["tckn"]] if g["tckn"] else [],
                 "mersis_aday": [g["mersis"]] if g["mersis"] and not g["tckn"] else [],
                 "scope_firma": [c[0] for c in ciftler], "scope_sektor": [c[1] for c in ciftler], "oneren": p["yukleyen"],

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Kart türü düzeltme{% endblock %}
+{% block body %}
+<h1>Kart türü düzeltme: şirket olarak açılmış kişi kartları</h1>
+<p class="muted">Bu kartlar Logo aktarımında "şirket" (tüzel kişi) olarak geldi, ama vergi numarası yok; yalnız geçerli bir T.C. kimlik numarası var ve unvanı kişi adı. Sicil kaydı ve sözleşmesi olan kart listeye alınmaz; unvanında şirket eki ya da rakam olan kart elle incelenmek üzere dışarıda bırakılır. Onaylanan kart gerçek kişi kartına çevrilir ve kişisel veri sayılır: adı ve kimlik numarası, kişisel veri yetkisi olmayan kullanıcılara gizli gösterilir. Değişiklik kartın yeni sürümü olarak kaydedilir, önceki sürüm saklanır.</p>
+{% if hata %}<p class="chip warn">{{ hata }}</p>{% endif %}
+{% if sonuc %}<p class="chip">{{ sonuc }}</p>{% endif %}
+<p>{% for d, a in durum_ad.items() %}<a class="chip{% if suzgec.durum == d %} warn{% endif %}" href="/tur-duzelt?durum={{ d }}">{{ a }}: {{ v.ozet[d] }}</a> {% endfor %}</p>
+<form method="get" action="/tur-duzelt" class="filtre">
+  <label>Durum <select name="durum"><option value="">Tümü</option>{% for d, a in durum_ad.items() %}<option value="{{ d }}" {% if suzgec.durum == d %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></label>
+  <label>Sınıf <select name="sinif"><option value="">Tümü</option>{% for s, a in sinif_ad.items() %}<option value="{{ s }}" {% if suzgec.sinif == s %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></label>
+  <label>Ara <input name="q" value="{{ suzgec.q or '' }}" placeholder="kod ya da unvan"></label>
+  <button type="submit">Süz</button>
+</form>
+<p>Bulunan: {{ v.bulunan }} kart · sayfa {{ v.sayfa }} / {{ v.sayfa_sayisi }}</p>
+{% if v.satirlar %}
+<form method="post" action="/tur-duzelt/karar">
+  <input type="hidden" name="csrf" value="{{ principal.csrf }}">
+  <input type="hidden" name="q" value="{{ suzgec.q }}">
+  <input type="hidden" name="sinif" value="{{ suzgec.sinif }}">
+  <table>
+    <thead><tr><th></th><th>Kod</th><th>Unvan</th><th>Sınıf</th><th>Logo firmaları</th><th>Şimdiki tür</th><th>Durum</th></tr></thead>
+    <tbody>
+    {% for r in v.satirlar %}
+    <tr>
+      <td>{% if r.durum == 'ADAY' %}<input type="checkbox" name="party_id" value="{{ r.party_id }}">{% endif %}</td>
+      <td><a href="/partiler/{{ r.party_id }}">{{ r.code }}</a></td>
+      <td>{{ r.title_raw }}</td>
+      <td>{{ sinif_ad.get(r.sinif, r.sinif) }}</td>
+      <td>{{ r.firmalar or '-' }}</td>
+      <td>{{ 'Gerçek kişi' if r.party_type == 'GERCEK' else 'Tüzel kişi' }}</td>
+      <td>{{ durum_ad[r.durum] }}{% if r.durum != 'ADAY' %} · {{ r.pozisyon }} · {{ r.neden }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if suzgec.durum == 'ADAY' %}
+  <p><label>Gerekçe <input name="neden" required minlength="3" size="60" placeholder="ör. vergi numarası yok, kimlik numarası geçerli, unvan kişi adı"></label></p>
+  <p>
+    <button type="submit" name="islem" value="onayla">Seçilenleri kişi kartına çevir</button>
+    <button type="submit" name="islem" value="reddet" class="ghost">Seçilenleri reddet</button>
+  </p>
+  <p>
+    <label><input type="checkbox" name="kapsam" value="tumu"> Seçim yerine bu süzgeçteki tüm {{ v.bulunan }} adaya uygula</label>
+  </p>
+  {% endif %}
+</form>
+<p>{% if v.sayfa > 1 %}<a href="/tur-duzelt?{{ sorgu }}&amp;sayfa={{ v.sayfa - 1 }}">← önceki</a>{% endif %}
+   {% if v.sayfa < v.sayfa_sayisi %} <a href="/tur-duzelt?{{ sorgu }}&amp;sayfa={{ v.sayfa + 1 }}">sonraki →</a>{% endif %}</p>
+{% else %}
+<p class="muted">Bu süzgeçte aday yok. Adaylar BT'nin "mdorm tur-duzelt oner" komutuyla yazılır.</p>
+{% endif %}
+{% endblock %}
