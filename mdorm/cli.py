@@ -173,6 +173,10 @@ def main(argv: list[str] | None = None) -> int:
     alt_sub = alt_p.add_subparsers(dest="islem", required=True)
     al_oner = alt_sub.add_parser("oner", help="ALTIN-KAYIT-1 kuralını çalıştırır: ADAY / DUSTU yazar")
     al_oner.add_argument("--kuru", action="store_true", help="Yalnız sayar, yazmaz")
+    tur_p = sub.add_parser("tur-duzelt", help="Yalnız T.C. kimlik numarası taşıyan tüzel kartlar için TÜZEL → GERÇEK önerisi (onay ekrandan)")
+    tur_sub = tur_p.add_subparsers(dest="islem", required=True)
+    tu_oner = tur_sub.add_parser("oner", help="TUR-DUZELT-1 kuralını çalıştırır: ADAY yazar; kartı değiştirmez")
+    tu_oner.add_argument("--kuru", action="store_true", help="Yalnız sayar, yazmaz")
     kisi_p = sub.add_parser("kisi", help="Tekil kişi kartı ile kurum (yetkili/ortak) bağı")
     kisi_sub = kisi_p.add_subparsers(dest="islem", required=True)
     ki_oner = kisi_sub.add_parser("oner", help="Sicilden bağ önerisi üretir (onay ekrandan)")
@@ -295,6 +299,8 @@ def main(argv: list[str] | None = None) -> int:
         return _sicil(args)
     if args.komut == "risk":
         return _risk(args)
+    if args.komut == "tur-duzelt":
+        return _tur_duzelt(args)
     if args.komut == "altin-isaret":
         return _altin_isaret(args)
     if args.komut == "kisi":
@@ -588,6 +594,29 @@ def _altin_isaret(args) -> int:
     actor = Principal("yerel-komut:altin-isaret", "POZ-BT-01", "yerel-komut", ("BT_YONETICISI",), (), ())
     try:
         sonuc = altin_isaret.oner(session, actor, datetime.now(timezone.utc), kuru=args.kuru)
+    except MdormError as exc:
+        session.rollback()
+        print(exc.mesaj)
+        return 2
+    finally:
+        session.close()
+    print(json.dumps(sonuc, ensure_ascii=False))
+    return 0
+
+
+def _tur_duzelt(args) -> int:
+    """Kart türü düzeltme önerisi. Çıktıya yalnız sayılar yazılır."""
+    import json
+    from datetime import datetime, timezone
+
+    from mdorm import tur_duzeltme
+    from mdorm.errors import MdormError
+    from mdorm.security import Principal
+
+    _settings, session = _session()
+    actor = Principal("yerel-komut:tur-duzelt", "POZ-BT-01", "yerel-komut", ("BT_YONETICISI",), (), ())
+    try:
+        sonuc = tur_duzeltme.oner(session, actor, datetime.now(timezone.utc), kuru=args.kuru)
     except MdormError as exc:
         session.rollback()
         print(exc.mesaj)

@@ -57,6 +57,13 @@
 <p><span class="chip{% if altin_isaret.durum != 'ONAYLANDI' %} warn{% endif %}">{{ _ad.get(altin_isaret.durum, altin_isaret.durum) }}</span>
   {{ altin_isaret.zaman.strftime('%d.%m.%Y %H:%M') }} · {{ altin_isaret.pozisyon }} · {{ altin_isaret.neden }}</p>
 {% endif %}
+{% if tur_duzelt %}
+<h2>Kart türü düzeltmesi</h2>
+{% set _tda = {'ADAY': 'Öneri: kişi kartına çevrilmesi bekleniyor', 'ONAYLANDI': 'Kişi kartına çevrildi', 'REDDEDILDI': 'Öneri reddedildi'} %}
+<p><span class="chip{% if tur_duzelt.durum == 'ADAY' %} warn{% endif %}">{{ _tda.get(tur_duzelt.durum, tur_duzelt.durum) }}</span>
+  {% if tur_duzelt.isaretler.get('sahis_isletmesi') %}<span class="chip">şahıs işletmesi</span>{% endif %}
+  · {{ tur_duzelt.zaman.strftime('%d.%m.%Y %H:%M') }} · {{ tur_duzelt.pozisyon }}{% if tur_duzelt.durum != 'ADAY' %} · {{ tur_duzelt.neden }}{% endif %}</p>
+{% endif %}
 {% if kyb_aday %}
 {% set _kad = {'ADAY': 'Unvanla bulunan sicil adayı (Ana Veri Birimi onayı bekliyor)', 'ONAYLANDI': 'Unvanla bulunan sicil kaydı onaylandı', 'REDDEDILDI': 'Unvanla bulunan sicil adayı reddedildi'} %}
 <h2>KYB unvan adayı</h2>
