@@ -64,6 +64,19 @@
   {% if tur_duzelt.isaretler.get('sahis_isletmesi') %}<span class="chip">şahıs işletmesi</span>{% endif %}
   · {{ tur_duzelt.zaman.strftime('%d.%m.%Y %H:%M') }} · {{ tur_duzelt.pozisyon }}{% if tur_duzelt.durum != 'ADAY' %} · {{ tur_duzelt.neden }}{% endif %}</p>
 {% endif %}
+{% if dis_dogrulama %}
+<h2>Yabancı sicil ve KDV doğrulaması</h2>
+<p class="muted">Ülke sicili ve KDV servislerinin son sonucu. Kart bu sonuçla değişmez; düzeltme Muhasebe ve Ana Veri Birimi kararıdır. <a href="/dis-dogrulama">tüm sonuçlar</a></p>
+<table>
+  <thead><tr><th>Kaynak</th><th>Numara</th><th>Sonuç</th><th>Kaynaktaki unvan</th><th>Unvan benzerliği</th><th>Durum</th><th>Sorgu</th></tr></thead>
+  <tbody>{% for d in dis_dogrulama %}
+  <tr><td>{{ dd_kaynak[d.kaynak].ad if d.kaynak in dd_kaynak else d.kaynak }}</td><td>{{ d.ulke }} {{ d.giden_numara }}</td>
+      <td><span class="chip{% if d.sonuc != 'GECERLI' %} warn{% endif %}">{{ dd_sonuc_ad.get(d.sonuc, d.sonuc) }}</span></td>
+      <td>{{ d.unvan or '-' }}</td><td>{% if d.unvan_benzerlik is not none %}%{{ '%.0f' % d.unvan_benzerlik }}{% else %}-{% endif %}</td>
+      <td>{{ d.durum_metni or '-' }}</td><td>{{ d.sorgu_zamani.strftime('%d.%m.%Y') }}</td></tr>
+  {% endfor %}</tbody>
+</table>
+{% endif %}
 {% if kyb_aday %}
 {% set _kad = {'ADAY': 'Unvanla bulunan sicil adayı (Ana Veri Birimi onayı bekliyor)', 'ONAYLANDI': 'Unvanla bulunan sicil kaydı onaylandı', 'REDDEDILDI': 'Unvanla bulunan sicil adayı reddedildi'} %}
 <h2>KYB unvan adayı</h2>
