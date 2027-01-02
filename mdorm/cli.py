@@ -163,6 +163,32 @@ def main(argv: list[str] | None = None) -> int:
     sicil_sub.add_parser("ozet")
     sicil_sub.add_parser("ayar")
     sicil_sub.add_parser("bakiye")
+    dd = sub.add_parser("dis-dogrula", help="Yabancı iş ortağı: ülke sicili ve KDV servislerine numara sorgusu (sonuç öneridir, kart değişmez)")
+    dd_sub = dd.add_subparsers(dest="islem", required=True)
+    dd_sub.add_parser("kaynaklar", help="Bağlı kaynaklar ve hazır olup olmadıkları")
+    dd_tara = dd_sub.add_parser("tara", help="Listedeki (ya da MD-DORM'daki yabancı vergi numaralı) kartları sorgular")
+    dd_tara.add_argument("--dosya", default=None, help="CSV ya da xlsx: firma, kart_kodu, unvan, ulke, numara [, numara_turu]")
+    dd_tara.add_argument("--kayitli", action="store_true", help="MD-DORM'da YABANCI_VERGI kimliği olan aktif kartları da ekler")
+    dd_tara.add_argument("--yenile", action="store_true", help="Daha önce sorgulanmış tüm numaraları yeniden sorar (aylık kontrol)")
+    dd_tara.add_argument("--kaynak", action="append", default=[], help="Yalnız bu kaynak(lar): VIES, ANAF, FR_RNE, ...")
+    dd_tara.add_argument("--ulke", action="append", default=[], help="Yalnız bu ülke(ler), ISO kodu")
+    dd_tara.add_argument("--yenile-gun", type=int, default=30, help="Bu kadar gün içinde sorulmuş numara yeniden sorulmaz (0: hep sor)")
+    dd_tara.add_argument("--azami", type=int, default=1000)
+    dd_tara.add_argument("--kuru", action="store_true", help="Yalnız planı sayar; istek atmaz, yazmaz")
+    dd_av = dd_sub.add_parser("acik-veri", help="İndirilmiş ülke sicili dosyasında (CSV) listedeki numaraları arar; ağ kullanmaz")
+    dd_av.add_argument("--ulke", required=True)
+    dd_av.add_argument("--sicil-dosyasi", required=True)
+    dd_av.add_argument("--dosya", default=None, help="Aranacak kart listesi (tara ile aynı biçim); verilmezse daha önce sorgulananlar")
+    dd_av.add_argument("--no-sutun", required=True)
+    dd_av.add_argument("--ad-sutun", default="")
+    dd_av.add_argument("--adres-sutun", default="")
+    dd_av.add_argument("--durum-sutun", default="")
+    dd_av.add_argument("--faal-deger", action="append", default=[], help="Durum sütununda faal anlamına gelen değer(ler)")
+    dd_av.add_argument("--ayrac", default="")
+    dd_av.add_argument("--kodlama", default="utf-8-sig")
+    dd_av.add_argument("--kaynak-adi", default="", help="Dosyanın resmî adı ve indirme tarihi (iz için)")
+    dd_av.add_argument("--kuru", action="store_true")
+    dd_sub.add_parser("ozet")
     risk_p = sub.add_parser("risk")
     risk_sub = risk_p.add_subparsers(dest="islem", required=True)
     ri_hesap = risk_sub.add_parser("hesapla")
@@ -297,6 +323,8 @@ def main(argv: list[str] | None = None) -> int:
         return _aktarim(args)
     if args.komut == "sicil":
         return _sicil(args)
+    if args.komut == "dis-dogrula":
+        return _dis_dogrula(args)
     if args.komut == "risk":
         return _risk(args)
     if args.komut == "tur-duzelt":
@@ -448,6 +476,55 @@ def _aktarim(args) -> int:
     finally:
         session.close()
     print(json.dumps(sonuc, ensure_ascii=False))
+    return 0
+
+
+def _dis_dogrula(args) -> int:
+    """Çıktıya yalnız sayılar yazılır; unvan ve numara yazılmaz."""
+    import json
+    import sys
+    from datetime import datetime, timezone
+    from pathlib import Path
+
+    from mdorm import dis_dogrulama as dd
+
+    if args.islem == "kaynaklar":
+        ayar = dd.ayar_oku()
+        print(json.dumps({"etkin": ayar.etkin, "kaynaklar": [
+            {"kod": k.kod, "ad": k.ad, "ulkeler": list(k.ulkeler), "numara": k.numara, "hazir": ayar.hazir(k.kod),
+             "anahtar_degiskeni": k.anahtar, "resmi_sayfa": k.adres} for k in dd.KAYNAKLAR.values()]}, ensure_ascii=False, indent=1))
+        return 0
+    from mdorm.security import Principal
+
+    _settings, session = _session()
+    actor = Principal("yerel-komut", "POZ-BT-01", "yerel-komut", ("BT_YONETICISI",), (), ())
+    simdi = datetime.now(timezone.utc)
+    try:
+        if args.islem == "ozet":
+            sonuc = dd.ozet(session)
+        elif args.islem == "tara":
+            satirlar = dd.liste_oku(Path(args.dosya)) if args.dosya else []
+            if args.kayitli:
+                satirlar += dd.kayitli_adaylar(session)
+            if args.yenile:
+                satirlar += dd.yenile_listesi(session)
+            if not satirlar:
+                print(json.dumps({"durum": "LISTE_BOS"}, ensure_ascii=False))
+                return 2
+            sonuc = dd.tara(session, actor, simdi, satirlar, kuru=args.kuru, kaynaklar=set(args.kaynak) or None,
+                            ulkeler={u.upper() for u in args.ulke} or None, yenile_gun=0 if args.yenile else args.yenile_gun,
+                            azami=args.azami,
+                            ilerleme=lambda d: print(json.dumps(d, ensure_ascii=False), file=sys.stderr, flush=True))
+            sonuc["liste"] = len(satirlar)
+        else:
+            satirlar = dd.liste_oku(Path(args.dosya)) if args.dosya else dd.yenile_listesi(session)
+            sonuc = dd.acik_veri(session, actor, simdi, ulke=args.ulke, dosya=Path(args.sicil_dosyasi), satirlar=satirlar,
+                                 no_sutun=args.no_sutun, ad_sutun=args.ad_sutun, durum_sutun=args.durum_sutun,
+                                 faal_degerleri=args.faal_deger, adres_sutun=args.adres_sutun, ayrac=args.ayrac,
+                                 kodlama=args.kodlama, kuru=args.kuru, kaynak_adi=args.kaynak_adi)
+    finally:
+        session.close()
+    print(json.dumps(sonuc, ensure_ascii=False, default=str))
     return 0
 
 

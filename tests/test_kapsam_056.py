@@ -20,6 +20,7 @@ GET_ALLOW = {
     ("GET", "/risk"): "Karar bekleyen liste risk.bekleyenler içinde kapsam çiftleriyle süzülür; kapsam dışı kayıt dönmez.",
     ("GET", "/altin-isaret"): "Tüm aday listesi yalnız tüm kapsamlı Ana Veri Birimi'ne açılır (altin_isaret.onaylar); kapsamlı kullanıcı 403 alır.",
     ("GET", "/tur-duzelt"): "Kart türü düzeltme adayları yalnız tüm kapsamlı Ana Veri Birimi'ne açılır (tur_duzeltme.onaylar); gerçek kişi unvanı KVKK yetkisi yoksa gizlenir.",
+    ("GET", "/dis-dogrulama"): "Yabancı doğrulama sonuçları yalnız tüm kapsamlı kullanıcıya açılır (dis_dogrulama.gorur: has_tum); kapsamlı kullanıcı 403 alır.",
     ("GET", "/kyb-aday"): "KYB unvan adayları yalnız tüm kapsamlı Ana Veri Birimi'ne açılır (kyb_aday.onaylar); kapsamlı kullanıcı 403 alır.",
     ("GET", "/risk/kyb"): "KYB sonuç listesi kyb.ekran içinde kapsam çiftleriyle süzülür; özet sayılar da yalnız görülen kayıtlardan çıkar.",
     ("GET", "/v1/health"): "Sağlık ucu kiracı kaydı taşımaz. Kapsam süzgeci bu uçta aranmaz.",

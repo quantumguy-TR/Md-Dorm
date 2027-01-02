@@ -555,6 +555,9 @@ def parti(party_id: str, request: Request):
         from mdorm import tur_duzeltme as _td
 
         tur_duzelt = _td.kart_durumu(session, party_id)
+        from mdorm import dis_dogrulama as _dd
+
+        dis_dogrulama = _dd.kart_bilgisi(session, party_id) if _dd.gorur(principal) else []
         from mdorm import kisi_kurum as _kk
         from mdorm.present import _gercek_tam
 
@@ -570,7 +573,8 @@ def parti(party_id: str, request: Request):
         request, "parti.html", _ctx(request, kayit=view, sicil=sicil_kaydi, risk=risk_durum, risk_ad=_risk.SEVIYE_AD,
                                     akis=akis, dogrulama=dogrulama, kurum_baglari=kurum_baglari, bireysel_musteri=bireysel,
                                     kyb=kyb_bilgi, altin_isaret=altin_isaret,
-                                    kyb_aday=kyb_aday, tur_duzelt=tur_duzelt)
+                                    kyb_aday=kyb_aday, tur_duzelt=tur_duzelt, dis_dogrulama=dis_dogrulama,
+                                    dd_sonuc_ad=_dd.SONUC_AD, dd_kaynak=_dd.KAYNAKLAR)
     )
 
 
@@ -1457,6 +1461,31 @@ async def tur_duzelt_karar(request: Request):
         return RedirectResponse("/tur-duzelt?" + urlencode({**geri, "hata": exc.mesaj}), status_code=303)
     ozet = f"onaylanan {r['onaylanan']}, reddedilen {r['reddedilen']}, kontrolü geçmeyen {r['kontrol_gecmedi']}, aday olmayan {r['aday_degil']}"
     return RedirectResponse("/tur-duzelt?" + urlencode({**geri, "sonuc": ozet}), status_code=303)
+
+
+@router.get("/dis-dogrulama", response_class=HTMLResponse)
+def dis_dogrulama_sayfa(request: Request, ulke: str = "", sonuc: str = "", kaynak: str = "", q: str = "", sayfa: int = 1):
+    principal = _principal(request)
+    if principal is None:
+        return RedirectResponse("/giris", status_code=303)
+    from mdorm import dis_dogrulama as _dd
+
+    if not _dd.gorur(principal):
+        return templates.TemplateResponse(request, "hata.html", _ctx(request, kod="YETKI", mesaj="Yabancı iş ortağı doğrulama sonuçlarını tüm kapsamlı Ana Veri Birimi görür."), status_code=403)
+    ulke = ulke.upper() if len(ulke) == 2 and ulke.isalpha() else ""
+    sonuc = sonuc if sonuc in _dd.SONUC_AD else ""
+    kaynak = kaynak if kaynak in _dd.KAYNAKLAR else ""
+    q = (q or "")[:80]
+    with _session(request) as session:
+        v = _dd.ekran(session, ulke=ulke, sonuc=sonuc, kaynak=kaynak, q=q, sayfa=sayfa)
+    from urllib.parse import urlencode
+
+    suzgec = {k: x for k, x in {"ulke": ulke, "sonuc": sonuc, "kaynak": kaynak, "q": q}.items() if x}
+    return templates.TemplateResponse(
+        request, "dis_dogrulama.html",
+        _ctx(request, v=v, suzgec=suzgec, sorgu=urlencode(suzgec), sonuc_ad=_dd.SONUC_AD, kaynaklar=_dd.KAYNAKLAR,
+             sonuc_sira=_dd.SONUCLAR),
+    )
 
 
 @router.get("/kyb-aday", response_class=HTMLResponse)

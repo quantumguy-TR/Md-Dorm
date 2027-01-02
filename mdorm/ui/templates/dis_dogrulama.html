@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Yabancı iş ortağı doğrulama{% endblock %}
+{% block body %}
+<h1>Yabancı iş ortağı doğrulama</h1>
+<p class="muted">Yabancı müşteri ve tedarikçi kartındaki vergi, KDV ya da sicil numarasının ülkenin resmî siciline ve KDV servisine
+(AB'de VIES) sorulmuş son sonucu. Dışarı yalnız ülke kodu ve numara gider. Sonuç kartı değiştirmez; karttaki düzeltme
+Muhasebe ve Ana Veri Birimi kararıdır. Sorgu BT tarafından <code>mdorm dis-dogrula tara</code> komutuyla yapılır.</p>
+{% set o = v.ozet %}
+<h2>Kaynaklara göre</h2>
+<table>
+  <thead><tr><th>Kaynak</th>{% for s in sonuc_sira %}<th>{{ sonuc_ad[s] }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for k, say in o.kaynak.items() %}
+  <tr><td><a href="/dis-dogrulama?kaynak={{ k }}">{{ kaynaklar[k].ad if k in kaynaklar else k }}</a></td>
+    {% for s in sonuc_sira %}<td>{% if say.get(s) %}<a href="/dis-dogrulama?kaynak={{ k }}&amp;sonuc={{ s }}">{{ say.get(s) }}</a>{% else %}-{% endif %}</td>{% endfor %}</tr>
+  {% else %}<tr><td colspan="7" class="muted">Henüz sorgu yok.</td></tr>{% endfor %}</tbody>
+</table>
+<p>{% for u, n in o.ulke.items() %}<a class="chip{% if suzgec.ulke == u %} warn{% endif %}" href="/dis-dogrulama?ulke={{ u }}">{{ u }}: {{ n }}</a> {% endfor %}</p>
+
+<form method="get" action="/dis-dogrulama" class="filtre">
+  <label>Ülke <input name="ulke" value="{{ suzgec.ulke or '' }}" size="3" maxlength="2"></label>
+  <label>Sonuç <select name="sonuc"><option value="">Tümü</option>{% for s in sonuc_sira %}<option value="{{ s }}" {% if suzgec.sonuc == s %}selected{% endif %}>{{ sonuc_ad[s] }}</option>{% endfor %}</select></label>
+  <label>Kaynak <select name="kaynak"><option value="">Tümü</option>{% for k, kd in kaynaklar.items() %}<option value="{{ k }}" {% if suzgec.kaynak == k %}selected{% endif %}>{{ kd.ad }}</option>{% endfor %}</select></label>
+  <label>Ara <input name="q" value="{{ suzgec.q or '' }}" placeholder="kart kodu, unvan, numara"></label>
+  <button type="submit">Süz</button> <a href="/dis-dogrulama">Temizle</a>
+</form>
+
+<p>Bulunan: {{ v.bulunan }} kayıt · sayfa {{ v.sayfa }} / {{ v.sayfa_sayisi }}</p>
+{% if v.satirlar %}
+<table>
+  <thead><tr><th>Firma</th><th>Kart kodu</th><th>Karttaki unvan</th><th>Ülke</th><th>Sorulan numara</th><th>Kaynak</th><th>Sonuç</th><th>Kaynaktaki unvan</th><th>Benzerlik</th><th>Adres</th><th>Durum</th><th>İş ortağı</th><th>Sorgu</th></tr></thead>
+  <tbody>
+  {% for s in v.satirlar %}
+  <tr>
+    <td>{{ s.firma_no or '-' }}</td><td>{{ s.kart_kodu or '-' }}</td><td>{{ s.karttaki_unvan or '-' }}</td><td>{{ s.ulke }}</td>
+    <td>{{ s.giden_numara }}</td><td>{{ kaynaklar[s.kaynak].ad if s.kaynak in kaynaklar else s.kaynak }}</td>
+    <td><span class="chip{% if s.sonuc != 'GECERLI' %} warn{% endif %}">{{ sonuc_ad.get(s.sonuc, s.sonuc) }}</span></td>
+    <td>{{ s.unvan or '-' }}</td>
+    <td>{% if s.unvan_benzerlik is not none %}%{{ '%.0f' % s.unvan_benzerlik }}{% else %}-{% endif %}</td>
+    <td>{{ s.adres or '-' }}</td><td>{{ s.durum_metni or '-' }}</td>
+    <td>{% if s.party_id %}<a href="/partiler/{{ s.party_id }}">{{ s.party_code }}</a>{% else %}-{% endif %}</td>
+    <td>{{ s.sorgu_zamani.strftime('%d.%m.%Y') }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p>{% if v.sayfa > 1 %}<a href="/dis-dogrulama?{{ sorgu }}{% if sorgu %}&amp;{% endif %}sayfa={{ v.sayfa - 1 }}">← önceki</a>{% endif %}
+   {% if v.sayfa < v.sayfa_sayisi %} <a href="/dis-dogrulama?{{ sorgu }}{% if sorgu %}&amp;{% endif %}sayfa={{ v.sayfa + 1 }}">sonraki →</a>{% endif %}</p>
+{% else %}
+<p class="muted">Bu süzgeçte kayıt yok.</p>
+{% endif %}
+{% endblock %}
